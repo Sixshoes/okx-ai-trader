@@ -1,0 +1,20 @@
+# Secrets & local runtime data
+.env
+data/
+*.db
+*.db-journal
+*.db-wal
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# macOS / Editors
+.DS_Store
+.vscode/
+.idea/

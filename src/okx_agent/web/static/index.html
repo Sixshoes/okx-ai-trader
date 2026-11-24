@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OKX 雙引擎 AI 交易儀表板</title>
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --surface: #111827;
+      --surface-2: #161f32;
+      --border: #1f2a40;
+      --text: #e5edf8;
+      --muted: #8b9bb4;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --indigo: #6366f1;
+      --indigo-bg: rgba(99, 102, 241, 0.16);
+      --cyan: #06b6d4;
+      --cyan-bg: rgba(6, 182, 212, 0.15);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #131d33 0%, var(--bg) 45%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .badge-paper { background: var(--amber-bg); color: var(--amber); border-color: rgba(245,158,11,0.35); }
+    .badge-demo { background: var(--cyan-bg); color: var(--cyan); border-color: rgba(6,182,212,0.35); }
+    .badge-live { background: var(--red-bg); color: var(--red); border-color: rgba(244,63,94,0.45); }
+    .badge-agy { background: var(--indigo-bg); color: #a5b4fc; border-color: rgba(99,102,241,0.35); }
+    .badge-ok { background: var(--green-bg); color: var(--green); }
+    .badge-err { background: var(--red-bg); color: var(--red); }
+    .badge-neutral { background: rgba(148,163,184,0.14); color: var(--muted); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: #3b4d70; background: #1c273e; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      border-color: #6366f1;
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+    .btn-kill {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.55);
+      color: #fda4af;
+      font-weight: 700;
+    }
+    .btn-kill:hover { background: rgba(244, 63, 94, 0.28); color: #fff; }
+    .btn-kill.active {
+      background: #e11d48;
+      border-color: #fb7185;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.45);
+    }
+
+    /* Alert Banner */
+    .kill-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(225, 29, 72, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      border-radius: 12px;
+      margin-bottom: 18px;
+      color: #fecdd3;
+      font-size: 13px;
+    }
+    .kill-banner.show { display: flex; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-value {
+      font-family: var(--mono);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; font-family: var(--mono); }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 15px; font-weight: 700; }
+    .card-body { padding: 16px 18px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px;
+      border-bottom: 1px solid rgba(31, 42, 64, 0.55);
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .up { color: var(--green); }
+    .down { color: var(--red); }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: var(--mono);
+    }
+    .field textarea { font-family: var(--sans); resize: vertical; min-height: 54px; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--indigo);
+    }
+
+    /* Timeline */
+    .decision-item {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(10, 14, 23, 0.55);
+      margin-bottom: 10px;
+    }
+    .decision-item:last-child { margin-bottom: 0; }
+    .decision-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .decision-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .decision-reason { font-size: 13px; color: #cbd5e1; margin-bottom: 8px; }
+    .risk-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .risk-chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .risk-chip.pass { background: rgba(16,185,129,0.08); color: #6ee7b7; border-color: rgba(16,185,129,0.25); }
+    .risk-chip.fail { background: rgba(244,63,94,0.12); color: #fda4af; border-color: rgba(244,63,94,0.35); }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .hint-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      font-size: 12px;
+      color: #c7d2fe;
+      margin-top: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      max-width: 420px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      font-size: 13px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      transform: translateY(120%);
+      opacity: 0;
+      transition: all 0.22s ease;
+      z-index: 999;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.error { border-color: rgba(244, 63, 94, 0.65); background: #2a121c; }
+    .toast.success { border-color: rgba(16, 185, 129, 0.65); background: #0f2922; }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">OKX</div>
+        <div>
+          <h1>OKX 雙引擎 AI 交易 Agent</h1>
+          <div class="brand-sub">Antigravity 優先 ＋ 自有雲端 API 備援 ・ 確定性硬風控護欄</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="modeBadge" class="badge badge-paper">載入中...</span>
+        <span id="llmBadge" class="badge badge-agy">雙引擎待機</span>
+        <button id="refreshAllBtn" class="btn" onclick="refreshAll()">重新整理</button>
+        <button id="killSwitchBtn" class="btn btn-kill" onclick="toggleKillSwitch()">緊急停機 KILL SWITCH</button>
+      </div>
+    </header>
+
+    <div id="killBanner" class="kill-banner">
+      <div>
+        <strong>緊急停機開關已啟動：</strong>
+        <span id="killReasonText">所有 AI 與自動下單已被硬風控阻擋。</span>
+      </div>
+      <button class="btn" onclick="toggleKillSwitch()">解除緊急停機</button>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">總資產淨值 (Total Equity)</div>
+        <div id="kpiEquity" class="kpi-value">--</div>
+        <div id="kpiEquitySub" class="kpi-sub">USDT</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">可用現金餘額 (Available USDT)</div>
+        <div id="kpiCash" class="kpi-value">--</div>
+        <div id="kpiCashSub" class="kpi-sub">現金佔比 --%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">今日損益 (Daily PnL)</div>
+        <div id="kpiPnl" class="kpi-value">--</div>
+        <div id="kpiPnlSub" class="kpi-sub">起始淨值 --</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">AI 備援引擎與自動排程</div>
+        <div id="kpiEngine" class="kpi-value" style="font-size: 18px; padding-top: 4px;">--</div>
+        <div id="kpiEngineSub" class="kpi-sub">--</div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <!-- Left Column -->
+      <div>
+        <!-- Live Market Table -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">OKX 即時行情與技術指標（1H）</div>
+            <button class="btn" onclick="loadMarkets()">更新行情</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>交易對</th>
+                  <th>最新價 (USDT)</th>
+                  <th>24H 漲跌</th>
+                  <th>EMA 趨勢</th>
+                  <th>RSI(14)</th>
+                  <th>MACD 柱</th>
+                  <th>布林 %B</th>
+                  <th>ATR %</th>
+                </tr>
+              </thead>
+              <tbody id="marketsBody">
+                <tr><td colspan="8" class="empty-state">正在從 OKX 拉取即時行情與 K 線...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Spot Positions -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">目前現貨持倉 (Spot Positions)</div>
+            <span id="posCount" class="badge badge-neutral">0 檔</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>交易對</th>
+                  <th>持倉數量</th>
+                  <th>平均成本</th>
+                  <th>最新標記價</th>
+                  <th>持倉市值 (USDT)</th>
+                  <th>未實現損益</th>
+                </tr>
+              </thead>
+              <tbody id="positionsBody">
+                <tr><td colspan="6" class="empty-state">目前沒有現貨持倉</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- AI Decision & Risk Audit Timeline -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">AI 決策與硬風控審計紀錄</div>
+            <span id="decisionCount" class="badge badge-neutral">0 筆</span>
+          </div>
+          <div class="card-body" id="decisionsContainer">
+            <div class="empty-state">尚無 AI 決策紀錄。你可以在 Antigravity 直接下達分析指令，或在右側觸發分析 / 測試決策。</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column -->
+      <div>
+        <!-- Dual Engine Control Card -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">AI 執行控制與自動排程</div>
+          </div>
+          <div class="card-body">
+            <div class="control-row">
+              <button id="runCloudBtn" class="btn btn-primary" onclick="runCloudCycle()" style="flex: 1;">
+                立即由自有 API 分析全白名單
+              </button>
+              <button id="resetPaperBtn" class="btn" onclick="resetPaper()" style="display: none;">
+                重置紙上帳戶
+              </button>
+            </div>
+
+            <div class="control-row" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+              <div class="field" style="flex: 1;">
+                <label>背景排程間隔（秒，最少 60）</label>
+                <input id="schedInterval" type="number" min="60" max="86400" value="900" />
+              </div>
+              <button id="schedToggleBtn" class="btn" style="margin-top: 16px;" onclick="toggleScheduler()">
+                啟動背景排程
+              </button>
+            </div>
+
+            <div class="hint-box">
+              <strong>雙模式切換提示：</strong><br />
+              • <strong>優先用 Antigravity 額度</strong>：直接在 Antigravity 對話框說「分析 BTC/ETH 並走風控下單」，或使用 <code>/schedule</code> 定時巡檢。<br />
+              • <strong>額度用完切自有 API</strong>：在 <code>.env</code> 填入 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_COMPAT_API_KEY</code> 後重啟即可接手。
+            </div>
+          </div>
+        </section>
+
+        <!-- Risk Guardrails Editor -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">確定性硬風控護欄設定</div>
+            <button class="btn btn-primary" onclick="saveRiskConfig()">儲存風控</button>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field">
+                <label>單筆上限 (USDT)</label>
+                <input id="risk_max_order_usdt" type="number" step="1" />
+              </div>
+              <div class="field">
+                <label>單筆下限 (USDT)</label>
+                <input id="risk_min_order_usdt" type="number" step="1" />
+              </div>
+              <div class="field">
+                <label>單幣種倉位上限 (%)</label>
+                <input id="risk_max_position_pct" type="number" step="1" min="1" max="100" />
+              </div>
+              <div class="field">
+                <label>現金最低保留 (%)</label>
+                <input id="risk_min_cash_reserve_pct" type="number" step="1" min="0" max="95" />
+              </div>
+              <div class="field">
+                <label>日虧熔斷上限 (%)</label>
+                <input id="risk_max_daily_loss_pct" type="number" step="0.5" min="0.5" max="100" />
+              </div>
+              <div class="field">
+                <label>日虧熔斷上限 (USDT)</label>
+                <input id="risk_max_daily_loss_usdt" type="number" step="10" />
+              </div>
+              <div class="field">
+                <label>每日最大下單次數</label>
+                <input id="risk_max_daily_trades" type="number" step="1" min="1" />
+              </div>
+              <div class="field">
+                <label>單幣種冷卻 (分鐘)</label>
+                <input id="risk_cooldown_minutes" type="number" step="1" min="0" />
+              </div>
+              <div class="field" style="grid-column: span 2;">
+                <label>AI 最低信心門檻 (0.00 ~ 1.00)</label>
+                <input id="risk_min_confidence" type="number" step="0.05" min="0" max="1" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Manual / Risk Sandbox Decision Tester -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">風控沙盒測試 / 手動提交決策</div>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field">
+                <label>交易對</label>
+                <select id="test_symbol">
+                  <option value="BTC-USDT">BTC-USDT</option>
+                  <option value="ETH-USDT">ETH-USDT</option>
+                  <option value="SOL-USDT">SOL-USDT</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>動作</label>
+                <select id="test_action">
+                  <option value="BUY">BUY 買入</option>
+                  <option value="SELL">SELL 賣出</option>
+                  <option value="HOLD">HOLD 觀望</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>金額 (USDT)</label>
+                <input id="test_usdt" type="number" value="100" step="10" />
+              </div>
+              <div class="field">
+                <label>信心分數 (0~1)</label>
+                <input id="test_conf" type="number" value="0.75" step="0.05" min="0" max="1" />
+              </div>
+              <div class="field" style="grid-column: span 2;">
+                <label>決策理由</label>
+                <textarea id="test_reason">手動儀表板測試：驗證風控護欄與模擬下單流程。</textarea>
+              </div>
+            </div>
+            <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="submitManualTest()">
+              提交決策（完整經過硬風控檢查）
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let currentStatus = null;
+    let riskFormDirty = false;
+
+    function showToast(msg, type = "info") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast show " + type;
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.className = "toast"; }, 4200);
+    }
+
+    function fmtNum(n, d = 2) {
+      if (n === null || n === undefined || Number.isNaN(Number(n))) return "--";
+      return Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+
+    function fmtPrice(n) {
+      const v = Number(n);
+      if (!Number.isFinite(v)) return "--";
+      if (v >= 1000) return fmtNum(v, 2);
+      if (v >= 1) return fmtNum(v, 4);
+      return fmtNum(v, 6);
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return "--";
+      try {
+        return new Date(iso).toLocaleString("zh-TW", { hour12: false });
+      } catch {
+        return iso;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, {
+        headers: { "Content-Type": "application/json" },
+        ...options,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    async function loadStatus() {
+      try {
+        const data = await api("/api/status");
+        currentStatus = data;
+        renderStatus(data);
+      } catch (err) {
+        showToast("讀取系統狀態失敗：" + err.message, "error");
+      }
+    }
+
+    async function loadMarkets() {
+      try {
+        const data = await api("/api/markets");
+        renderMarkets(data.markets || []);
+      } catch (err) {
+        document.getElementById("marketsBody").innerHTML =
+          `<tr><td colspan="8" class="empty-state down">行情載入失敗：${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function renderStatus(s) {
+      // Mode badge
+      const modeBadge = document.getElementById("modeBadge");
+      if (s.trading_mode === "paper") {
+        modeBadge.className = "badge badge-paper";
+        modeBadge.textContent = "PAPER 本地模擬盤 (真實行情)";
+      } else if (s.trading_mode === "okx_demo") {
+        modeBadge.className = "badge badge-demo";
+        modeBadge.textContent = "OKX DEMO 官方模擬盤";
+      } else {
+        modeBadge.className = "badge badge-live";
+        modeBadge.textContent = "OKX LIVE 實盤模式";
+      }
+
+      // LLM badge
+      const llmBadge = document.getElementById("llmBadge");
+      if (s.active_llm_ready) {
+        llmBadge.className = "badge badge-ok";
+        llmBadge.textContent = "備援 API 就緒: " + s.configured_llm_providers.join(" → ");
+      } else {
+        llmBadge.className = "badge badge-agy";
+        llmBadge.textContent = "Antigravity 模式（未設外部 API Key）";
+      }
+
+      // Kill switch
+      const ksBtn = document.getElementById("killSwitchBtn");
+      const ksBanner = document.getElementById("killBanner");
+      if (s.kill_switch) {
+        ksBtn.classList.add("active");
+        ksBtn.textContent = "已緊急停機（點擊解除）";
+        ksBanner.classList.add("show");
+        document.getElementById("killReasonText").textContent =
+          s.kill_switch_reason || "所有 AI 與自動下單已被硬風控阻擋。";
+      } else {
+        ksBtn.classList.remove("active");
+        ksBtn.textContent = "緊急停機 KILL SWITCH";
+        ksBanner.classList.remove("show");
+      }
+
+      // KPIs
+      const acc = s.account;
+      document.getElementById("kpiEquity").textContent = fmtNum(acc.total_equity_usdt, 2);
+      document.getElementById("kpiEquitySub").textContent = `USDT ・ ${s.instrument_type}`;
+
+      const cashPct = acc.total_equity_usdt > 0
+        ? (acc.available_usdt / acc.total_equity_usdt * 100)
+        : 0;
+      document.getElementById("kpiCash").textContent = fmtNum(acc.available_usdt, 2);
+      document.getElementById("kpiCashSub").textContent = `現金佔比 ${fmtNum(cashPct, 1)}%`;
+
+      const pnlEl = document.getElementById("kpiPnl");
+      const sign = acc.daily_pnl_usdt >= 0 ? "+" : "";
+      pnlEl.textContent = `${sign}${fmtNum(acc.daily_pnl_usdt, 2)}`;
+      pnlEl.className = "kpi-value " + (acc.daily_pnl_usdt >= 0 ? "up" : "down");
+      document.getElementById("kpiPnlSub").textContent =
+        `${sign}${fmtNum(acc.daily_pnl_pct, 2)}% ・ 起始 ${fmtNum(acc.daily_start_equity_usdt, 2)}`;
+
+      document.getElementById("kpiEngine").textContent = s.scheduler_running ? "自動排程運行中" : "手動 / Antigravity 待命";
+      document.getElementById("kpiEngineSub").textContent = s.scheduler_running
+        ? `每 ${s.scheduler_interval_seconds} 秒自動巡檢`
+        : (s.active_llm_ready ? "可隨時啟動背景排程" : "尚未填外部 API Key");
+
+      // Controls
+      document.getElementById("resetPaperBtn").style.display =
+        s.trading_mode === "paper" ? "inline-flex" : "none";
+      const schedBtn = document.getElementById("schedToggleBtn");
+      schedBtn.textContent = s.scheduler_running ? "停止背景排程" : "啟動背景排程";
+      schedBtn.className = s.scheduler_running ? "btn btn-kill" : "btn btn-primary";
+      if (!document.activeElement || document.activeElement.id !== "schedInterval") {
+        document.getElementById("schedInterval").value = s.scheduler_interval_seconds;
+      }
+
+      // Sync symbol dropdown
+      const symSelect = document.getElementById("test_symbol");
+      if (s.risk && s.risk.watchlist && symSelect.options.length !== s.risk.watchlist.length) {
+        symSelect.innerHTML = s.risk.watchlist
+          .map(sym => `<option value="${escapeHtml(sym)}">${escapeHtml(sym)}</option>`)
+          .join("");
+      }
+
+      // Positions
+      renderPositions(acc.positions || []);
+
+      // Risk inputs (avoid clobbering while user is editing)
+      if (!riskFormDirty && s.risk) {
+        const r = s.risk;
+        document.getElementById("risk_max_order_usdt").value = r.max_order_usdt;
+        document.getElementById("risk_min_order_usdt").value = r.min_order_usdt;
+        document.getElementById("risk_max_position_pct").value = Math.round(r.max_position_pct * 100);
+        document.getElementById("risk_min_cash_reserve_pct").value = Math.round(r.min_cash_reserve_pct * 100);
+        document.getElementById("risk_max_daily_loss_pct").value = Number((r.max_daily_loss_pct * 100).toFixed(2));
+        document.getElementById("risk_max_daily_loss_usdt").value = r.max_daily_loss_usdt;
+        document.getElementById("risk_max_daily_trades").value = r.max_daily_trades;
+        document.getElementById("risk_cooldown_minutes").value = r.cooldown_minutes;
+        document.getElementById("risk_min_confidence").value = r.min_confidence;
+      }
+
+      // Decisions
+      renderDecisions(s.recent_decisions || []);
+    }
+
+    function renderMarkets(markets) {
+      const tbody = document.getElementById("marketsBody");
+      if (!markets.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">尚無白名單行情資料</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = markets.map(m => {
+        const t = m.ticker;
+        const ind = m.indicators;
+        const chgCls = t.change_24h_pct >= 0 ? "up" : "down";
+        const sign = t.change_24h_pct >= 0 ? "+" : "";
+        const trendCls = ind.trend_label === "BULLISH" ? "badge-ok"
+          : (ind.trend_label === "BEARISH" ? "badge-err" : "badge-neutral");
+        const rsiCls = ind.rsi_14 >= 70 ? "down" : (ind.rsi_14 <= 30 ? "up" : "");
+        return `
+          <tr>
+            <td><strong>${escapeHtml(m.symbol)}</strong></td>
+            <td class="mono">${fmtPrice(t.last)}</td>
+            <td class="mono ${chgCls}">${sign}${fmtNum(t.change_24h_pct, 2)}%</td>
+            <td><span class="badge ${trendCls}">${escapeHtml(ind.trend_label)}</span></td>
+            <td class="mono ${rsiCls}">${fmtNum(ind.rsi_14, 1)}</td>
+            <td class="mono ${ind.macd_hist >= 0 ? 'up' : 'down'}">${ind.macd_hist >= 0 ? '+' : ''}${fmtNum(ind.macd_hist, 4)}</td>
+            <td class="mono">${fmtNum(ind.bb_position_pct, 1)}%</td>
+            <td class="mono">${fmtNum(ind.atr_pct, 2)}%</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderPositions(positions) {
+      document.getElementById("posCount").textContent = `${positions.length} 檔`;
+      const tbody = document.getElementById("positionsBody");
+      if (!positions.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">目前沒有現貨持倉</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = positions.map(p => {
+        const cls = p.unrealized_pnl_usdt >= 0 ? "up" : "down";
+        const sign = p.unrealized_pnl_usdt >= 0 ? "+" : "";
+        return `
+          <tr>
+            <td><strong>${escapeHtml(p.symbol)}</strong></td>
+            <td class="mono">${fmtNum(p.quantity, 6)}</td>
+            <td class="mono">${fmtPrice(p.avg_entry_price)}</td>
+            <td class="mono">${fmtPrice(p.mark_price)}</td>
+            <td class="mono">${fmtNum(p.market_value_usdt, 2)}</td>
+            <td class="mono ${cls}">${sign}${fmtNum(p.unrealized_pnl_usdt, 2)} (${sign}${fmtNum(p.unrealized_pnl_pct, 2)}%)</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderDecisions(decisions) {
+      document.getElementById("decisionCount").textContent = `${decisions.length} 筆`;
+      const container = document.getElementById("decisionsContainer");
+      if (!decisions.length) {
+        container.innerHTML = `<div class="empty-state">尚無 AI 決策紀錄。你可以直接在 Antigravity 下達分析指令，或在右側使用沙盒測試。</div>`;
+        return;
+      }
+      container.innerHTML = decisions.map(d => {
+        const actCls = d.action === "BUY" ? "badge-ok"
+          : (d.action === "SELL" ? "badge-err" : "badge-neutral");
+        const srcCls = (d.source || "").startsWith("antigravity") ? "badge-agy" : "badge-demo";
+        const riskCls = d.risk_approved ? "badge-ok" : "badge-err";
+        const riskText = d.risk_approved ? "風控通過" : "風控攔截";
+        const checks = (d.risk_checks || []).map(c =>
+          `<span class="risk-chip ${c.passed ? 'pass' : 'fail'}" title="${escapeHtml(c.detail)}">${c.passed ? '✓' : '✕'} ${escapeHtml(c.rule)}: ${escapeHtml(c.detail)}</span>`
+        ).join("");
+        const orderInfo = d.order_id
+          ? `<span class="badge badge-neutral mono">訂單 ${escapeHtml(d.order_status)} (${escapeHtml(d.order_id)})</span>`
+          : "";
+        return `
+          <div class="decision-item">
+            <div class="decision-top">
+              <div class="decision-tags">
+                <strong>${escapeHtml(d.symbol)}</strong>
+                <span class="badge ${actCls}">${escapeHtml(d.action)} ${d.usdt_amount > 0 ? fmtNum(d.usdt_amount, 1) + ' USDT' : ''}</span>
+                <span class="badge ${riskCls}">${riskText}</span>
+                <span class="badge ${srcCls}">${escapeHtml(d.source)}</span>
+                <span class="badge badge-neutral mono">信心 ${Math.round(d.confidence * 100)}%</span>
+                ${orderInfo}
+              </div>
+              <div class="mono" style="font-size: 11px; color: var(--muted);">
+                @${fmtPrice(d.market_price)} ・ ${fmtTime(d.created_at)}
+              </div>
+            </div>
+            <div class="decision-reason">${escapeHtml(d.reasoning)}</div>
+            <div class="risk-list">${checks}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function toggleKillSwitch() {
+      if (!currentStatus) return;
+      const nextActive = !currentStatus.kill_switch;
+      const reason = nextActive ? "儀表板手動觸發緊急停機" : "";
+      try {
+        await api("/api/kill-switch", {
+          method: "POST",
+          body: JSON.stringify({ active: nextActive, reason }),
+        });
+        showToast(nextActive ? "已啟動緊急停機！所有自動與 AI 下單已阻擋。" : "已解除緊急停機開關。", nextActive ? "error" : "success");
+        await loadStatus();
+      } catch (err) {
+        showToast("切換緊急停機失敗：" + err.message, "error");
+      }
+    }
+
+    async function saveRiskConfig() {
+      const payload = {
+        max_order_usdt: Number(document.getElementById("risk_max_order_usdt").value),
+        min_order_usdt: Number(document.getElementById("risk_min_order_usdt").value),
+        max_position_pct: Number(document.getElementById("risk_max_position_pct").value) / 100,
+        min_cash_reserve_pct: Number(document.getElementById("risk_min_cash_reserve_pct").value) / 100,
+        max_daily_loss_pct: Number(document.getElementById("risk_max_daily_loss_pct").value) / 100,
+        max_daily_loss_usdt: Number(document.getElementById("risk_max_daily_loss_usdt").value),
+        max_daily_trades: Number(document.getElementById("risk_max_daily_trades").value),
+        cooldown_minutes: Number(document.getElementById("risk_cooldown_minutes").value),
+        min_confidence: Number(document.getElementById("risk_min_confidence").value),
+      };
+      try {
+        await api("/api/risk", { method: "PATCH", body: JSON.stringify(payload) });
+        riskFormDirty = false;
+        showToast("硬風控參數已儲存生效！", "success");
+        await loadStatus();
+      } catch (err) {
+        showToast("風控儲存失敗：" + err.message, "error");
+      }
+    }
+
+    async function runCloudCycle() {
+      const btn = document.getElementById("runCloudBtn");
+      btn.disabled = true;
+      btn.textContent = "雲端 AI 分析中...";
+      try {
+        const res = await api("/api/agent/run-once", { method: "POST", body: JSON.stringify({}) });
+        showToast(`已完成 ${res.results.length} 個交易對分析與風控檢查！`, "success");
+        await loadStatus();
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "立即由自有 API 分析全白名單";
+      }
+    }
+
+    async function toggleScheduler() {
+      if (!currentStatus) return;
+      const enable = !currentStatus.scheduler_running;
+      const interval = Number(document.getElementById("schedInterval").value) || 900;
+      try {
+        await api("/api/scheduler", {
+          method: "POST",
+          body: JSON.stringify({ enabled: enable, interval_seconds: interval }),
+        });
+        showToast(enable ? `已啟動背景自動排程（每 ${interval} 秒）` : "已停止背景自動排程", "success");
+        await loadStatus();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function resetPaper() {
+      if (!confirm("確定要重置本地紙上模擬帳戶餘額與持倉嗎？")) return;
+      try {
+        await api("/api/paper/reset", { method: "POST" });
+        showToast("紙上模擬帳戶已重置為初始資金！", "success");
+        await loadStatus();
+      } catch (err) {
+        showToast("重置失敗：" + err.message, "error");
+      }
+    }
+
+    async function submitManualTest() {
+      const payload = {
+        symbol: document.getElementById("test_symbol").value,
+        action: document.getElementById("test_action").value,
+        usdt_amount: Number(document.getElementById("test_usdt").value) || 0,
+        confidence: Number(document.getElementById("test_conf").value) || 0,
+        reasoning: document.getElementById("test_reason").value.trim() || "手動測試決策",
+        source: "manual_dashboard",
+        model_name: "manual",
+      };
+      try {
+        const res = await api("/api/decisions/submit", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        if (res.risk.approved) {
+          const orderTxt = res.order ? `，訂單狀態：${res.order.status}` : "（HOLD 觀望）";
+          showToast(`風控通過：${res.symbol} ${res.risk.effective_action}${orderTxt}`, "success");
+        } else {
+          showToast(`已由硬風控攔截：${res.risk.reasons.join("；")}`, "error");
+        }
+        await loadStatus();
+      } catch (err) {
+        showToast("提交失敗：" + err.message, "error");
+      }
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadStatus(), loadMarkets()]);
+    }
+
+    document.querySelectorAll('[id^="risk_"]').forEach(el => {
+      el.addEventListener("input", () => { riskFormDirty = true; });
+    });
+
+    refreshAll();
+    setInterval(loadStatus, 15000);
+    setInterval(loadMarkets, 30000);
+  </script>
+</body>
+</html>
