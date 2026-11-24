@@ -75,6 +75,7 @@ def _make_test_client(tmp_path: Path) -> TestClient:
         llm_router=router,
         orchestrator=orch,
         scheduler=sched,
+        env_path=tmp_path / ".env",
     )
     app = create_app(runtime=rt)
     return TestClient(app)
@@ -85,7 +86,7 @@ def test_dashboard_and_end_to_end_trade_flow(tmp_path: Path) -> None:
         # 1. Dashboard HTML renders
         html_res = client.get("/")
         assert html_res.status_code == 200
-        assert "OKX 雙引擎 AI 交易 Agent" in html_res.text
+        assert "PokéTrade OKX" in html_res.text
 
         # 2. Markets endpoint returns indicators
         mkt = client.get("/api/markets")
@@ -148,3 +149,59 @@ def test_dashboard_and_end_to_end_trade_flow(tmp_path: Path) -> None:
         reset = client.post("/api/paper/reset")
         assert reset.status_code == 200
         assert reset.json()["account"]["available_usdt"] == 10000.0
+
+
+def test_visual_settings_center_and_hot_reload(tmp_path: Path) -> None:
+    with _make_test_client(tmp_path) as client:
+        # 1. Read initial safe settings view
+        res = client.get("/api/settings")
+        assert res.status_code == 200
+        cfg = res.json()
+        assert cfg["trading_mode"] == "paper"
+        assert cfg["has_gemini_key"] is False
+        assert cfg["has_okx_credentials"] is False
+
+        # 2. Update watchlist, candle bar, and cloud API key -> writes .env & hot-reloads
+        save = client.post(
+            "/api/settings",
+            json={
+                "watchlist_symbols": ["BTC-USDT", "ETH-USDT", "OKB-USDT"],
+                "candle_bar": "4H",
+                "gemini_api_key": "AIzaSyTestSecretKey123456",
+                "gemini_model": "gemini-4-argon",
+                "llm_provider_order": ["gemini", "openai_compat"],
+            },
+        )
+        assert save.status_code == 200
+        updated = save.json()["settings"]
+        assert updated["watchlist"] == ["BTC-USDT", "ETH-USDT", "OKB-USDT"]
+        assert updated["candle_bar"] == "4H"
+        assert updated["has_gemini_key"] is True
+        # Secret must be masked, never exposed raw
+        assert "TestSecretKey" not in updated["gemini_key_masked"]
+        assert updated["gemini_key_masked"].startswith("AIza")
+
+        # Verify persisted in .env
+        env_text = (tmp_path / ".env").read_text(encoding="utf-8")
+        assert "WATCHLIST_SYMBOLS=BTC-USDT,ETH-USDT,OKB-USDT" in env_text
+        assert "CANDLE_BAR=4H" in env_text
+
+        # 3. Attempting okx_live without safety phrase is rejected
+        bad_live = client.post(
+            "/api/settings",
+            json={
+                "trading_mode": "okx_live",
+                "allow_live_trading": "yes",
+                "okx_api_key": "k",
+                "okx_api_secret": "s",
+                "okx_passphrase": "p",
+            },
+        )
+        assert bad_live.status_code == 400
+        assert "LIVE trading is locked" in bad_live.json()["detail"]
+
+        # 4. Clearing Gemini key removes it cleanly
+        cleared = client.post("/api/settings", json={"clear_gemini_key": True})
+        assert cleared.status_code == 200
+        assert cleared.json()["settings"]["has_gemini_key"] is False
+

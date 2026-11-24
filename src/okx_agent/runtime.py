@@ -1,8 +1,9 @@
-"""Shared runtime wiring for Web, CLI, MCP Server, and tests."""
+"""Shared runtime wiring and live hot-reload support for Web, CLI, MCP Server, and tests."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from okx_agent.agent.orchestrator import TradingOrchestrator
 from okx_agent.agent.scheduler import TradingScheduler
@@ -23,13 +24,45 @@ class AgentRuntime:
     llm_router: LLMRouter
     orchestrator: TradingOrchestrator
     scheduler: TradingScheduler
+    env_path: Path = Path(".env")
+
+    async def reload(self, new_settings: Settings) -> None:
+        """Hot-reload exchange, risk engine, LLM router, and scheduler without restarting server."""
+        was_running = self.scheduler.is_running
+        await self.scheduler.stop()
+        await self.exchange.close()
+
+        self.settings = new_settings
+        if Path(new_settings.resolved_db_path) != self.db.db_path:
+            self.db = Database(new_settings.resolved_db_path)
+        self.exchange = build_exchange(new_settings, self.db)
+        self.risk_engine = RiskEngine(new_settings, self.db)
+        self.llm_router = LLMRouter.from_settings(new_settings)
+        self.orchestrator = TradingOrchestrator(
+            settings=new_settings,
+            db=self.db,
+            exchange=self.exchange,
+            risk_engine=self.risk_engine,
+            llm_router=self.llm_router,
+        )
+        self.scheduler = TradingScheduler(
+            orchestrator=self.orchestrator,
+            interval_seconds=new_settings.scheduler_interval_seconds,
+        )
+        kill_active, _ = self.db.get_kill_switch()
+        if was_running and not kill_active:
+            self.scheduler.start()
 
     async def close(self) -> None:
         await self.scheduler.stop()
         await self.exchange.close()
 
 
-def create_runtime(settings: Settings | None = None) -> AgentRuntime:
+def create_runtime(
+    settings: Settings | None = None,
+    *,
+    env_path: str | Path = ".env",
+) -> AgentRuntime:
     """Instantiate a fully wired AgentRuntime from .env / provided Settings."""
     cfg = settings or load_settings()
     db = Database(cfg.resolved_db_path)
@@ -55,4 +88,5 @@ def create_runtime(settings: Settings | None = None) -> AgentRuntime:
         llm_router=llm_router,
         orchestrator=orchestrator,
         scheduler=scheduler,
+        env_path=Path(env_path),
     )
