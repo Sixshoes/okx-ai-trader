@@ -1,4 +1,4 @@
-"""Pure-Python deterministic technical indicator computation."""
+"""Pure-Python deterministic technical indicator computation (including medium/long-term EMA200 & drawdown)."""
 
 from __future__ import annotations
 
@@ -108,11 +108,10 @@ def compute_atr(candles: list[Candle], period: int = 14) -> float:
 
 
 def compute_indicators(candles: list[Candle], bar: str) -> IndicatorSnapshot:
-    """Compute full technical indicator snapshot from chronological OHLCV candles."""
+    """Compute full medium-to-long-term technical indicator snapshot from chronological candles."""
     if not candles:
         raise ValueError("Cannot compute indicators from empty candle list.")
 
-    # Ensure chronological ascending order by timestamp_ms
     ordered = sorted(candles, key=lambda c: c.timestamp_ms)
     closes = [c.close for c in ordered]
     volumes = [c.volume for c in ordered]
@@ -121,20 +120,31 @@ def compute_indicators(candles: list[Candle], bar: str) -> IndicatorSnapshot:
     ema_9 = compute_ema_series(closes, 9)[-1]
     ema_21 = compute_ema_series(closes, 21)[-1]
     ema_50 = compute_ema_series(closes, 50)[-1]
+    ema_200 = compute_ema_series(closes, 200)[-1]
+    dist_ema200_pct = ((last_close - ema_200) / ema_200 * 100.0) if ema_200 > 1e-12 else 0.0
+
     rsi_14 = compute_rsi(closes, 14)
     macd, macd_signal, macd_hist = compute_macd(closes)
     bb_upper, bb_middle, bb_lower, bb_pos = compute_bollinger(closes, 20, 2.0)
     atr_14 = compute_atr(ordered, 14)
     atr_pct = (atr_14 / last_close * 100.0) if last_close > 0 else 0.0
 
+    # Lookback structural range (up to 90 bars, i.e., ~90 days on 1D or ~15 days on 4H)
+    lookback = ordered[-90:] if len(ordered) >= 90 else ordered
+    high_lb = max(c.high for c in lookback)
+    low_lb = min(c.low for c in lookback)
+    span = high_lb - low_lb
+    range_pos_pct = ((last_close - low_lb) / span * 100.0) if span > 1e-12 else 50.0
+    drawdown_pct = ((last_close - high_lb) / high_lb * 100.0) if high_lb > 1e-12 else 0.0
+
     vol_window = volumes[-20:] if len(volumes) >= 20 else volumes
     avg_vol = sum(vol_window) / len(vol_window) if vol_window else 0.0
     vol_ratio = (volumes[-1] / avg_vol) if avg_vol > 1e-12 else 1.0
 
-    # Simple trend classification based on EMA alignment
-    if ema_9 > ema_21 > ema_50:
+    # Trend classification: use EMA alignment (and EMA200 confirmation when >= 200 bars)
+    if ema_9 > ema_21 > ema_50 and (len(closes) < 200 or last_close >= ema_200):
         trend_label = "BULLISH"
-    elif ema_9 < ema_21 < ema_50:
+    elif ema_9 < ema_21 < ema_50 and (len(closes) < 200 or last_close <= ema_200):
         trend_label = "BEARISH"
     else:
         trend_label = "SIDEWAYS"
@@ -145,6 +155,8 @@ def compute_indicators(candles: list[Candle], bar: str) -> IndicatorSnapshot:
         ema_9=round(ema_9, 6),
         ema_21=round(ema_21, 6),
         ema_50=round(ema_50, 6),
+        ema_200=round(ema_200, 6),
+        dist_ema200_pct=round(dist_ema200_pct, 2),
         rsi_14=round(rsi_14, 2),
         macd=round(macd, 6),
         macd_signal=round(macd_signal, 6),
@@ -156,5 +168,9 @@ def compute_indicators(candles: list[Candle], bar: str) -> IndicatorSnapshot:
         atr_14=round(atr_14, 6),
         atr_pct=round(atr_pct, 3),
         volume_ratio_20=round(vol_ratio, 2),
+        high_lookback=round(high_lb, 6),
+        low_lookback=round(low_lb, 6),
+        range_position_pct=round(range_pos_pct, 2),
+        drawdown_from_high_pct=round(drawdown_pct, 2),
         trend_label=trend_label,
     )

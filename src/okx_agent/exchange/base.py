@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from abc import ABC, abstractmethod
 
 from okx_agent.market.indicators import compute_indicators
@@ -31,21 +32,40 @@ class ExchangeAdapter(ABC):
         """Fetch latest ticker for symbol (e.g. BTC-USDT)."""
 
     @abstractmethod
-    async def get_candles(self, symbol: str, bar: str = "1H", limit: int = 120) -> list[Candle]:
+    async def get_candles(self, symbol: str, bar: str = "1D", limit: int = 240) -> list[Candle]:
         """Fetch chronological OHLCV candles."""
 
     async def get_market_snapshot(
-        self, symbol: str, bar: str = "1H", limit: int = 120
+        self,
+        symbol: str,
+        bar: str = "1D",
+        limit: int = 240,
+        swing_bar: str | None = "4H",
     ) -> MarketSnapshot:
-        """Fetch ticker + candles and compute technical indicators."""
-        ticker = await self.get_ticker(symbol)
-        candles = await self.get_candles(symbol, bar=bar, limit=limit)
-        indicators = compute_indicators(candles, bar=bar)
+        """Fetch ticker + primary macro timeframe + optional swing confirmation timeframe."""
+        sym = symbol.upper()
+        if swing_bar and swing_bar != bar:
+            ticker, primary_candles, swing_candles = await asyncio.gather(
+                self.get_ticker(sym),
+                self.get_candles(sym, bar=bar, limit=limit),
+                self.get_candles(sym, bar=swing_bar, limit=180),
+            )
+            indicators = compute_indicators(primary_candles, bar=bar)
+            swing_indicators = compute_indicators(swing_candles, bar=swing_bar)
+        else:
+            ticker, primary_candles = await asyncio.gather(
+                self.get_ticker(sym),
+                self.get_candles(sym, bar=bar, limit=limit),
+            )
+            indicators = compute_indicators(primary_candles, bar=bar)
+            swing_indicators = None
+
         return MarketSnapshot(
-            symbol=symbol.upper(),
+            symbol=sym,
             instrument_type=self.instrument_type,
             ticker=ticker,
             indicators=indicators,
+            swing_indicators=swing_indicators,
         )
 
     @abstractmethod

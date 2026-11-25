@@ -31,7 +31,7 @@ class KillSwitchPayload(BaseModel):
 
 class SchedulerPayload(BaseModel):
     enabled: bool
-    interval_seconds: int | None = Field(default=None, ge=60, le=86400)
+    interval_seconds: int | None = Field(default=None, ge=300, le=604800)
 
 
 class RunCloudPayload(BaseModel):
@@ -51,7 +51,8 @@ class SettingsUpdatePayload(BaseModel):
     clear_okx_credentials: bool = False
 
     watchlist_symbols: list[str] | None = None
-    candle_bar: Literal["15m", "1H", "4H", "1D"] | None = None
+    candle_bar: Literal["4H", "1D", "1W", "1H"] | None = None
+    swing_bar: Literal["4H", "1D", "1H", "NONE"] | None = None
 
     llm_provider_order: list[str] | None = None
     gemini_api_key: str | None = None
@@ -63,7 +64,7 @@ class SettingsUpdatePayload(BaseModel):
     openai_compat_model: str | None = None
     clear_openai_compat_key: bool = False
 
-    scheduler_interval_seconds: int | None = Field(default=None, ge=60, le=86400)
+    scheduler_interval_seconds: int | None = Field(default=None, ge=300, le=604800)
 
 
 class TestOKXPayload(BaseModel):
@@ -93,6 +94,7 @@ def _build_settings_view(cfg: Settings) -> dict[str, Any]:
         "okx_api_key_masked": mask_secret(cfg.okx_api_key),
         "watchlist": cfg.watchlist,
         "candle_bar": cfg.candle_bar,
+        "swing_bar": cfg.swing_bar or "NONE",
         "llm_provider_order": cfg.provider_order,
         "has_gemini_key": bool(cfg.gemini_api_key),
         "gemini_key_masked": mask_secret(cfg.gemini_api_key),
@@ -236,6 +238,8 @@ def create_app(
 
         if payload.candle_bar is not None:
             merged["candle_bar"] = payload.candle_bar
+        if payload.swing_bar is not None:
+            merged["swing_bar"] = "" if payload.swing_bar == "NONE" else payload.swing_bar
 
         if payload.llm_provider_order is not None:
             valid_order = [
@@ -282,6 +286,7 @@ def create_app(
             "OKX_BASE_URL": new_cfg.okx_base_url,
             "WATCHLIST_SYMBOLS": new_cfg.watchlist_symbols,
             "CANDLE_BAR": new_cfg.candle_bar,
+            "SWING_BAR": new_cfg.swing_bar,
             "LLM_PROVIDER_ORDER": new_cfg.llm_provider_order,
             "GEMINI_API_KEY": new_cfg.gemini_api_key,
             "GEMINI_MODEL": new_cfg.gemini_model,

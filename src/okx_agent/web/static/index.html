@@ -813,7 +813,7 @@
             PokéTrade OKX
             <span id="modeBadge" class="badge badge-paper">載入中...</span>
           </div>
-          <div class="brand-sub">寶可夢訓練家雙引擎 AI 交易圖鑑 ・ Antigravity 優先 ＋ 自有雲端 API 備援</div>
+          <div class="brand-sub">寶可夢訓練家・中長線波段 AI 交易圖鑑 ・ 日線 EMA200 ＋ 4H 雙週期共振</div>
         </div>
       </div>
 
@@ -920,8 +920,12 @@
       <section class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">📡 OKX 即時行情與技術指標 <span id="barBadge" class="badge badge-neutral mono">1H</span></div>
-            <div class="card-sub">資料來源：OKX v5 公開即時行情與 K 線（每 30 秒自動更新）</div>
+            <div class="card-title">
+              📡 OKX 中長線雙週期行情與結構指標
+              <span id="barBadge" class="badge badge-paper mono">主: 1D</span>
+              <span id="swingBarBadge" class="badge badge-demo mono">副: 4H</span>
+            </div>
+            <div class="card-sub">聚焦大週期 EMA200 牛熊分界、90 期高點回撤與 4H 波段共振，過濾極短線雜訊</div>
           </div>
           <button class="btn btn-sm" onclick="loadMarkets()">🔄 更新行情</button>
         </div>
@@ -932,16 +936,17 @@
                 <th>交易對</th>
                 <th>最新價格 (USDT)</th>
                 <th>24H 漲跌</th>
-                <th>EMA 趨勢屬性</th>
-                <th>RSI(14) 體力條</th>
-                <th>MACD 柱狀</th>
-                <th>布林 %B</th>
-                <th>ATR 波動</th>
-                <th>快捷操作</th>
+                <th>主週期趨勢</th>
+                <th>距 EMA200</th>
+                <th>副週期共振</th>
+                <th>主週期 RSI(14)</th>
+                <th>近 90 期回撤</th>
+                <th>日線 ATR</th>
+                <th>操作</th>
               </tr>
             </thead>
             <tbody id="marketsBody">
-              <tr><td colspan="9" class="empty-state">正在從 OKX 掃描即時行情與指標...</td></tr>
+              <tr><td colspan="10" class="empty-state">正在從 OKX 掃描中長線雙週期結構與 EMA200 指標...</td></tr>
             </tbody>
           </table>
         </div>
@@ -1056,26 +1061,26 @@
           <div class="grid-3">
             <button type="button" class="preset-card" onclick="applyRiskPreset('conservative', this)">
               <div class="preset-head">
-                <span>🐢 傑尼龜・保守防守派</span>
-                <span class="badge badge-demo">水系防禦</span>
+                <span>🐢 傑尼龜・長線價值定投派</span>
+                <span class="badge badge-demo">數週～數月</span>
               </div>
-              <div class="preset-desc">單筆上限 100 USDT・單幣上限 20%・現金保留 35%・日虧 3% 熔斷・信心 ≥ 0.75</div>
+              <div class="preset-desc">單筆 200 USDT・單幣上限 25%・現金緩衝 40%・每日最多 2 筆・冷卻 12 小時・信心 ≥ 0.78</div>
             </button>
 
             <button type="button" class="preset-card" onclick="applyRiskPreset('balanced', this)">
               <div class="preset-head">
-                <span>⚡ 皮卡丘・均衡實戰派</span>
-                <span class="badge badge-paper">電系推薦</span>
+                <span>⚡ 皮卡丘・中長線波段平衡派</span>
+                <span class="badge badge-paper">數日～數週・推薦</span>
               </div>
-              <div class="preset-desc">單筆上限 200 USDT・單幣上限 30%・現金保留 20%・日虧 5% 熔斷・信心 ≥ 0.65</div>
+              <div class="preset-desc">單筆 300 USDT・單幣上限 35%・現金緩衝 25%・每日最多 3 筆・冷卻 4 小時・信心 ≥ 0.72</div>
             </button>
 
             <button type="button" class="preset-card" onclick="applyRiskPreset('aggressive', this)">
               <div class="preset-head">
-                <span>🔥 噴火龍・積極進攻派</span>
-                <span class="badge badge-fire">火系爆發</span>
+                <span>🔥 噴火龍・強趨勢集中波段派</span>
+                <span class="badge badge-fire">主升段進攻</span>
               </div>
-              <div class="preset-desc">單筆上限 400 USDT・單幣上限 45%・現金保留 15%・日虧 8% 熔斷・信心 ≥ 0.60</div>
+              <div class="preset-desc">單筆 500 USDT・單幣上限 50%・現金緩衝 15%・每日最多 5 筆・冷卻 2 小時・信心 ≥ 0.68</div>
             </button>
           </div>
         </div>
@@ -1165,26 +1170,26 @@
 
             <div class="slider-item">
               <div class="slider-top">
-                <span class="slider-label">🔢 每日最大下單次數</span>
+                <span class="slider-label">🔢 每日最大下單次數（防頻繁換手）</span>
                 <div class="slider-input-group">
-                  <input id="risk_max_daily_trades" class="slider-num" type="number" step="1" min="1" max="100" oninput="syncSlider('risk_max_daily_trades')" />
+                  <input id="risk_max_daily_trades" class="slider-num" type="number" step="1" min="1" max="50" oninput="syncSlider('risk_max_daily_trades')" />
                   <span class="mono" style="font-size: 12px; color: var(--muted);">筆</span>
                 </div>
               </div>
-              <input id="range_risk_max_daily_trades" type="range" min="1" max="50" step="1" oninput="syncNum('risk_max_daily_trades')" />
-              <div class="slider-hint">防止震盪行情頻繁進出磨損手續費。</div>
+              <input id="range_risk_max_daily_trades" type="range" min="1" max="15" step="1" oninput="syncNum('risk_max_daily_trades')" />
+              <div class="slider-hint">中長線嚴控換手率，建議每日上限 2 ~ 5 筆即可。</div>
             </div>
 
             <div class="slider-item">
               <div class="slider-top">
                 <span class="slider-label">⏱️ 同幣種下單冷卻時間</span>
                 <div class="slider-input-group">
-                  <input id="risk_cooldown_minutes" class="slider-num" type="number" step="5" min="0" max="360" oninput="syncSlider('risk_cooldown_minutes')" />
+                  <input id="risk_cooldown_minutes" class="slider-num" type="number" step="30" min="0" max="10080" oninput="syncSlider('risk_cooldown_minutes')" />
                   <span class="mono" style="font-size: 12px; color: var(--muted);">分鐘</span>
                 </div>
               </div>
-              <input id="range_risk_cooldown_minutes" type="range" min="0" max="180" step="5" oninput="syncNum('risk_cooldown_minutes')" />
-              <div class="slider-hint">剛操作完的幣種強制冷靜期，避免短線追高殺低。</div>
+              <input id="range_risk_cooldown_minutes" type="range" min="0" max="1440" step="30" oninput="syncNum('risk_cooldown_minutes')" />
+              <div class="slider-hint">預設 240 分鐘（4 小時），確保同根 4H 波段內絕不反覆追單（最高可輸入至 7 天）。</div>
             </div>
 
             <div class="slider-item" style="grid-column: span 2;">
@@ -1425,27 +1430,38 @@
             </div>
 
             <div>
-              <div class="field">
-                <label>技術指標 K 線週期</label>
-                <select id="set_candle_bar" onchange="markSettingsDirty()">
-                  <option value="15m">15m（短線靈敏）</option>
-                  <option value="1H">1H（推薦・波段均衡）</option>
-                  <option value="4H">4H（中長線穩健）</option>
-                  <option value="1D">1D（日線大趨勢）</option>
-                </select>
+              <div class="grid-2">
+                <div class="field">
+                  <label>主趨勢大週期（看 EMA200 與回撤）</label>
+                  <select id="set_candle_bar" onchange="markSettingsDirty()">
+                    <option value="1D">1D（推薦・日線大趨勢）</option>
+                    <option value="4H">4H（波段結構）</option>
+                    <option value="1W">1W（週線長線格局）</option>
+                    <option value="1H">1H（短波段）</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>副週期確認（過濾假訊號）</label>
+                  <select id="set_swing_bar" onchange="markSettingsDirty()">
+                    <option value="4H">4H（推薦・回踩確認）</option>
+                    <option value="1D">1D（日線確認）</option>
+                    <option value="1H">1H（精細進場）</option>
+                    <option value="NONE">NONE（僅單週期）</option>
+                  </select>
+                </div>
               </div>
 
               <div class="field" style="margin-top: 12px;">
-                <label>背景自動巡檢間隔（秒，最少 60 秒）</label>
+                <label>背景自動巡檢間隔（秒，推薦 4 小時收線巡檢）</label>
                 <div style="display: flex; gap: 8px; align-items: center;">
-                  <input id="schedInterval" type="number" min="60" max="86400" value="900" oninput="markSettingsDirty()" />
+                  <input id="schedInterval" type="number" min="300" max="604800" value="14400" oninput="markSettingsDirty()" />
                   <button type="button" id="schedToggleBtn" class="btn btn-gold" onclick="toggleScheduler()">啟動排程</button>
                 </div>
                 <div class="quick-add-row">
-                  <button type="button" class="pill-btn" onclick="setIntervalPreset(300)">5 分鐘</button>
-                  <button type="button" class="pill-btn" onclick="setIntervalPreset(900)">15 分鐘</button>
-                  <button type="button" class="pill-btn" onclick="setIntervalPreset(1800)">30 分鐘</button>
                   <button type="button" class="pill-btn" onclick="setIntervalPreset(3600)">1 小時</button>
+                  <button type="button" class="pill-btn" onclick="setIntervalPreset(14400)">4 小時（推薦）</button>
+                  <button type="button" class="pill-btn" onclick="setIntervalPreset(43200)">12 小時</button>
+                  <button type="button" class="pill-btn" onclick="setIntervalPreset(86400)">每日一次</button>
                 </div>
               </div>
             </div>
@@ -1701,39 +1717,63 @@
       updateRiskLiveHints();
     }
 
+    function renderTrendPill(label) {
+      if (label === "BULLISH") return `<span class="badge badge-grass">🌿 多頭</span>`;
+      if (label === "BEARISH") return `<span class="badge badge-fire">🔥 空頭</span>`;
+      return `<span class="badge badge-paper">⚡ 盤整</span>`;
+    }
+
     function renderMarkets(markets) {
       const tbody = document.getElementById("marketsBody");
       if (!markets.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="empty-state">白名單目前沒有行情資料</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="empty-state">白名單目前沒有行情資料</td></tr>`;
         return;
       }
       if (markets[0]?.indicators?.bar) {
-        document.getElementById("barBadge").textContent = markets[0].indicators.bar;
+        document.getElementById("barBadge").textContent = "主: " + markets[0].indicators.bar;
       }
+      const swingBadge = document.getElementById("swingBarBadge");
+      if (markets[0]?.swing_indicators?.bar) {
+        swingBadge.style.display = "inline-flex";
+        swingBadge.textContent = "副: " + markets[0].swing_indicators.bar;
+      } else {
+        swingBadge.style.display = "none";
+      }
+
       tbody.innerHTML = markets.map(m => {
         const t = m.ticker;
         const ind = m.indicators;
+        const sw = m.swing_indicators;
         const chgCls = t.change_24h_pct >= 0 ? "up" : "down";
         const sign = t.change_24h_pct >= 0 ? "+" : "";
-        let trendBadge = `<span class="badge badge-paper">⚡ 盤整 SIDEWAYS</span>`;
-        if (ind.trend_label === "BULLISH") trendBadge = `<span class="badge badge-grass">🌿 多頭 BULLISH</span>`;
-        if (ind.trend_label === "BEARISH") trendBadge = `<span class="badge badge-fire">🔥 空頭 BEARISH</span>`;
 
-        const rsiColor = ind.rsi_14 >= 70 ? "var(--poke-red)" : (ind.rsi_14 <= 30 ? "var(--poke-grass)" : "var(--poke-water)");
+        const dist200 = Number(ind.dist_ema200_pct || 0);
+        const distCls = dist200 >= 0 ? "up" : "down";
+        const distSign = dist200 >= 0 ? "+" : "";
+
+        const dd = Number(ind.drawdown_from_high_pct || 0);
+        const ddCls = dd <= -25 ? "up" : (dd >= -5 ? "down" : "");
+
+        const rsiColor = ind.rsi_14 >= 70 ? "var(--poke-red)" : (ind.rsi_14 <= 32 ? "var(--poke-grass)" : "var(--poke-water)");
+        const swingHtml = sw
+          ? `${renderTrendPill(sw.trend_label)} <span class="mono" style="font-size:11px;color:var(--muted);">RSI ${fmtNum(sw.rsi_14,0)}</span>`
+          : `<span style="color:var(--muted);">—</span>`;
+
         return `
           <tr>
             <td><strong>${escapeHtml(m.symbol)}</strong></td>
             <td class="mono" style="font-weight: 700;">${fmtPrice(t.last)}</td>
             <td class="mono ${chgCls}" style="font-weight: 700;">${sign}${fmtNum(t.change_24h_pct, 2)}%</td>
-            <td>${trendBadge}</td>
+            <td>${renderTrendPill(ind.trend_label)}</td>
+            <td class="mono ${distCls}" title="EMA200: ${fmtPrice(ind.ema_200)}">${distSign}${fmtNum(dist200, 1)}%</td>
+            <td>${swingHtml}</td>
             <td>
               <div class="rsi-cell">
                 <span class="mono" style="min-width: 36px;">${fmtNum(ind.rsi_14, 1)}</span>
                 <div class="rsi-track"><div class="rsi-fill" style="width:${Math.min(100, Math.max(0, ind.rsi_14))}%; background:${rsiColor};"></div></div>
               </div>
             </td>
-            <td class="mono ${ind.macd_hist >= 0 ? 'up' : 'down'}">${ind.macd_hist >= 0 ? '+' : ''}${fmtNum(ind.macd_hist, 4)}</td>
-            <td class="mono">${fmtNum(ind.bb_position_pct, 1)}%</td>
+            <td class="mono ${ddCls}" title="90期高點 ${fmtPrice(ind.high_lookback)} / 低點 ${fmtPrice(ind.low_lookback)}">${fmtNum(dd, 1)}%</td>
             <td class="mono">${fmtNum(ind.atr_pct, 2)}%</td>
             <td>
               <button class="btn btn-sm" onclick="quickSandbox('${escapeHtml(m.symbol)}')">🧪 試單</button>
@@ -1885,19 +1925,19 @@
       if (el) el.classList.add("selected");
       const presets = {
         conservative: {
-          max_order_usdt: 100, min_order_usdt: 10, max_position_pct: 0.20,
-          min_cash_reserve_pct: 0.35, max_daily_loss_pct: 0.03, max_daily_loss_usdt: 150,
-          max_daily_trades: 5, cooldown_minutes: 45, min_confidence: 0.75,
+          max_order_usdt: 200, min_order_usdt: 20, max_position_pct: 0.25,
+          min_cash_reserve_pct: 0.40, max_daily_loss_pct: 0.03, max_daily_loss_usdt: 250,
+          max_daily_trades: 2, cooldown_minutes: 720, min_confidence: 0.78,
         },
         balanced: {
-          max_order_usdt: 200, min_order_usdt: 10, max_position_pct: 0.30,
-          min_cash_reserve_pct: 0.20, max_daily_loss_pct: 0.05, max_daily_loss_usdt: 300,
-          max_daily_trades: 10, cooldown_minutes: 30, min_confidence: 0.65,
+          max_order_usdt: 300, min_order_usdt: 20, max_position_pct: 0.35,
+          min_cash_reserve_pct: 0.25, max_daily_loss_pct: 0.05, max_daily_loss_usdt: 500,
+          max_daily_trades: 3, cooldown_minutes: 240, min_confidence: 0.72,
         },
         aggressive: {
-          max_order_usdt: 400, min_order_usdt: 15, max_position_pct: 0.45,
-          min_cash_reserve_pct: 0.15, max_daily_loss_pct: 0.08, max_daily_loss_usdt: 500,
-          max_daily_trades: 20, cooldown_minutes: 15, min_confidence: 0.60,
+          max_order_usdt: 500, min_order_usdt: 25, max_position_pct: 0.50,
+          min_cash_reserve_pct: 0.15, max_daily_loss_pct: 0.08, max_daily_loss_usdt: 800,
+          max_daily_trades: 5, cooldown_minutes: 120, min_confidence: 0.68,
         },
       };
       populateRiskSliders(presets[kind]);
@@ -1965,8 +2005,9 @@
 
       draftWatchlist = [...(cfg.watchlist || ["BTC-USDT", "ETH-USDT", "SOL-USDT"])];
       renderWatchlistChips();
-      document.getElementById("set_candle_bar").value = cfg.candle_bar || "1H";
-      document.getElementById("schedInterval").value = cfg.scheduler_interval_seconds || 900;
+      document.getElementById("set_candle_bar").value = cfg.candle_bar || "1D";
+      document.getElementById("set_swing_bar").value = cfg.swing_bar || "4H";
+      document.getElementById("schedInterval").value = cfg.scheduler_interval_seconds || 14400;
 
       settingsDirty = false;
       updateSaveBarState();
@@ -2063,11 +2104,12 @@
         okx_base_url: document.getElementById("set_okx_base_url").value.trim(),
         watchlist_symbols: draftWatchlist,
         candle_bar: document.getElementById("set_candle_bar").value,
+        swing_bar: document.getElementById("set_swing_bar").value,
         llm_provider_order: document.getElementById("set_llm_order").value.split(","),
         gemini_model: document.getElementById("set_gemini_model").value,
         openai_compat_base_url: document.getElementById("set_openai_base_url").value.trim(),
         openai_compat_model: document.getElementById("set_openai_model").value.trim(),
-        scheduler_interval_seconds: Number(document.getElementById("schedInterval").value) || 900,
+        scheduler_interval_seconds: Number(document.getElementById("schedInterval").value) || 14400,
       };
       if (selectedMode === "okx_live") {
         payload.allow_live_trading = document.getElementById("set_allow_live_trading").value.trim();

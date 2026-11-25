@@ -1,4 +1,4 @@
-"""LLM provider abstraction, prompt builder, and strict JSON decision parser."""
+"""LLM provider abstraction, medium-to-long-term prompt builder, and strict JSON decision parser."""
 
 from __future__ import annotations
 
@@ -15,16 +15,18 @@ from okx_agent.models import (
     TradeDecision,
 )
 
-TRADING_SYSTEM_PROMPT = """你是一位嚴謹、重視資本保護的加密貨幣現貨量化交易分析師。
-你的任務是根據即時 OKX 行情、技術指標、目前帳戶倉位與硬風控上限，對指定交易對提出單一結構化交易建議。
+TRADING_SYSTEM_PROMPT = """你是一位專精於「中長線波段與趨勢投資（持倉週期：數日至數週／數月）」的加密貨幣現貨量化分析師。
+你的核心任務是分析 OKX 大週期（1D 日線 / 1W 週線）與副週期（4H）雙重結構，結合 EMA200 牛熊分界、90 日回撤與目前倉位，提出高度紀律化的現貨決策。
 
-決策紀律：
-1. 資本保護優先：訊號不夠明確、震盪盤整、或風險報酬比不佳時，務必選擇 HOLD（觀望）。
-2. 現貨規則：目前僅操作 SPOT 現貨，不可做空；若無該幣種持倉不可建議 SELL。
-3. 嚴格遵守風控範圍：BUY 時建議的 usdt_amount 必須介於 min_order_usdt 與 max_order_usdt 之間，且須留意可用餘額與單幣種倉位上限。
-4. 信心分數（confidence，0.0 到 1.0）請誠實評估；系統會自動把低於門檻的建議降級為 HOLD。
-5. 請一律使用繁體中文撰寫簡潔具體的 reasoning，引用關鍵指標數值（如 EMA 趨勢、RSI、MACD、布林位置、ATR）。
-6. 僅輸出合法 JSON，不得包含額外說明文字。"""
+中長線決策鐵律（嚴禁極短線噪音交易）：
+1. 寧缺勿濫、90% 時間應觀望（HOLD）：禁止對日內 1~3% 雜訊或短期插針做出反應；沒有清晰的大週期趨勢共振或深度價值回撤時，必須輸出 HOLD。
+2. 順大勢、等回踩分批建倉：
+   - 當日線站穩 EMA50 / EMA200 多頭結構時，優先等待 4H 回踩均線支撐或 RSI 降溫再分批買入，絕不追高暴漲大陽線。
+   - 若日線處於空頭或深度回撤（例如距 90 日高點回撤 > 25%、日線 RSI < 35），僅允許小倉位左側分批定投，並嚴格保留現金應對二次探底。
+3. 現貨規則（SPOT）：禁止做空；無持倉不得建議 SELL。
+4. 寬幅結構止盈止損：中長線止損應設於日線關鍵支撐或 2.0x~3.0x 日線 ATR 之外，避免被正常洗盤掃出；獲利可採分批止盈鎖利。
+5. 嚴格遵守風控上限：BUY 金額須落在 min_order_usdt ~ max_order_usdt 之間，信心分數（confidence）誠實評估，低於門檻將自動轉為 HOLD。
+6. 請以繁體中文撰寫 reasoning，明確引用日線 EMA200 乖離、日線與 4H 趨勢共振、RSI、90 日回撤與風險報酬比。僅輸出合法 JSON。"""
 
 DECISION_JSON_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -32,7 +34,7 @@ DECISION_JSON_SCHEMA: dict[str, Any] = {
         "action": {
             "type": "string",
             "enum": ["BUY", "SELL", "HOLD"],
-            "description": "交易動作：BUY 買入、SELL 賣出、HOLD 觀望",
+            "description": "交易動作：BUY 分批買入、SELL 分批減倉或止盈止損、HOLD 耐心觀望",
         },
         "usdt_amount": {
             "type": "number",
@@ -40,26 +42,42 @@ DECISION_JSON_SCHEMA: dict[str, Any] = {
         },
         "sell_all": {
             "type": "boolean",
-            "description": "若為 SELL 且欲清倉該幣種可設為 true，否則 false",
+            "description": "若為 SELL 且欲清倉該幣種可設為 true，分批減倉則設為 false",
         },
         "confidence": {
             "type": "number",
-            "description": "決策信心分數，範圍 0.0 到 1.0",
+            "description": "中長線決策信心分數，範圍 0.0 到 1.0",
+        },
+        "strategy_tag": {
+            "type": "string",
+            "description": "策略分類，例如：趨勢回踩建倉 / 超賣左側分批 / 結構破位減倉 / 獲利分批止盈 / 趨勢不明觀望",
+        },
+        "holding_horizon": {
+            "type": "string",
+            "description": "預期持倉週期，例如：數日至數週 / 數週至數月 / 觀望",
         },
         "reasoning": {
             "type": "string",
-            "description": "繁體中文分析理由，包含指標依據與風險考量",
+            "description": "繁體中文中長線分析理由，包含日線 EMA200、4H 共振、90 日回撤與風險考量",
         },
         "stop_loss_price": {
             "type": ["number", "null"],
-            "description": "參考止損價（USDT），若無則為 null",
+            "description": "中長線結構止損參考價（USDT），若無則為 null",
         },
         "take_profit_price": {
             "type": ["number", "null"],
-            "description": "參考止盈價（USDT），若無則為 null",
+            "description": "中長線波段止盈參考價（USDT），若無則為 null",
         },
     },
-    "required": ["action", "usdt_amount", "sell_all", "confidence", "reasoning"],
+    "required": [
+        "action",
+        "usdt_amount",
+        "sell_all",
+        "confidence",
+        "strategy_tag",
+        "holding_horizon",
+        "reasoning",
+    ],
 }
 
 
@@ -68,7 +86,7 @@ def build_market_prompt(
     account: AccountSnapshot,
     risk_cfg: RiskConfigView,
 ) -> str:
-    """Build structured context prompt for a single symbol decision."""
+    """Build structured multi-timeframe context prompt for medium-to-long-term trading."""
     pos = next((p for p in account.positions if p.symbol.upper() == market.symbol.upper()), None)
     pos_text = (
         json.dumps(pos.model_dump(), ensure_ascii=False)
@@ -76,10 +94,14 @@ def build_market_prompt(
         else "目前無該幣種持倉"
     )
     payload = {
+        "trading_style": "中長線波段與趨勢現貨交易（嚴禁極短線噪音進出）",
         "symbol": market.symbol,
         "instrument_type": market.instrument_type.value,
         "ticker": market.ticker.model_dump(),
-        "indicators": market.indicators.model_dump(),
+        "primary_macro_indicators": market.indicators.model_dump(),
+        "secondary_swing_indicators": (
+            market.swing_indicators.model_dump() if market.swing_indicators else None
+        ),
         "account_summary": {
             "trading_mode": account.trading_mode,
             "total_equity_usdt": account.total_equity_usdt,
@@ -94,10 +116,12 @@ def build_market_prompt(
             "max_position_pct": risk_cfg.max_position_pct,
             "min_cash_reserve_pct": risk_cfg.min_cash_reserve_pct,
             "min_confidence": risk_cfg.min_confidence,
+            "cooldown_minutes": risk_cfg.cooldown_minutes,
         },
     }
     return (
-        "請分析以下即時 OKX 市場與帳戶快照，並輸出符合 schema 的 JSON 交易決策：\n"
+        "請以中長線現貨投資紀律分析以下 OKX 雙週期（大週期趨勢＋副週期確認）與帳戶快照，"
+        "並輸出符合 schema 的 JSON 交易決策：\n"
         f"{json.dumps(payload, ensure_ascii=False, indent=2)}"
     )
 
@@ -143,6 +167,8 @@ def parse_decision_json(
         usdt_amount=round(usdt_amount, 2),
         sell_all=bool(data.get("sell_all", False)),
         confidence=round(confidence, 4),
+        strategy_tag=str(data.get("strategy_tag", "中長線波段")).strip() or "中長線波段",
+        holding_horizon=str(data.get("holding_horizon", "數日至數週")).strip() or "數日至數週",
         reasoning=str(data.get("reasoning", "")).strip() or "未提供分析理由",
         stop_loss_price=_opt_float(data.get("stop_loss_price")),
         take_profit_price=_opt_float(data.get("take_profit_price")),

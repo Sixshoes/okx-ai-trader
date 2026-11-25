@@ -63,6 +63,8 @@ class IndicatorSnapshot(BaseModel):
     ema_9: float
     ema_21: float
     ema_50: float
+    ema_200: float = 0.0
+    dist_ema200_pct: float = 0.0
     rsi_14: float
     macd: float
     macd_signal: float
@@ -74,6 +76,10 @@ class IndicatorSnapshot(BaseModel):
     atr_14: float
     atr_pct: float
     volume_ratio_20: float
+    high_lookback: float = 0.0
+    low_lookback: float = 0.0
+    range_position_pct: float = 50.0
+    drawdown_from_high_pct: float = 0.0
     trend_label: str  # BULLISH | BEARISH | SIDEWAYS
 
 
@@ -82,6 +88,7 @@ class MarketSnapshot(BaseModel):
     instrument_type: InstrumentType = InstrumentType.SPOT
     ticker: TickerSnapshot
     indicators: IndicatorSnapshot
+    swing_indicators: IndicatorSnapshot | None = None
     fetched_at: str = Field(default_factory=utc_now_iso)
 
 
@@ -116,6 +123,8 @@ class TradeDecision(BaseModel):
     sell_all: bool = False
     confidence: float = Field(default=0.0, ge=0.0, le=1.0)
     reasoning: str = ""
+    strategy_tag: str = "中長線波段"
+    holding_horizon: str = "數日至數週"
     stop_loss_price: float | None = None
     take_profit_price: float | None = None
     source: str = "antigravity"
@@ -184,7 +193,7 @@ class RiskConfigPatch(BaseModel):
     max_daily_loss_pct: float | None = Field(default=None, gt=0, le=1.0)
     max_daily_loss_usdt: float | None = Field(default=None, gt=0)
     max_daily_trades: int | None = Field(default=None, ge=1, le=500)
-    cooldown_minutes: int | None = Field(default=None, ge=0, le=1440)
+    cooldown_minutes: int | None = Field(default=None, ge=0, le=10080)
     min_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
 
 

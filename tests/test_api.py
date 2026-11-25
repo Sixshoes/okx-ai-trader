@@ -88,10 +88,13 @@ def test_dashboard_and_end_to_end_trade_flow(tmp_path: Path) -> None:
         assert html_res.status_code == 200
         assert "PokéTrade OKX" in html_res.text
 
-        # 2. Markets endpoint returns indicators
+        # 2. Markets endpoint returns dual-timeframe macro + swing indicators
         mkt = client.get("/api/markets")
         assert mkt.status_code == 200
-        assert len(mkt.json()["markets"]) == 3
+        markets_list = mkt.json()["markets"]
+        assert len(markets_list) == 3
+        assert markets_list[0]["indicators"]["bar"] == "1D"
+        assert markets_list[0]["swing_indicators"]["bar"] == "4H"
 
         # 3. Submit valid Antigravity BUY decision
         sub = client.post(

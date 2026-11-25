@@ -25,10 +25,12 @@ def _make_candles(prices: list[float], base_vol: float = 100.0) -> list[Candle]:
 
 
 def test_uptrend_indicators_bullish() -> None:
-    prices = [100.0 + i * 1.2 for i in range(80)]
-    snap = compute_indicators(_make_candles(prices), bar="1H")
+    prices = [100.0 + i * 1.2 for i in range(220)]
+    snap = compute_indicators(_make_candles(prices), bar="1D")
     assert snap.trend_label == "BULLISH"
-    assert snap.ema_9 > snap.ema_21 > snap.ema_50
+    assert snap.ema_9 > snap.ema_21 > snap.ema_50 > snap.ema_200
+    assert snap.dist_ema200_pct > 0
+    assert snap.drawdown_from_high_pct > -2.0
     assert snap.rsi_14 > 70.0
     assert snap.macd > 0
     assert snap.bb_position_pct > 75.0
@@ -37,10 +39,12 @@ def test_uptrend_indicators_bullish() -> None:
 
 
 def test_downtrend_indicators_bearish() -> None:
-    prices = [200.0 - i * 1.1 for i in range(80)]
-    snap = compute_indicators(_make_candles(prices), bar="1H")
+    prices = [300.0 - i * 1.0 for i in range(220)]
+    snap = compute_indicators(_make_candles(prices), bar="1D")
     assert snap.trend_label == "BEARISH"
-    assert snap.ema_9 < snap.ema_21 < snap.ema_50
+    assert snap.ema_9 < snap.ema_21 < snap.ema_50 < snap.ema_200
+    assert snap.dist_ema200_pct < 0
+    assert snap.drawdown_from_high_pct < -20.0
     assert snap.rsi_14 < 30.0
     assert snap.macd < 0
 

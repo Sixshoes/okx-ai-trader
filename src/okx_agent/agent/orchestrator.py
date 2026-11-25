@@ -43,6 +43,7 @@ class TradingOrchestrator:
             symbol.upper(),
             bar=self.settings.candle_bar,
             limit=self.settings.candle_limit,
+            swing_bar=self.settings.swing_bar,
         )
 
     async def fetch_all_markets(self, symbols: list[str] | None = None) -> list[MarketSnapshot]:
