@@ -934,19 +934,16 @@
             <thead>
               <tr>
                 <th>交易對</th>
-                <th>最新價格 (USDT)</th>
-                <th>24H 漲跌</th>
-                <th>主週期趨勢</th>
-                <th>距 EMA200</th>
+                <th>現價 / 24H</th>
+                <th>主週期 / EMA200</th>
                 <th>副週期共振</th>
                 <th>主週期 RSI(14)</th>
-                <th>近 90 期回撤</th>
-                <th>日線 ATR</th>
+                <th>90期回撤 / ATR</th>
                 <th>操作</th>
               </tr>
             </thead>
             <tbody id="marketsBody">
-              <tr><td colspan="10" class="empty-state">正在從 OKX 掃描中長線雙週期結構與 EMA200 指標...</td></tr>
+              <tr><td colspan="7" class="empty-state">正在從 OKX 掃描中長線雙週期結構與 EMA200 指標...</td></tr>
             </tbody>
           </table>
         </div>
@@ -1726,7 +1723,7 @@
     function renderMarkets(markets) {
       const tbody = document.getElementById("marketsBody");
       if (!markets.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="empty-state">白名單目前沒有行情資料</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">白名單目前沒有行情資料</td></tr>`;
         return;
       }
       if (markets[0]?.indicators?.bar) {
@@ -1756,25 +1753,31 @@
 
         const rsiColor = ind.rsi_14 >= 70 ? "var(--poke-red)" : (ind.rsi_14 <= 32 ? "var(--poke-grass)" : "var(--poke-water)");
         const swingHtml = sw
-          ? `${renderTrendPill(sw.trend_label)} <span class="mono" style="font-size:11px;color:var(--muted);">RSI ${fmtNum(sw.rsi_14,0)}</span>`
+          ? `<div>${renderTrendPill(sw.trend_label)}</div><div class="mono" style="font-size:11px;color:var(--muted);margin-top:3px;">${escapeHtml(sw.bar)} RSI ${fmtNum(sw.rsi_14,0)}</div>`
           : `<span style="color:var(--muted);">—</span>`;
 
         return `
           <tr>
             <td><strong>${escapeHtml(m.symbol)}</strong></td>
-            <td class="mono" style="font-weight: 700;">${fmtPrice(t.last)}</td>
-            <td class="mono ${chgCls}" style="font-weight: 700;">${sign}${fmtNum(t.change_24h_pct, 2)}%</td>
-            <td>${renderTrendPill(ind.trend_label)}</td>
-            <td class="mono ${distCls}" title="EMA200: ${fmtPrice(ind.ema_200)}">${distSign}${fmtNum(dist200, 1)}%</td>
+            <td class="mono">
+              <div style="font-weight: 800; font-size: 13.5px;">${fmtPrice(t.last)}</div>
+              <div class="${chgCls}" style="font-size: 11.5px; font-weight: 700;">${sign}${fmtNum(t.change_24h_pct, 2)}%</div>
+            </td>
+            <td title="EMA200: ${fmtPrice(ind.ema_200)}">
+              <div>${renderTrendPill(ind.trend_label)}</div>
+              <div class="mono ${distCls}" style="font-size: 11px; margin-top: 3px;">EMA200 ${distSign}${fmtNum(dist200, 1)}%</div>
+            </td>
             <td>${swingHtml}</td>
             <td>
               <div class="rsi-cell">
-                <span class="mono" style="min-width: 36px;">${fmtNum(ind.rsi_14, 1)}</span>
+                <span class="mono" style="min-width: 34px; font-weight: 700;">${fmtNum(ind.rsi_14, 1)}</span>
                 <div class="rsi-track"><div class="rsi-fill" style="width:${Math.min(100, Math.max(0, ind.rsi_14))}%; background:${rsiColor};"></div></div>
               </div>
             </td>
-            <td class="mono ${ddCls}" title="90期高點 ${fmtPrice(ind.high_lookback)} / 低點 ${fmtPrice(ind.low_lookback)}">${fmtNum(dd, 1)}%</td>
-            <td class="mono">${fmtNum(ind.atr_pct, 2)}%</td>
+            <td class="mono" title="90期高點 ${fmtPrice(ind.high_lookback)} / 低點 ${fmtPrice(ind.low_lookback)}">
+              <div class="${ddCls}" style="font-weight: 700;">${fmtNum(dd, 1)}%</div>
+              <div style="font-size: 11px; color: var(--muted);">ATR ${fmtNum(ind.atr_pct, 2)}%</div>
+            </td>
             <td>
               <button class="btn btn-sm" onclick="quickSandbox('${escapeHtml(m.symbol)}')">🧪 試單</button>
             </td>
