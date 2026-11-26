@@ -17,6 +17,8 @@ from okx_agent.models import (
     utc_now_iso,
 )
 
+_UNSET = object()
+
 
 class Database:
     """Lightweight WAL-mode SQLite ledger shared by CLI, MCP, scheduler, and Web dashboard."""
@@ -122,11 +124,29 @@ class Database:
                     FOREIGN KEY (decision_id) REFERENCES decisions(id)
                 );
 
+                CREATE TABLE IF NOT EXISTS position_guards (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    symbol TEXT NOT NULL,
+                    trading_mode TEXT NOT NULL,
+                    enabled INTEGER NOT NULL DEFAULT 1,
+                    stop_loss_price REAL,
+                    take_profit_price REAL,
+                    take_profit_sell_pct REAL NOT NULL DEFAULT 0.5,
+                    trailing_stop_pct REAL,
+                    peak_price REAL NOT NULL DEFAULT 0.0,
+                    last_triggered_at TEXT,
+                    note TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    UNIQUE(symbol, trading_mode)
+                );
+
                 CREATE INDEX IF NOT EXISTS idx_decisions_created ON decisions(created_at DESC);
                 CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at DESC);
                 CREATE INDEX IF NOT EXISTS idx_orders_symbol_mode ON orders(symbol, trading_mode, created_at DESC);
                 CREATE INDEX IF NOT EXISTS idx_equity_mode_created ON equity_snapshots(trading_mode, created_at DESC);
                 CREATE INDEX IF NOT EXISTS idx_pending_approvals_status_created ON pending_approvals(status, created_at DESC);
+                CREATE INDEX IF NOT EXISTS idx_position_guards_mode ON position_guards(trading_mode, symbol);
                 """
             )
 
@@ -552,3 +572,160 @@ class Database:
                 (trading_mode, limit),
             ).fetchall()
             return list(reversed([dict(row) for row in rows]))
+
+    # --- Symbol orders lookup ---
+
+    def list_orders_for_symbol(
+        self, symbol: str, trading_mode: str, limit: int = 50
+    ) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM orders
+                WHERE symbol = ? AND trading_mode = ?
+                ORDER BY created_at DESC LIMIT ?
+                """,
+                (symbol.upper(), trading_mode, limit),
+            ).fetchall()
+            return [dict(row) for row in rows]
+
+    # --- Position TP/SL & Trailing Stop Guards ---
+
+    @staticmethod
+    def _row_to_guard(row: sqlite3.Row) -> dict[str, Any]:
+        item = dict(row)
+        item["enabled"] = bool(item["enabled"])
+        return item
+
+    def upsert_position_guard(
+        self,
+        *,
+        symbol: str,
+        trading_mode: str,
+        enabled: bool = True,
+        stop_loss_price: float | None = None,
+        take_profit_price: float | None = None,
+        take_profit_sell_pct: float = 0.5,
+        trailing_stop_pct: float | None = None,
+        peak_price: float = 0.0,
+        note: str = "",
+    ) -> dict[str, Any]:
+        sym = symbol.upper()
+        now = utc_now_iso()
+        with self._connect() as conn:
+            existing = conn.execute(
+                "SELECT peak_price FROM position_guards WHERE symbol = ? AND trading_mode = ?",
+                (sym, trading_mode),
+            ).fetchone()
+            effective_peak = max(
+                float(peak_price or 0.0),
+                float(existing["peak_price"] or 0.0) if existing is not None else 0.0,
+            )
+            conn.execute(
+                """
+                INSERT INTO position_guards (
+                    symbol, trading_mode, enabled, stop_loss_price, take_profit_price,
+                    take_profit_sell_pct, trailing_stop_pct, peak_price,
+                    last_triggered_at, note, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)
+                ON CONFLICT(symbol, trading_mode) DO UPDATE SET
+                    enabled = excluded.enabled,
+                    stop_loss_price = excluded.stop_loss_price,
+                    take_profit_price = excluded.take_profit_price,
+                    take_profit_sell_pct = excluded.take_profit_sell_pct,
+                    trailing_stop_pct = excluded.trailing_stop_pct,
+                    peak_price = excluded.peak_price,
+                    note = excluded.note,
+                    updated_at = excluded.updated_at
+                """,
+                (
+                    sym,
+                    trading_mode,
+                    1 if enabled else 0,
+                    stop_loss_price,
+                    take_profit_price,
+                    float(take_profit_sell_pct),
+                    trailing_stop_pct,
+                    effective_peak,
+                    note,
+                    now,
+                    now,
+                ),
+            )
+            row = conn.execute(
+                "SELECT * FROM position_guards WHERE symbol = ? AND trading_mode = ?",
+                (sym, trading_mode),
+            ).fetchone()
+            assert row is not None
+            return self._row_to_guard(row)
+
+    def list_position_guards(self, trading_mode: str) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM position_guards
+                WHERE trading_mode = ?
+                ORDER BY enabled DESC, symbol ASC
+                """,
+                (trading_mode,),
+            ).fetchall()
+            return [self._row_to_guard(row) for row in rows]
+
+    def get_position_guard(self, symbol: str, trading_mode: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM position_guards WHERE symbol = ? AND trading_mode = ?",
+                (symbol.upper(), trading_mode),
+            ).fetchone()
+            return self._row_to_guard(row) if row is not None else None
+
+    def delete_position_guard(self, symbol: str, trading_mode: str) -> bool:
+        with self._connect() as conn:
+            cur = conn.execute(
+                "DELETE FROM position_guards WHERE symbol = ? AND trading_mode = ?",
+                (symbol.upper(), trading_mode),
+            )
+            return cur.rowcount > 0
+
+    def update_position_guard_runtime(
+        self,
+        symbol: str,
+        trading_mode: str,
+        *,
+        peak_price: Any = _UNSET,
+        enabled: Any = _UNSET,
+        take_profit_price: Any = _UNSET,
+        last_triggered_at: Any = _UNSET,
+    ) -> dict[str, Any] | None:
+        fields: list[str] = []
+        params: list[Any] = []
+        if peak_price is not _UNSET:
+            fields.append("peak_price = ?")
+            params.append(float(peak_price))
+        if enabled is not _UNSET:
+            fields.append("enabled = ?")
+            params.append(1 if enabled else 0)
+        if take_profit_price is not _UNSET:
+            fields.append("take_profit_price = ?")
+            params.append(take_profit_price)
+        if last_triggered_at is not _UNSET:
+            fields.append("last_triggered_at = ?")
+            params.append(last_triggered_at)
+
+        if not fields:
+            return self.get_position_guard(symbol, trading_mode)
+
+        fields.append("updated_at = ?")
+        params.append(utc_now_iso())
+        params.extend([symbol.upper(), trading_mode])
+
+        with self._connect() as conn:
+            conn.execute(
+                f"UPDATE position_guards SET {', '.join(fields)} WHERE symbol = ? AND trading_mode = ?",
+                tuple(params),
+            )
+            row = conn.execute(
+                "SELECT * FROM position_guards WHERE symbol = ? AND trading_mode = ?",
+                (symbol.upper(), trading_mode),
+            ).fetchone()
+            return self._row_to_guard(row) if row is not None else None

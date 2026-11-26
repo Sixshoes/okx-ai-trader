@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from typing import Any
 
 from okx_agent.models import Candle, IndicatorSnapshot
 
@@ -83,6 +84,67 @@ def compute_bollinger(
     band_width = upper - lower
     pos_pct = ((last - lower) / band_width * 100.0) if band_width > 1e-12 else 50.0
     return upper, mid, lower, pos_pct
+
+
+def compute_bollinger_series(
+    closes: list[float], period: int = 20, num_std: float = 2.0
+) -> tuple[list[float], list[float], list[float]]:
+    """Compute aligned Bollinger Band series (upper, middle, lower) across all bars."""
+    if not closes:
+        return [], [], []
+    uppers: list[float] = []
+    middles: list[float] = []
+    lowers: list[float] = []
+    for idx in range(len(closes)):
+        start = max(0, idx - period + 1)
+        window = closes[start : idx + 1]
+        mid = sum(window) / len(window)
+        variance = sum((x - mid) ** 2 for x in window) / len(window)
+        std = math.sqrt(variance)
+        uppers.append(mid + num_std * std)
+        middles.append(mid)
+        lowers.append(mid - num_std * std)
+    return uppers, middles, lowers
+
+
+def build_chart_series(candles: list[Candle]) -> dict[str, Any]:
+    """Build chronological OHLCV + EMA20/50/200 + Bollinger series for the K-line chart drawer."""
+    if not candles:
+        return {
+            "candles": [],
+            "ema_20": [],
+            "ema_50": [],
+            "ema_200": [],
+            "bb_upper": [],
+            "bb_middle": [],
+            "bb_lower": [],
+        }
+    ordered = sorted(candles, key=lambda c: c.timestamp_ms)
+    closes = [c.close for c in ordered]
+    ema_20 = compute_ema_series(closes, 20)
+    ema_50 = compute_ema_series(closes, 50)
+    ema_200 = compute_ema_series(closes, 200)
+    bb_upper, bb_middle, bb_lower = compute_bollinger_series(closes, 20, 2.0)
+
+    return {
+        "candles": [
+            {
+                "t": c.timestamp_ms,
+                "o": round(c.open, 6),
+                "h": round(c.high, 6),
+                "l": round(c.low, 6),
+                "c": round(c.close, 6),
+                "v": round(c.volume, 6),
+            }
+            for c in ordered
+        ],
+        "ema_20": [round(v, 6) for v in ema_20],
+        "ema_50": [round(v, 6) for v in ema_50],
+        "ema_200": [round(v, 6) for v in ema_200],
+        "bb_upper": [round(v, 6) for v in bb_upper],
+        "bb_middle": [round(v, 6) for v in bb_middle],
+        "bb_lower": [round(v, 6) for v in bb_lower],
+    }
 
 
 def compute_atr(candles: list[Candle], period: int = 14) -> float:

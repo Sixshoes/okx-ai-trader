@@ -486,3 +486,75 @@ def test_manual_approval_queue_approve_and_reject(tmp_path: Path) -> None:
         assert rej_res.json()["approval"]["status"] == "REJECTED"
         assert rej_res.json()["approval"]["resolution_note"] == "先觀察週線收盤"
         assert client.get("/api/status").json()["account"]["available_usdt"] == 9900.0
+
+
+def test_kline_candles_and_position_guards_api_with_csrf(tmp_path: Path) -> None:
+    _, _, client = _make_runtime_and_client(tmp_path)
+    with client:
+        # 1. Candles endpoint returns OHLCV + EMA20/50/200 + BB series
+        candles_res = client.get("/api/markets/BTC-USDT/candles?bar=1D&limit=60")
+        assert candles_res.status_code == 200
+        cdata = candles_res.json()
+        assert cdata["symbol"] == "BTC-USDT"
+        assert cdata["bar"] == "1D"
+        assert len(cdata["series"]["candles"]) == 60
+        assert len(cdata["series"]["ema_200"]) == 60
+        assert len(cdata["series"]["bb_upper"]) == 60
+
+        # 2. Buy BTC so position exists for guard & chart overlay
+        buy = client.post(
+            "/api/decisions/submit",
+            json={
+                "symbol": "BTC-USDT",
+                "action": "BUY",
+                "usdt_amount": 150.0,
+                "confidence": 0.85,
+                "reasoning": "建倉測試 K 線與守衛",
+                "source": "antigravity",
+            },
+        )
+        assert buy.status_code == 200
+        assert buy.json()["order"]["status"] == "FILLED"
+
+        # 3. Create position guard via POST /api/guards
+        guard_res = client.post(
+            "/api/guards",
+            json={
+                "symbol": "BTC-USDT",
+                "enabled": True,
+                "stop_loss_price": 80000.0,
+                "take_profit_price": 110000.0,
+                "take_profit_sell_pct": 0.5,
+                "trailing_stop_pct": 0.1,
+                "note": "跌破 80k 結構止損",
+            },
+        )
+        assert guard_res.status_code == 200
+        assert guard_res.json()["guard"]["stop_loss_price"] == 80000.0
+
+        # Verify /api/status and /api/markets/{symbol}/candles include the guard & order
+        status = client.get("/api/status").json()
+        assert len(status["position_guards"]) == 1
+        cdata2 = client.get("/api/markets/BTC-USDT/candles?bar=1D&limit=60").json()
+        assert cdata2["guard"]["stop_loss_price"] == 80000.0
+        assert cdata2["position"]["symbol"] == "BTC-USDT"
+        assert len(cdata2["orders"]) == 1
+
+        # 4. Evaluate guards (price 90000 -> safe, not triggered)
+        eval_res = client.post("/api/guards/evaluate", json={})
+        assert eval_res.status_code == 200
+        assert eval_res.json()["events"][0]["triggered"] is False
+
+        # 5. PIN + CSRF protects /api/guards mutations
+        pin = client.post("/api/security/pin/setup", json={"pin": "4321"})
+        assert pin.status_code == 200
+        csrf = pin.json()["csrf_token"]
+
+        no_csrf = client.delete("/api/guards/BTC-USDT")
+        assert no_csrf.status_code == 403
+
+        del_ok = client.delete("/api/guards/BTC-USDT", headers={"X-CSRF-Token": csrf})
+        assert del_ok.status_code == 200
+        assert del_ok.json()["deleted"] is True
+        assert del_ok.json()["guards"] == []
+

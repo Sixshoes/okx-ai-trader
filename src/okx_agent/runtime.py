@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from okx_agent.agent.orchestrator import TradingOrchestrator
+from okx_agent.agent.position_guard import PositionGuardEngine
 from okx_agent.agent.scheduler import TradingScheduler
 from okx_agent.config import LIVE_TRADING_CONFIRM_PHRASE, Settings, load_settings
 from okx_agent.db import Database
@@ -73,12 +74,17 @@ class AgentRuntime:
     llm_router: LLMRouter
     orchestrator: TradingOrchestrator
     scheduler: TradingScheduler
+    position_guard: PositionGuardEngine = field(default=None)  # type: ignore[assignment]
     secret_store: SecretStore = field(default=None)  # type: ignore[assignment]
     profile_manager: OKXProfileManager = field(default=None)  # type: ignore[assignment]
     auth_manager: LocalAuthManager = field(default=None)  # type: ignore[assignment]
     env_path: Path = Path(".env")
 
     def __post_init__(self) -> None:
+        if self.position_guard is None:
+            self.position_guard = PositionGuardEngine(self.orchestrator)
+        if self.scheduler.position_guard is None:
+            self.scheduler.position_guard = self.position_guard
         if self.secret_store is None:
             self.secret_store = get_default_secret_store(vault_dir=self.db.db_path.parent)
         if self.profile_manager is None:
@@ -118,9 +124,11 @@ class AgentRuntime:
             risk_engine=self.risk_engine,
             llm_router=self.llm_router,
         )
+        self.position_guard = PositionGuardEngine(self.orchestrator)
         self.scheduler = TradingScheduler(
             orchestrator=self.orchestrator,
             interval_seconds=effective_cfg.scheduler_interval_seconds,
+            position_guard=self.position_guard,
         )
         kill_active, _ = self.db.get_kill_switch()
         if was_running and not kill_active:
@@ -156,9 +164,11 @@ def create_runtime(
         risk_engine=risk_engine,
         llm_router=llm_router,
     )
+    position_guard = PositionGuardEngine(orchestrator)
     scheduler = TradingScheduler(
         orchestrator=orchestrator,
         interval_seconds=effective_cfg.scheduler_interval_seconds,
+        position_guard=position_guard,
     )
     return AgentRuntime(
         settings=effective_cfg,
@@ -168,6 +178,7 @@ def create_runtime(
         llm_router=llm_router,
         orchestrator=orchestrator,
         scheduler=scheduler,
+        position_guard=position_guard,
         secret_store=store,
         profile_manager=profile_manager,
         auth_manager=auth_manager,

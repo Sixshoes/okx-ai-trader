@@ -232,6 +232,32 @@ class RiskConfigPatch(BaseModel):
     require_manual_approval: bool | None = None
 
 
+class PositionGuard(BaseModel):
+    id: int | None = None
+    symbol: str
+    trading_mode: str
+    enabled: bool = True
+    stop_loss_price: float | None = None
+    take_profit_price: float | None = None
+    take_profit_sell_pct: float = Field(default=0.5, gt=0.0, le=1.0)
+    trailing_stop_pct: float | None = Field(default=None, gt=0.0, le=0.5)
+    peak_price: float = 0.0
+    last_triggered_at: str | None = None
+    note: str = ""
+    created_at: str = Field(default_factory=utc_now_iso)
+    updated_at: str = Field(default_factory=utc_now_iso)
+
+
+class PositionGuardUpsert(BaseModel):
+    symbol: str
+    enabled: bool = True
+    stop_loss_price: float | None = Field(default=None, gt=0)
+    take_profit_price: float | None = Field(default=None, gt=0)
+    take_profit_sell_pct: float = Field(default=0.5, gt=0.0, le=1.0)
+    trailing_stop_pct: float | None = Field(default=None, gt=0.0, le=0.5)
+    note: str = ""
+
+
 class DashboardStatus(BaseModel):
     trading_mode: str
     is_simulated: bool
@@ -249,3 +275,4 @@ class DashboardStatus(BaseModel):
     equity_history: list[dict[str, Any]]
     pending_approvals: list[dict[str, Any]] = Field(default_factory=list)
     active_profile: dict[str, Any] | None = None
+    position_guards: list[dict[str, Any]] = Field(default_factory=list)

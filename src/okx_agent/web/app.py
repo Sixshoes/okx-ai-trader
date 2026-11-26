@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import uvicorn
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, ValidationError
 
@@ -18,7 +18,13 @@ from okx_agent.env_store import mask_secret, write_env_updates
 from okx_agent.exchange.base import ExchangeError
 from okx_agent.exchange.okx_client import OKXClient
 from okx_agent.llm.base import LLMProviderError, NoLLMProviderError
-from okx_agent.models import DashboardStatus, RiskConfigPatch, TradeDecision
+from okx_agent.market.indicators import build_chart_series, compute_indicators
+from okx_agent.models import (
+    DashboardStatus,
+    PositionGuardUpsert,
+    RiskConfigPatch,
+    TradeDecision,
+)
 from okx_agent.runtime import AgentRuntime, create_runtime
 from okx_agent.security import (
     DEFAULT_PAPER_PROFILE_ID,
@@ -554,6 +560,7 @@ def create_app(
             equity_history=rt.db.list_equity_snapshots(rt.settings.trading_mode, limit=60),
             pending_approvals=rt.db.list_pending_approvals(status="PENDING", limit=20),
             active_profile=rt.profile_manager.get_active_profile().model_dump(),
+            position_guards=rt.db.list_position_guards(rt.settings.trading_mode),
         )
 
     @app.get("/api/markets")
@@ -569,6 +576,125 @@ def create_app(
         except ExchangeError as exc:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
         return {"markets": [m.model_dump() for m in snapshots]}
+
+    @app.get("/api/markets/{symbol}/candles")
+    async def get_market_candles(
+        symbol: str,
+        bar: Literal["1H", "4H", "1D", "1W"] = "1D",
+        limit: int = Query(default=180, ge=30, le=260),
+    ) -> dict[str, Any]:
+        rt = get_rt()
+        sym = symbol.strip().upper()
+        if "-" not in sym:
+            raise HTTPException(status_code=400, detail="交易對格式須為 BASE-USDT，例如 BTC-USDT。")
+        try:
+            ticker, candles = await asyncio.gather(
+                rt.exchange.get_ticker(sym),
+                rt.exchange.get_candles(sym, bar=bar, limit=limit),
+            )
+        except ExchangeError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+        series = build_chart_series(candles)
+        summary = compute_indicators(candles, bar=bar)
+
+        position = None
+        try:
+            account = await rt.orchestrator.fetch_account(record_snapshot=False)
+            match = next((p for p in account.positions if p.symbol.upper() == sym), None)
+            if match is not None:
+                position = match.model_dump()
+        except Exception:
+            position = None
+
+        guard = rt.db.get_position_guard(sym, rt.settings.trading_mode)
+        orders = rt.db.list_orders_for_symbol(sym, rt.settings.trading_mode, limit=40)
+        pending_for_sym = [
+            a
+            for a in rt.db.list_pending_approvals(status="PENDING", limit=50)
+            if str(a.get("symbol", "")).upper() == sym
+        ]
+
+        return {
+            "symbol": sym,
+            "bar": bar,
+            "ticker": ticker.model_dump(),
+            "indicators": summary.model_dump(),
+            "series": series,
+            "position": position,
+            "guard": guard,
+            "orders": orders,
+            "pending_approvals": pending_for_sym,
+        }
+
+    # --- Position TP/SL & Trailing Stop Guard API ---
+
+    @app.get("/api/guards")
+    async def list_position_guards() -> dict[str, Any]:
+        rt = get_rt()
+        return {"guards": rt.db.list_position_guards(rt.settings.trading_mode)}
+
+    @app.post("/api/guards")
+    async def upsert_position_guard(payload: PositionGuardUpsert) -> dict[str, Any]:
+        rt = get_rt()
+        sym = payload.symbol.strip().upper()
+        if "-" not in sym:
+            raise HTTPException(status_code=400, detail="交易對格式須為 BASE-USDT，例如 BTC-USDT。")
+        if (
+            payload.stop_loss_price is None
+            and payload.take_profit_price is None
+            and payload.trailing_stop_pct is None
+        ):
+            raise HTTPException(
+                status_code=400,
+                detail="請至少設定止損價、止盈價或移動止盈比例其中一項。",
+            )
+
+        peak_price = 0.0
+        try:
+            ticker = await rt.exchange.get_ticker(sym)
+            peak_price = float(ticker.last)
+        except Exception:
+            peak_price = 0.0
+
+        saved = rt.db.upsert_position_guard(
+            symbol=sym,
+            trading_mode=rt.settings.trading_mode,
+            enabled=payload.enabled,
+            stop_loss_price=payload.stop_loss_price,
+            take_profit_price=payload.take_profit_price,
+            take_profit_sell_pct=payload.take_profit_sell_pct,
+            trailing_stop_pct=payload.trailing_stop_pct,
+            peak_price=peak_price,
+            note=payload.note.strip(),
+        )
+        return {
+            "guard": saved,
+            "guards": rt.db.list_position_guards(rt.settings.trading_mode),
+        }
+
+    @app.post("/api/guards/evaluate")
+    async def evaluate_position_guards() -> dict[str, Any]:
+        rt = get_rt()
+        try:
+            events = await rt.position_guard.evaluate_all()
+        except ExchangeError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+        return {
+            "events": events,
+            "guards": rt.db.list_position_guards(rt.settings.trading_mode),
+        }
+
+    @app.delete("/api/guards/{symbol}")
+    async def delete_position_guard(symbol: str) -> dict[str, Any]:
+        rt = get_rt()
+        sym = symbol.strip().upper()
+        deleted = rt.db.delete_position_guard(sym, rt.settings.trading_mode)
+        return {
+            "deleted": deleted,
+            "symbol": sym,
+            "guards": rt.db.list_position_guards(rt.settings.trading_mode),
+        }
 
     # --- Visual Settings Center API (non-secret .env + Keychain LLM secrets + hot-reload) ---
 

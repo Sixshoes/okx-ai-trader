@@ -355,6 +355,7 @@ class RiskEngine:
                         )
                     )
                 else:
+                    is_guard_derisk = decision.source == "position_guard"
                     if adjusted_amount < cfg.min_order_usdt:
                         checks.append(
                             RiskRuleResult(
@@ -363,7 +364,7 @@ class RiskEngine:
                                 detail=f"賣出金額 {adjusted_amount:.2f} USDT 低於下限 {cfg.min_order_usdt:.2f} USDT",
                             )
                         )
-                    elif adjusted_amount > cfg.max_order_usdt:
+                    elif not is_guard_derisk and adjusted_amount > cfg.max_order_usdt:
                         checks.append(
                             RiskRuleResult(
                                 rule="sell_size",
