@@ -8,7 +8,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from okx_agent.models import OrderRecord, RiskEvaluation, TradeDecision, utc_now_iso
+from okx_agent.models import (
+    ApprovalStatus,
+    OrderRecord,
+    RiskEvaluation,
+    TradeAction,
+    TradeDecision,
+    utc_now_iso,
+)
 
 
 class Database:
@@ -91,10 +98,35 @@ class Database:
                     created_at TEXT NOT NULL
                 );
 
+                CREATE TABLE IF NOT EXISTS pending_approvals (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    decision_id INTEGER NOT NULL,
+                    symbol TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    usdt_amount REAL NOT NULL,
+                    sell_all INTEGER NOT NULL DEFAULT 0,
+                    confidence REAL NOT NULL,
+                    strategy_tag TEXT NOT NULL DEFAULT '',
+                    holding_horizon TEXT NOT NULL DEFAULT '',
+                    reasoning TEXT NOT NULL DEFAULT '',
+                    stop_loss_price REAL,
+                    take_profit_price REAL,
+                    market_price REAL NOT NULL,
+                    source TEXT NOT NULL,
+                    trading_mode TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'PENDING',
+                    order_id TEXT,
+                    resolution_note TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    resolved_at TEXT,
+                    FOREIGN KEY (decision_id) REFERENCES decisions(id)
+                );
+
                 CREATE INDEX IF NOT EXISTS idx_decisions_created ON decisions(created_at DESC);
                 CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at DESC);
                 CREATE INDEX IF NOT EXISTS idx_orders_symbol_mode ON orders(symbol, trading_mode, created_at DESC);
                 CREATE INDEX IF NOT EXISTS idx_equity_mode_created ON equity_snapshots(trading_mode, created_at DESC);
+                CREATE INDEX IF NOT EXISTS idx_pending_approvals_status_created ON pending_approvals(status, created_at DESC);
                 """
             )
 
@@ -296,6 +328,163 @@ class Database:
                 "SELECT * FROM orders ORDER BY created_at DESC LIMIT ?", (limit,)
             ).fetchall()
             return [dict(row) for row in rows]
+
+    def record_standalone_order(
+        self, order: OrderRecord, decision_id: int | None = None
+    ) -> None:
+        """Persist an order executed asynchronously (e.g. after manual approval) and link to its decision."""
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO orders (
+                    order_id, decision_id, symbol, side, status, requested_usdt,
+                    filled_qty, filled_price, fee_usdt, trading_mode,
+                    external_order_id, error_message, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    order.order_id,
+                    decision_id,
+                    order.symbol,
+                    order.side.value,
+                    order.status.value,
+                    float(order.requested_usdt),
+                    float(order.filled_qty),
+                    float(order.filled_price),
+                    float(order.fee_usdt),
+                    order.trading_mode,
+                    order.external_order_id,
+                    order.error_message,
+                    order.created_at,
+                ),
+            )
+            if decision_id is not None:
+                conn.execute(
+                    """
+                    UPDATE decisions
+                    SET order_id = ?, order_status = ?
+                    WHERE id = ?
+                    """,
+                    (order.order_id, order.status.value, int(decision_id)),
+                )
+
+    # --- Pending approvals ---
+
+    @staticmethod
+    def _row_to_approval(row: sqlite3.Row) -> dict[str, Any]:
+        item = dict(row)
+        item["sell_all"] = bool(item["sell_all"])
+        return item
+
+    def create_pending_approval(
+        self,
+        *,
+        decision_id: int,
+        symbol: str,
+        action: str | TradeAction,
+        usdt_amount: float,
+        sell_all: bool = False,
+        confidence: float,
+        strategy_tag: str = "",
+        holding_horizon: str = "",
+        reasoning: str = "",
+        stop_loss_price: float | None = None,
+        take_profit_price: float | None = None,
+        market_price: float,
+        source: str,
+        trading_mode: str,
+    ) -> dict[str, Any]:
+        now = utc_now_iso()
+        action_val = action.value if isinstance(action, TradeAction) else str(action)
+        with self._connect() as conn:
+            cur = conn.execute(
+                """
+                INSERT INTO pending_approvals (
+                    decision_id, symbol, action, usdt_amount, sell_all, confidence,
+                    strategy_tag, holding_horizon, reasoning, stop_loss_price,
+                    take_profit_price, market_price, source, trading_mode,
+                    status, order_id, resolution_note, created_at, resolved_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    int(decision_id),
+                    symbol.upper(),
+                    action_val,
+                    float(usdt_amount),
+                    1 if sell_all else 0,
+                    float(confidence),
+                    strategy_tag,
+                    holding_horizon,
+                    reasoning,
+                    stop_loss_price,
+                    take_profit_price,
+                    float(market_price),
+                    source,
+                    trading_mode,
+                    ApprovalStatus.PENDING.value,
+                    None,
+                    "",
+                    now,
+                    None,
+                ),
+            )
+            approval_id = int(cur.lastrowid)
+            row = conn.execute(
+                "SELECT * FROM pending_approvals WHERE id = ?", (approval_id,)
+            ).fetchone()
+            assert row is not None
+            return self._row_to_approval(row)
+
+    def list_pending_approvals(
+        self, status: str | ApprovalStatus | None = None, limit: int = 50
+    ) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            if status is not None:
+                status_val = status.value if isinstance(status, ApprovalStatus) else str(status)
+                rows = conn.execute(
+                    "SELECT * FROM pending_approvals WHERE status = ? ORDER BY id DESC LIMIT ?",
+                    (status_val, limit),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM pending_approvals ORDER BY id DESC LIMIT ?",
+                    (limit,),
+                ).fetchall()
+            return [self._row_to_approval(row) for row in rows]
+
+    def get_pending_approval(self, approval_id: int) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM pending_approvals WHERE id = ?", (int(approval_id),)
+            ).fetchone()
+            return self._row_to_approval(row) if row is not None else None
+
+    def resolve_pending_approval(
+        self,
+        approval_id: int,
+        status: str | ApprovalStatus,
+        *,
+        order_id: str | None = None,
+        note: str = "",
+    ) -> dict[str, Any] | None:
+        now = utc_now_iso()
+        status_val = status.value if isinstance(status, ApprovalStatus) else str(status)
+        with self._connect() as conn:
+            conn.execute(
+                """
+                UPDATE pending_approvals
+                SET status = ?,
+                    order_id = COALESCE(?, order_id),
+                    resolution_note = ?,
+                    resolved_at = ?
+                WHERE id = ?
+                """,
+                (status_val, order_id, note, now, int(approval_id)),
+            )
+            row = conn.execute(
+                "SELECT * FROM pending_approvals WHERE id = ?", (int(approval_id),)
+            ).fetchone()
+            return self._row_to_approval(row) if row is not None else None
 
     def count_executed_orders_today(self, trading_mode: str) -> int:
         today_prefix = datetime.now(timezone.utc).strftime("%Y-%m-%d")

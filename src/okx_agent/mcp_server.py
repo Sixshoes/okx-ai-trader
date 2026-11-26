@@ -15,7 +15,9 @@ mcp = MCPServer(
     instructions=(
         "OKX Dual-Engine AI Trading Agent MCP Server. "
         "Always check status and market analysis before proposing trades. "
-        "All orders pass through the deterministic RiskEngine."
+        "All orders pass through the deterministic RiskEngine. "
+        "When manual approval is enabled (always mandatory in okx_live), "
+        "AI only drafts proposals into the pending approvals queue; humans approve via Web Dashboard or CLI."
     ),
 )
 
@@ -26,23 +28,39 @@ def _to_json(data: Any) -> str:
 
 @mcp.tool()
 async def get_account_and_risk_status() -> str:
-    """Fetch current trading mode, kill switch status, balances, spot positions, risk guardrails, and recent decisions."""
+    """Fetch current trading mode, active OKX profile, kill switch status, balances, spot positions, risk guardrails, pending approvals, and recent decisions."""
     rt = create_runtime()
     try:
         account = await rt.orchestrator.fetch_account(record_snapshot=False)
         kill_switch, kill_reason = rt.db.get_kill_switch()
+        pm = getattr(rt, "profile_manager", None)
+        active_profile = pm.get_active_profile().model_dump() if pm is not None else None
         return _to_json(
             {
                 "trading_mode": rt.settings.trading_mode,
                 "is_simulated": rt.settings.is_simulated,
+                "active_profile": active_profile,
                 "kill_switch": kill_switch,
                 "kill_switch_reason": kill_reason,
                 "configured_cloud_llm_providers": rt.llm_router.configured_providers(),
                 "account": account.model_dump(),
                 "risk": rt.risk_engine.get_config().model_dump(),
+                "pending_approvals": rt.db.list_pending_approvals(status="PENDING", limit=20),
                 "recent_decisions": rt.db.list_decisions(limit=10),
             }
         )
+    finally:
+        await rt.close()
+
+
+@mcp.tool()
+async def list_pending_approvals(include_resolved: bool = False) -> str:
+    """List human-in-the-loop trade proposals awaiting approval (read-only; humans approve live trades via Web Dashboard or CLI)."""
+    rt = create_runtime()
+    try:
+        status_filter = None if include_resolved else "PENDING"
+        approvals = rt.db.list_pending_approvals(status=status_filter, limit=50)
+        return _to_json({"approvals": approvals, "count": len(approvals)})
     finally:
         await rt.close()
 

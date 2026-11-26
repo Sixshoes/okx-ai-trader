@@ -16,12 +16,17 @@ description: >-
    - 再看副週期 **`4H` 波段**：確認是否完成回踩支撐、動能止跌翻強或出現明確突破共振，再決定分批建倉或分批減倉。
 3. **分批佈局與寬幅結構止盈止損**：單次建倉不重壓，預留至少 25% USDT 現金；參考止損應設於日線結構支撐或 2~3 倍日線 ATR 外，避免被正常洗盤掃出。
 4. **絕對不可繞過 `okx-agent decide`**：所有決策（包含 `HOLD`、`BUY`、`SELL`）必須經由 `.venv/bin/okx-agent decide` 通過硬風控並同步至 Web 儀表板。
+5. **唯讀模式與實盤人工審批鐵律（嚴禁繞過）**：
+   - 當 `status` 顯示 `risk.read_only_mode: true`（唯讀看盤金鑰）時，`RiskEngine` 會硬性攔截一切 `BUY`/`SELL` 下單，僅允許行情分析與 `HOLD` 觀望紀錄。
+   - 當 `risk.require_manual_approval: true`（`okx_live` 實盤強制開啟，紙上／模擬盤可於儀表板開關）時，`okx-agent decide` 只會將交易提案寫入**待人工審批佇列**（可用 `.venv/bin/okx-agent approvals` 檢視），不會直接對交易所送單。
+   - **AI 嚴禁自行執行 `okx-agent approve` 或以任何方式繞過人工審批**：實盤交易必須由使用者親自在 Web 儀表板（`http://127.0.0.1:8000`）或本機 CLI 複核並確認送單。
 
 ## 標準分析與執行步驟
 
 ### 步驟 1：檢查帳戶、持倉與硬風控參數
 ```bash
 .venv/bin/okx-agent status
+.venv/bin/okx-agent approvals   # 若有待人工審批提案可一併檢視
 ```
 
 ### 步驟 2：拉取 OKX 雙週期（1D + 4H）即時行情與結構指標

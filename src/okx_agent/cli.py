@@ -21,18 +21,68 @@ async def _cmd_status(_args: argparse.Namespace) -> int:
     try:
         account = await rt.orchestrator.fetch_account(record_snapshot=False)
         kill_switch, kill_reason = rt.db.get_kill_switch()
+        pm = getattr(rt, "profile_manager", None)
+        active_profile = pm.get_active_profile().model_dump() if pm is not None else None
         payload = {
             "trading_mode": rt.settings.trading_mode,
             "is_simulated": rt.settings.is_simulated,
             "instrument_type": rt.settings.instrument_type,
+            "active_profile": active_profile,
             "kill_switch": kill_switch,
             "kill_switch_reason": kill_reason,
             "configured_cloud_llm_providers": rt.llm_router.configured_providers(),
             "account": account.model_dump(),
             "risk": rt.risk_engine.get_config().model_dump(),
+            "pending_approvals": rt.db.list_pending_approvals(status="PENDING", limit=20),
             "recent_decisions": rt.db.list_decisions(limit=5),
         }
         _print_json(payload)
+        return 0
+    finally:
+        await rt.close()
+
+
+async def _cmd_profiles(_args: argparse.Namespace) -> int:
+    rt = create_runtime()
+    try:
+        pm = getattr(rt, "profile_manager", None)
+        if pm is None:
+            _print_json({"active_profile_id": None, "profiles": []})
+            return 0
+        active = pm.get_active_profile()
+        profiles = [p.model_dump() for p in pm.list_profiles()]
+        _print_json({"active_profile_id": active.id, "profiles": profiles})
+        return 0
+    finally:
+        await rt.close()
+
+
+async def _cmd_approvals(args: argparse.Namespace) -> int:
+    rt = create_runtime()
+    try:
+        status_filter = None if args.all else "PENDING"
+        approvals = rt.db.list_pending_approvals(status=status_filter, limit=50)
+        _print_json({"approvals": approvals, "count": len(approvals)})
+        return 0
+    finally:
+        await rt.close()
+
+
+async def _cmd_approve(args: argparse.Namespace) -> int:
+    rt = create_runtime()
+    try:
+        result = await rt.orchestrator.approve_pending(int(args.id))
+        _print_json(result)
+        return 0
+    finally:
+        await rt.close()
+
+
+async def _cmd_reject(args: argparse.Namespace) -> int:
+    rt = create_runtime()
+    try:
+        updated = await rt.orchestrator.reject_pending(int(args.id), reason=args.reason)
+        _print_json({"approval": updated})
         return 0
     finally:
         await rt.close()
@@ -119,7 +169,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("status", help="Show account balances, positions, risk limits, and recent decisions")
+    sub.add_parser("status", help="Show account balances, positions, risk limits, active profile, and pending approvals")
+    sub.add_parser("profiles", help="List configured OKX key profiles (masked only, zero secrets)")
+
+    p_app = sub.add_parser("approvals", help="List human-in-the-loop pending trade proposals")
+    p_app.add_argument("--all", action="store_true", help="Include already approved/rejected/failed proposals")
+
+    p_approve = sub.add_parser("approve", help="Manually approve and execute a pending trade proposal")
+    p_approve.add_argument("id", type=int, help="Pending approval ID")
+
+    p_reject = sub.add_parser("reject", help="Reject a pending trade proposal")
+    p_reject.add_argument("id", type=int, help="Pending approval ID")
+    p_reject.add_argument("--reason", default="", help="Optional rejection note")
 
     p_mkt = sub.add_parser("market", help="Fetch live OKX ticker and technical indicators")
     p_mkt.add_argument("symbols", nargs="*", help="Symbols such as BTC-USDT ETH-USDT (defaults to watchlist)")
@@ -164,6 +225,10 @@ def main(argv: list[str] | None = None) -> None:
 
     handlers = {
         "status": _cmd_status,
+        "profiles": _cmd_profiles,
+        "approvals": _cmd_approvals,
+        "approve": _cmd_approve,
+        "reject": _cmd_reject,
         "market": _cmd_market,
         "decide": _cmd_decide,
         "run-cloud": _cmd_run_cloud,

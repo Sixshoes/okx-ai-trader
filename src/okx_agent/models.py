@@ -35,6 +35,14 @@ class OrderStatus(str, Enum):
     SKIPPED = "SKIPPED"
 
 
+class ApprovalStatus(str, Enum):
+    PENDING = "PENDING"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+    EXPIRED = "EXPIRED"
+    FAILED = "FAILED"
+
+
 class Candle(BaseModel):
     timestamp_ms: int
     open: float
@@ -160,6 +168,29 @@ class OrderRecord(BaseModel):
     created_at: str = Field(default_factory=utc_now_iso)
 
 
+class PendingApproval(BaseModel):
+    id: int
+    decision_id: int
+    symbol: str
+    action: TradeAction
+    usdt_amount: float
+    sell_all: bool = False
+    confidence: float
+    strategy_tag: str = ""
+    holding_horizon: str = ""
+    reasoning: str = ""
+    stop_loss_price: float | None = None
+    take_profit_price: float | None = None
+    market_price: float
+    source: str
+    trading_mode: str
+    status: ApprovalStatus = ApprovalStatus.PENDING
+    order_id: str | None = None
+    resolution_note: str = ""
+    created_at: str
+    resolved_at: str | None = None
+
+
 class DecisionCycleResult(BaseModel):
     decision_id: int
     symbol: str
@@ -167,6 +198,7 @@ class DecisionCycleResult(BaseModel):
     decision: TradeDecision
     risk: RiskEvaluation
     order: OrderRecord | None = None
+    pending_approval: PendingApproval | None = None
     created_at: str = Field(default_factory=utc_now_iso)
 
 
@@ -183,6 +215,8 @@ class RiskConfigView(BaseModel):
     max_daily_trades: int
     cooldown_minutes: int
     min_confidence: float
+    require_manual_approval: bool = False
+    read_only_mode: bool = False
 
 
 class RiskConfigPatch(BaseModel):
@@ -195,6 +229,7 @@ class RiskConfigPatch(BaseModel):
     max_daily_trades: int | None = Field(default=None, ge=1, le=500)
     cooldown_minutes: int | None = Field(default=None, ge=0, le=10080)
     min_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    require_manual_approval: bool | None = None
 
 
 class DashboardStatus(BaseModel):
@@ -212,3 +247,5 @@ class DashboardStatus(BaseModel):
     recent_decisions: list[dict[str, Any]]
     recent_orders: list[dict[str, Any]]
     equity_history: list[dict[str, Any]]
+    pending_approvals: list[dict[str, Any]] = Field(default_factory=list)
+    active_profile: dict[str, Any] | None = None

@@ -9,8 +9,8 @@ from pathlib import Path
 from typing import Any, Literal
 
 import uvicorn
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, ValidationError
 
 from okx_agent.config import Settings
@@ -20,8 +20,33 @@ from okx_agent.exchange.okx_client import OKXClient
 from okx_agent.llm.base import LLMProviderError, NoLLMProviderError
 from okx_agent.models import DashboardStatus, RiskConfigPatch, TradeDecision
 from okx_agent.runtime import AgentRuntime, create_runtime
+from okx_agent.security import (
+    DEFAULT_PAPER_PROFILE_ID,
+    SESSION_COOKIE_NAME,
+    KeychainSecretStore,
+    OKXProfileManager,
+    is_allowed_local_origin,
+)
 
 STATIC_DIR = Path(__file__).parent / "static"
+
+_PUBLIC_API_PATHS = frozenset(
+    {
+        "/",
+        "/api/health",
+        "/api/security/status",
+        "/api/security/unlock",
+        "/api/security/pin/setup",
+    }
+)
+_CSRF_EXEMPT_PATHS = frozenset(
+    {
+        "/api/security/unlock",
+        "/api/security/pin/setup",
+        "/api/security/lock",
+    }
+)
+_MUTATING_METHODS = frozenset({"POST", "PATCH", "DELETE", "PUT"})
 
 
 class KillSwitchPayload(BaseModel):
@@ -36,6 +61,36 @@ class SchedulerPayload(BaseModel):
 
 class RunCloudPayload(BaseModel):
     symbols: list[str] | None = None
+
+
+class PinSetupPayload(BaseModel):
+    pin: str
+    current_pin: str | None = None
+
+
+class PinUnlockPayload(BaseModel):
+    pin: str
+
+
+class ProfileUpsertPayload(BaseModel):
+    id: str | None = None
+    name: str
+    trading_mode: Literal["paper", "okx_demo", "okx_live"]
+    permission_tier: Literal["paper", "demo", "read_only", "live_trade"]
+    account_label: str = ""
+    okx_api_key: str = ""
+    okx_api_secret: str = ""
+    okx_passphrase: str = ""
+    base_url: str = "https://www.okx.com"
+    allow_live_trading: str = ""
+
+
+class ProfileActivatePayload(BaseModel):
+    allow_live_trading: str = ""
+
+
+class ApprovalRejectPayload(BaseModel):
+    reason: str = ""
 
 
 class SettingsUpdatePayload(BaseModel):
@@ -82,7 +137,27 @@ class TestLLMPayload(BaseModel):
     base_url: str | None = None
 
 
-def _build_settings_view(cfg: Settings) -> dict[str, Any]:
+def _build_settings_view(
+    cfg: Settings,
+    profile_manager: OKXProfileManager | None = None,
+) -> dict[str, Any]:
+    gemini_key = (
+        profile_manager.get_llm_secret("gemini_api_key") if profile_manager else ""
+    ) or cfg.gemini_api_key
+    openai_key = (
+        profile_manager.get_llm_secret("openai_compat_api_key") if profile_manager else ""
+    ) or cfg.openai_compat_api_key
+
+    okx_api_key = cfg.okx_api_key
+    has_okx_creds = bool(cfg.okx_api_key and cfg.okx_api_secret and cfg.okx_passphrase)
+    if profile_manager is not None:
+        active = profile_manager.get_active_profile()
+        if active.trading_mode != "paper":
+            p_key, p_secret, p_pass = profile_manager.get_credentials(active.id)
+            if p_key:
+                okx_api_key = p_key
+            has_okx_creds = bool((p_key or cfg.okx_api_key) and (p_secret or cfg.okx_api_secret) and (p_pass or cfg.okx_passphrase))
+
     return {
         "trading_mode": cfg.trading_mode,
         "is_simulated": cfg.is_simulated,
@@ -90,17 +165,17 @@ def _build_settings_view(cfg: Settings) -> dict[str, Any]:
         "paper_initial_usdt": cfg.paper_initial_usdt,
         "paper_fee_rate": cfg.paper_fee_rate,
         "okx_base_url": cfg.okx_base_url,
-        "has_okx_credentials": bool(cfg.okx_api_key and cfg.okx_api_secret and cfg.okx_passphrase),
-        "okx_api_key_masked": mask_secret(cfg.okx_api_key),
+        "has_okx_credentials": has_okx_creds,
+        "okx_api_key_masked": mask_secret(okx_api_key),
         "watchlist": cfg.watchlist,
         "candle_bar": cfg.candle_bar,
         "swing_bar": cfg.swing_bar or "NONE",
         "llm_provider_order": cfg.provider_order,
-        "has_gemini_key": bool(cfg.gemini_api_key),
-        "gemini_key_masked": mask_secret(cfg.gemini_api_key),
+        "has_gemini_key": bool(gemini_key),
+        "gemini_key_masked": mask_secret(gemini_key),
         "gemini_model": cfg.gemini_model,
-        "has_openai_compat_key": bool(cfg.openai_compat_api_key),
-        "openai_compat_key_masked": mask_secret(cfg.openai_compat_api_key),
+        "has_openai_compat_key": bool(openai_key),
+        "openai_compat_key_masked": mask_secret(openai_key),
         "openai_compat_base_url": cfg.openai_compat_base_url,
         "openai_compat_model": cfg.openai_compat_model,
         "scheduler_interval_seconds": cfg.scheduler_interval_seconds,
@@ -129,12 +204,51 @@ def create_app(
 
     app = FastAPI(
         title="OKX Dual-Engine AI Trading Agent",
-        version="0.2.0",
+        version="0.3.0",
         lifespan=lifespan,
     )
 
     def get_rt() -> AgentRuntime:
         return app.state.runtime
+
+    @app.middleware("http")
+    async def security_middleware(request: Request, call_next):
+        path = request.url.path
+        method = request.method.upper()
+
+        # 1. Localhost Origin / CSRF guard for mutating API requests.
+        if method in _MUTATING_METHODS and path.startswith("/api/"):
+            origin = request.headers.get("origin")
+            host = request.headers.get("host")
+            effective_host = None if host == "testserver" else host
+            if origin is not None and not is_allowed_local_origin(origin, effective_host):
+                return JSONResponse(
+                    status_code=403,
+                    content={"detail": "拒絕非本機來源請求（Origin/CSRF 安全護盾）。"},
+                )
+
+        # 2. Local PIN lock & CSRF token enforcement when PIN is configured.
+        rt: AgentRuntime | None = getattr(request.app.state, "runtime", None)
+        if rt is not None and rt.auth_manager.is_pin_configured():
+            if path.startswith("/api/") and path not in _PUBLIC_API_PATHS:
+                session_token = request.cookies.get(SESSION_COOKIE_NAME)
+                if not rt.auth_manager.validate_session(session_token):
+                    return JSONResponse(
+                        status_code=401,
+                        content={
+                            "detail": "本機安全鎖已啟動，請先輸入 PIN 解鎖。",
+                            "locked": True,
+                        },
+                    )
+                if method in _MUTATING_METHODS and path not in _CSRF_EXEMPT_PATHS:
+                    csrf_header = request.headers.get("x-csrf-token")
+                    if not rt.auth_manager.validate_csrf(session_token, csrf_header):
+                        return JSONResponse(
+                            status_code=403,
+                            content={"detail": "CSRF Token 無效或缺失，請重新整理頁面。"},
+                        )
+
+        return await call_next(request)
 
     @app.get("/", include_in_schema=False)
     async def index() -> FileResponse:
@@ -148,6 +262,272 @@ def create_app(
             "trading_mode": rt.settings.trading_mode,
             "is_simulated": rt.settings.is_simulated,
         }
+
+    # --- Security / Local PIN Lock & CSRF API ---
+
+    @app.get("/api/security/status")
+    async def get_security_status(request: Request) -> dict[str, Any]:
+        rt = get_rt()
+        pin_configured = rt.auth_manager.is_pin_configured()
+        session_token = request.cookies.get(SESSION_COOKIE_NAME)
+        unlocked = (not pin_configured) or rt.auth_manager.validate_session(session_token)
+        csrf_token = (
+            rt.auth_manager.get_csrf_for_session(session_token)
+            if (pin_configured and unlocked)
+            else ""
+        )
+
+        if isinstance(rt.secret_store, KeychainSecretStore):
+            kc = rt.secret_store.probe_keychain_status()
+            keychain_available = bool(kc.get("available", False))
+            keychain_backend = str(kc.get("backend", rt.secret_store.backend_name))
+        else:
+            keychain_available = rt.secret_store.is_hardware_backed
+            keychain_backend = rt.secret_store.backend_name
+
+        return {
+            "pin_configured": pin_configured,
+            "unlocked": unlocked,
+            "csrf_token": csrf_token,
+            "keychain_available": keychain_available,
+            "keychain_backend": keychain_backend,
+            "csrf_protection": True,
+            "localhost_only": rt.settings.web_host in ("127.0.0.1", "localhost", "::1"),
+        }
+
+    @app.post("/api/security/pin/setup")
+    async def setup_pin(payload: PinSetupPayload, response: Response) -> dict[str, Any]:
+        rt = get_rt()
+        try:
+            session_token, csrf_token = rt.auth_manager.setup_pin(
+                payload.pin,
+                current_pin=payload.current_pin,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        response.set_cookie(
+            key=SESSION_COOKIE_NAME,
+            value=session_token,
+            httponly=True,
+            samesite="strict",
+            path="/",
+        )
+        return {
+            "pin_configured": True,
+            "unlocked": True,
+            "csrf_token": csrf_token,
+        }
+
+    @app.post("/api/security/unlock")
+    async def unlock_session(payload: PinUnlockPayload, response: Response) -> dict[str, Any]:
+        rt = get_rt()
+        if not rt.auth_manager.is_pin_configured():
+            return {"unlocked": True, "csrf_token": ""}
+        if not rt.auth_manager.verify_pin(payload.pin):
+            raise HTTPException(status_code=401, detail="PIN 碼錯誤，請重新確認。")
+        session_token, csrf_token = rt.auth_manager.create_session()
+        response.set_cookie(
+            key=SESSION_COOKIE_NAME,
+            value=session_token,
+            httponly=True,
+            samesite="strict",
+            path="/",
+        )
+        return {
+            "unlocked": True,
+            "csrf_token": csrf_token,
+        }
+
+    @app.post("/api/security/lock")
+    async def lock_session(request: Request, response: Response) -> dict[str, Any]:
+        rt = get_rt()
+        rt.auth_manager.revoke_session(request.cookies.get(SESSION_COOKIE_NAME))
+        response.delete_cookie(key=SESSION_COOKIE_NAME, path="/")
+        return {"unlocked": False}
+
+    # --- Multi-OKX Key Profiles API ---
+
+    @app.get("/api/profiles")
+    async def list_profiles() -> dict[str, Any]:
+        rt = get_rt()
+        profiles = rt.profile_manager.list_profiles()
+        active = rt.profile_manager.get_active_profile()
+        return {
+            "profiles": [p.model_dump() for p in profiles],
+            "active_profile_id": active.id,
+        }
+
+    @app.post("/api/profiles")
+    async def upsert_profile(payload: ProfileUpsertPayload) -> dict[str, Any]:
+        rt = get_rt()
+        try:
+            profile = rt.profile_manager.upsert_profile(
+                profile_id=payload.id,
+                name=payload.name,
+                trading_mode=payload.trading_mode,
+                permission_tier=payload.permission_tier,
+                account_label=payload.account_label,
+                base_url=payload.base_url,
+                api_key=payload.okx_api_key,
+                api_secret=payload.okx_api_secret,
+                passphrase=payload.okx_passphrase,
+                allow_live_trading=payload.allow_live_trading,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        if profile.is_active:
+            await rt.reload()
+            refreshed = rt.profile_manager.get_profile(profile.id)
+            if refreshed is not None:
+                profile = refreshed
+
+        return {
+            "profile": profile.model_dump(),
+            "profiles": [p.model_dump() for p in rt.profile_manager.list_profiles()],
+        }
+
+    @app.post("/api/profiles/{profile_id}/activate")
+    async def activate_profile(
+        profile_id: str,
+        payload: ProfileActivatePayload | None = None,
+    ) -> dict[str, Any]:
+        rt = get_rt()
+        confirm = payload.allow_live_trading if payload else ""
+        try:
+            active = rt.profile_manager.activate_profile(
+                profile_id,
+                allow_live_trading=confirm,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        write_env_updates(
+            rt.env_path,
+            {
+                "TRADING_MODE": active.trading_mode,
+                "OKX_BASE_URL": active.base_url,
+            },
+        )
+        await rt.reload()
+        return {
+            "active_profile": rt.profile_manager.get_active_profile().model_dump(),
+            "status": "activated",
+        }
+
+    @app.post("/api/profiles/{profile_id}/test")
+    async def test_profile_connection(profile_id: str) -> dict[str, Any]:
+        rt = get_rt()
+        profile = rt.profile_manager.get_profile(profile_id)
+        if profile is None:
+            raise HTTPException(status_code=404, detail=f"找不到金鑰槽位：{profile_id}")
+
+        api_key, api_secret, passphrase = rt.profile_manager.get_credentials(profile_id)
+        simulated = profile.trading_mode != "okx_live"
+
+        client = OKXClient(
+            db=rt.db,
+            base_url=profile.base_url,
+            api_key=api_key,
+            api_secret=api_secret,
+            passphrase=passphrase,
+            simulated=simulated,
+            timeout=10.0,
+        )
+        t0 = time.perf_counter()
+        try:
+            ticker = await client.get_ticker("BTC-USDT")
+            latency_ms = round((time.perf_counter() - t0) * 1000)
+            if profile.trading_mode == "paper":
+                return {
+                    "ok": True,
+                    "latency_ms": latency_ms,
+                    "message": (
+                        f"紙上模擬行情連線成功！BTC-USDT 現價 {ticker.last:,.2f} USDT（{latency_ms}ms）"
+                    ),
+                }
+            if not (api_key and api_secret and passphrase):
+                raise HTTPException(
+                    status_code=400,
+                    detail="此槽位尚未設定完整的 OKX API Key、Secret 與 Passphrase。",
+                )
+            acc = await client.get_account_snapshot(rt.settings.watchlist)
+            latency_ms = round((time.perf_counter() - t0) * 1000)
+            mode_lbl = "OKX 官方模擬盤" if simulated else "OKX 實盤"
+            return {
+                "ok": True,
+                "latency_ms": latency_ms,
+                "total_equity_usdt": acc.total_equity_usdt,
+                "available_usdt": acc.available_usdt,
+                "message": (
+                    f"{mode_lbl}（{profile.name}）驗證成功！總淨值 {acc.total_equity_usdt:,.2f} USDT，"
+                    f"可用 {acc.available_usdt:,.2f} USDT（{latency_ms}ms）"
+                ),
+            }
+        except ExchangeError as exc:
+            raise HTTPException(status_code=400, detail=f"OKX 連線失敗：{exc}") from exc
+        finally:
+            await client.close()
+
+    @app.delete("/api/profiles/{profile_id}")
+    async def delete_profile(profile_id: str) -> dict[str, Any]:
+        rt = get_rt()
+        was_active = rt.profile_manager.get_active_profile().id == profile_id
+        try:
+            rt.profile_manager.delete_profile(profile_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        if was_active:
+            paper = rt.profile_manager.get_profile(DEFAULT_PAPER_PROFILE_ID)
+            write_env_updates(
+                rt.env_path,
+                {
+                    "TRADING_MODE": "paper",
+                    "OKX_BASE_URL": paper.base_url if paper else "https://www.okx.com",
+                },
+            )
+            await rt.reload()
+
+        return {
+            "deleted": profile_id,
+            "profiles": [p.model_dump() for p in rt.profile_manager.list_profiles()],
+        }
+
+    # --- Pending Human-in-the-Loop Approvals API ---
+
+    @app.get("/api/approvals")
+    async def list_approvals(status: str | None = None, limit: int = 50) -> dict[str, Any]:
+        rt = get_rt()
+        return {
+            "approvals": rt.db.list_pending_approvals(status=status, limit=limit),
+        }
+
+    @app.post("/api/approvals/{approval_id}/approve")
+    async def approve_pending_trade(approval_id: int) -> dict[str, Any]:
+        rt = get_rt()
+        try:
+            return await rt.orchestrator.approve_pending(approval_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except ExchangeError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    @app.post("/api/approvals/{approval_id}/reject")
+    async def reject_pending_trade(
+        approval_id: int,
+        payload: ApprovalRejectPayload | None = None,
+    ) -> dict[str, Any]:
+        rt = get_rt()
+        reason = payload.reason if payload else ""
+        try:
+            approval = await rt.orchestrator.reject_pending(approval_id, reason=reason)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {"approval": approval}
+
+    # --- Dashboard Status & Markets ---
 
     @app.get("/api/status", response_model=DashboardStatus)
     async def get_status() -> DashboardStatus:
@@ -172,6 +552,8 @@ def create_app(
             recent_decisions=rt.db.list_decisions(limit=40),
             recent_orders=rt.db.list_orders(limit=40),
             equity_history=rt.db.list_equity_snapshots(rt.settings.trading_mode, limit=60),
+            pending_approvals=rt.db.list_pending_approvals(status="PENDING", limit=20),
+            active_profile=rt.profile_manager.get_active_profile().model_dump(),
         )
 
     @app.get("/api/markets")
@@ -188,12 +570,12 @@ def create_app(
             raise HTTPException(status_code=502, detail=str(exc)) from exc
         return {"markets": [m.model_dump() for m in snapshots]}
 
-    # --- Visual Settings Center API (reads masked config, writes .env, hot-reloads runtime) ---
+    # --- Visual Settings Center API (non-secret .env + Keychain LLM secrets + hot-reload) ---
 
     @app.get("/api/settings")
     async def get_settings_view() -> dict[str, Any]:
         rt = get_rt()
-        return _build_settings_view(rt.settings)
+        return _build_settings_view(rt.settings, rt.profile_manager)
 
     @app.post("/api/settings")
     async def update_settings(payload: SettingsUpdatePayload) -> dict[str, Any]:
@@ -275,22 +657,36 @@ def create_app(
             first_msg = exc.errors()[0].get("msg", str(exc)) if exc.errors() else str(exc)
             raise HTTPException(status_code=400, detail=first_msg) from exc
 
+        # Persist LLM secrets exclusively in SecretStore (Keychain), NEVER in plaintext .env.
+        if payload.clear_gemini_key:
+            rt.profile_manager.delete_llm_secret("gemini_api_key")
+        elif payload.gemini_api_key is not None and payload.gemini_api_key.strip():
+            rt.profile_manager.set_llm_secret("gemini_api_key", payload.gemini_api_key.strip())
+
+        if payload.clear_openai_compat_key:
+            rt.profile_manager.delete_llm_secret("openai_compat_api_key")
+        elif payload.openai_compat_api_key is not None and payload.openai_compat_api_key.strip():
+            rt.profile_manager.set_llm_secret(
+                "openai_compat_api_key",
+                payload.openai_compat_api_key.strip(),
+            )
+
         env_updates = {
             "TRADING_MODE": new_cfg.trading_mode,
             "ALLOW_LIVE_TRADING": new_cfg.allow_live_trading,
             "PAPER_INITIAL_USDT": str(new_cfg.paper_initial_usdt),
             "PAPER_FEE_RATE": str(new_cfg.paper_fee_rate),
-            "OKX_API_KEY": new_cfg.okx_api_key,
-            "OKX_API_SECRET": new_cfg.okx_api_secret,
-            "OKX_PASSPHRASE": new_cfg.okx_passphrase,
+            "OKX_API_KEY": "",
+            "OKX_API_SECRET": "",
+            "OKX_PASSPHRASE": "",
             "OKX_BASE_URL": new_cfg.okx_base_url,
             "WATCHLIST_SYMBOLS": new_cfg.watchlist_symbols,
             "CANDLE_BAR": new_cfg.candle_bar,
             "SWING_BAR": new_cfg.swing_bar,
             "LLM_PROVIDER_ORDER": new_cfg.llm_provider_order,
-            "GEMINI_API_KEY": new_cfg.gemini_api_key,
+            "GEMINI_API_KEY": "",
             "GEMINI_MODEL": new_cfg.gemini_model,
-            "OPENAI_COMPAT_API_KEY": new_cfg.openai_compat_api_key,
+            "OPENAI_COMPAT_API_KEY": "",
             "OPENAI_COMPAT_BASE_URL": new_cfg.openai_compat_base_url,
             "OPENAI_COMPAT_MODEL": new_cfg.openai_compat_model,
             "SCHEDULER_INTERVAL_SECONDS": str(new_cfg.scheduler_interval_seconds),
@@ -299,17 +695,20 @@ def create_app(
         await rt.reload(new_cfg)
         return {
             "status": "saved",
-            "settings": _build_settings_view(rt.settings),
+            "settings": _build_settings_view(rt.settings, rt.profile_manager),
         }
 
     @app.post("/api/settings/test-okx")
     async def test_okx_connection(payload: TestOKXPayload) -> dict[str, Any]:
         rt = get_rt()
         cur = rt.settings
+        active = rt.profile_manager.get_active_profile()
+        kc_key, kc_secret, kc_pass = rt.profile_manager.get_credentials(active.id)
+
         base_url = (payload.okx_base_url or cur.okx_base_url).strip()
-        api_key = (payload.okx_api_key or "").strip() or cur.okx_api_key
-        api_secret = (payload.okx_api_secret or "").strip() or cur.okx_api_secret
-        passphrase = (payload.okx_passphrase or "").strip() or cur.okx_passphrase
+        api_key = (payload.okx_api_key or "").strip() or kc_key or cur.okx_api_key
+        api_secret = (payload.okx_api_secret or "").strip() or kc_secret or cur.okx_api_secret
+        passphrase = (payload.okx_passphrase or "").strip() or kc_pass or cur.okx_passphrase
         simulated = payload.trading_mode != "okx_live"
 
         client = OKXClient(
@@ -361,7 +760,11 @@ def create_app(
         t0 = time.perf_counter()
 
         if payload.provider == "gemini":
-            api_key = (payload.api_key or "").strip() or cur.gemini_api_key
+            api_key = (
+                (payload.api_key or "").strip()
+                or rt.profile_manager.get_llm_secret("gemini_api_key")
+                or cur.gemini_api_key
+            )
             model = (payload.model or "").strip() or cur.gemini_model
             if not api_key:
                 raise HTTPException(status_code=400, detail="請先填入 GEMINI_API_KEY。")
@@ -389,7 +792,11 @@ def create_app(
                 raise HTTPException(status_code=400, detail=f"Gemini 測試失敗：{exc}") from exc
 
         # openai_compat
-        api_key = (payload.api_key or "").strip() or cur.openai_compat_api_key
+        api_key = (
+            (payload.api_key or "").strip()
+            or rt.profile_manager.get_llm_secret("openai_compat_api_key")
+            or cur.openai_compat_api_key
+        )
         base_url = (payload.base_url or "").strip() or cur.openai_compat_base_url
         model = (payload.model or "").strip() or cur.openai_compat_model
         if not api_key:

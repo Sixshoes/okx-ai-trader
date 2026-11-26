@@ -24,14 +24,26 @@ from okx_agent.models import (
 class RiskEngine:
     """Evaluates trade proposals against strict deterministic guardrails."""
 
-    def __init__(self, settings: Settings, db: Database) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        db: Database,
+        *,
+        read_only_mode: bool = False,
+    ) -> None:
         self.settings = settings
         self.db = db
+        self.read_only_mode = bool(read_only_mode)
 
     def get_config(self) -> RiskConfigView:
         """Return active risk configuration merging .env defaults with SQLite overrides."""
         kill_switch, kill_reason = self.db.get_kill_switch()
         ov = self.db.get_risk_overrides()
+        require_manual_approval = (
+            True
+            if self.settings.trading_mode == "okx_live"
+            else bool(ov.get("require_manual_approval", False))
+        )
         return RiskConfigView(
             kill_switch=kill_switch,
             kill_switch_reason=kill_reason,
@@ -51,6 +63,8 @@ class RiskEngine:
             max_daily_trades=int(ov.get("max_daily_trades", self.settings.risk_max_daily_trades)),
             cooldown_minutes=int(ov.get("cooldown_minutes", self.settings.risk_cooldown_minutes)),
             min_confidence=float(ov.get("min_confidence", self.settings.risk_min_confidence)),
+            require_manual_approval=require_manual_approval,
+            read_only_mode=self.read_only_mode,
         )
 
     def update_config(self, patch: RiskConfigPatch) -> RiskConfigView:
@@ -87,6 +101,24 @@ class RiskEngine:
                 effective_action=TradeAction.HOLD,
                 adjusted_usdt_amount=0.0,
                 reasons=[],
+                checks=checks,
+            )
+
+        # 0. Read-only key profile hard block for BUY/SELL
+        if self.read_only_mode:
+            detail = "目前使用唯讀看盤金鑰（Read-Only），嚴格禁止任何下單操作"
+            checks.append(
+                RiskRuleResult(
+                    rule="read_only_profile",
+                    passed=False,
+                    detail=detail,
+                )
+            )
+            return RiskEvaluation(
+                approved=False,
+                effective_action=TradeAction.HOLD,
+                adjusted_usdt_amount=0.0,
+                reasons=[detail],
                 checks=checks,
             )
 

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PokéTrade OKX — 寶可夢訓練家 AI 交易圖鑑</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23f8fafc' stroke='%231e293b' stroke-width='4'/%3E%3Cpath d='M3 32C3 15.98 15.98 3 32 3s29 12.98 29 29H3z' fill='%23ef4444' stroke='%231e293b' stroke-width='4'/%3E%3Crect x='3' y='29' width='58' height='6' fill='%231e293b'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23f8fafc' stroke='%231e293b' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%2334d399'/%3E%3C/svg%3E" />
   <style>
     /* =====================================================================
        Theme Tokens: Moonlight Gym (Dark) & Rotom Pokédex Warm (Light)
@@ -37,6 +38,7 @@
       --shadow-card: 0 10px 28px rgba(4, 9, 20, 0.35);
       --input-bg: #0b1120;
       --pill-hover: #213152;
+      --modal-backdrop: rgba(6, 10, 22, 0.78);
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
     }
@@ -69,6 +71,7 @@
       --shadow-card: 0 8px 24px rgba(100, 88, 62, 0.08);
       --input-bg: #fcfbf8;
       --pill-hover: #efe9db;
+      --modal-backdrop: rgba(15, 23, 42, 0.55);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -103,7 +106,7 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       box-shadow: var(--shadow-card);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .brand {
@@ -126,6 +129,7 @@
       font-weight: 800;
       letter-spacing: -0.3px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
@@ -139,8 +143,38 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
     }
+
+    /* ================= Status Banners ================= */
+    .kill-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 18px;
+      background: var(--poke-red-bg);
+      border: 1px solid rgba(244, 63, 94, 0.55);
+      border-radius: 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .kill-banner.show { display: flex; }
+
+    .readonly-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 18px;
+      background: var(--poke-water-bg);
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      border-radius: 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .readonly-banner.show { display: flex; }
 
     /* ================= Navigation Tabs ================= */
     .nav-bar {
@@ -162,8 +196,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 11px 16px;
+      gap: 7px;
+      padding: 11px 14px;
       border-radius: 11px;
       border: 1px solid transparent;
       background: transparent;
@@ -191,6 +225,22 @@
       display: none;
     }
     .nav-tab.has-alert .nav-dot { display: inline-block; }
+
+    .tab-count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      font-family: var(--mono);
+    }
+    .tab-count-pill.pending {
+      background: var(--poke-gold);
+      color: #1c1917;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
+    }
 
     .tab-panel { display: none; animation: fadeIn 0.2s ease; }
     .tab-panel.active { display: block; }
@@ -224,7 +274,7 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      padding: 9px 15px;
+      padding: 9px 14px;
       border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
@@ -249,6 +299,14 @@
     }
     .btn-gold:hover:not(:disabled) { filter: brightness(1.06); }
 
+    .btn-grass {
+      background: linear-gradient(135deg, #10b981, #34d399);
+      border-color: #34d399;
+      color: #052e16;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.24);
+    }
+    .btn-grass:hover:not(:disabled) { filter: brightness(1.06); }
+
     .btn-water {
       background: linear-gradient(135deg, #0ea5e9, #38bdf8);
       border-color: #38bdf8;
@@ -260,7 +318,7 @@
       border: 1px solid rgba(244, 63, 94, 0.55);
       color: var(--poke-red);
     }
-    .btn-kill:hover { background: rgba(244, 63, 94, 0.25); }
+    .btn-kill:hover:not(:disabled) { background: rgba(244, 63, 94, 0.25); }
     .btn-kill.active {
       background: linear-gradient(135deg, #e11d48, #f43f5e);
       border-color: #fb7185;
@@ -268,23 +326,8 @@
       box-shadow: 0 0 22px rgba(244, 63, 94, 0.45);
     }
 
-    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
     .btn-icon { padding: 8px 11px; }
-
-    /* ================= Kill Switch Banner ================= */
-    .kill-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 13px 18px;
-      background: var(--poke-red-bg);
-      border: 1px solid rgba(244, 63, 94, 0.55);
-      border-radius: 14px;
-      margin-bottom: 16px;
-      font-size: 13px;
-    }
-    .kill-banner.show { display: flex; }
 
     /* ================= Companion Hero Banner ================= */
     .companion-card {
@@ -344,6 +387,73 @@
       z-index: 1;
     }
 
+    /* ================= Pending Approvals Card ================= */
+    .approvals-card {
+      display: none;
+      background: var(--surface);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(250, 204, 21, 0.12);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .approvals-card.show { display: block; }
+    .approvals-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 20px;
+      background: linear-gradient(135deg, var(--poke-gold-bg), transparent);
+      border-bottom: 1px solid rgba(250, 204, 21, 0.3);
+    }
+    .approval-item {
+      padding: 15px 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-soft);
+      margin-bottom: 12px;
+    }
+    .approval-item:last-child { margin-bottom: 0; }
+    .approval-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .approval-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .approval-reject-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: 1;
+      max-width: 340px;
+    }
+    .approval-reject-input {
+      flex: 1;
+      min-width: 120px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 12px;
+    }
+    .approval-reject-input:focus { outline: none; border-color: var(--poke-red); }
+
     /* ================= KPI Cards ================= */
     .kpi-grid {
       display: grid;
@@ -392,6 +502,34 @@
       transition: width 0.35s ease;
     }
 
+    /* ================= Equity SVG Chart ================= */
+    .equity-chart-wrap {
+      width: 100%;
+      min-height: 196px;
+      position: relative;
+    }
+    .equity-svg {
+      width: 100%;
+      height: 210px;
+      display: block;
+    }
+    .equity-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 3px;
+      border-radius: 99px;
+      vertical-align: middle;
+      margin-right: 5px;
+    }
+
     /* ================= Cards & Tables ================= */
     .card {
       background: var(--surface);
@@ -414,6 +552,7 @@
       font-size: 15px;
       font-weight: 800;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
@@ -427,19 +566,25 @@
       font-size: 11px;
       font-weight: 700;
       color: var(--muted);
-      letter-spacing: 0.04em;
-      padding: 11px 12px;
+      letter-spacing: 0.03em;
+      padding: 10px 9px;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
     td {
-      padding: 12px;
+      padding: 10px 9px;
       border-bottom: 1px solid rgba(148, 163, 184, 0.12);
       white-space: nowrap;
       vertical-align: middle;
     }
     tbody tr:hover { background: rgba(148, 163, 184, 0.05); }
     tr:last-child td { border-bottom: none; }
+
+    /* Compact 7-column markets table guarantees zero overflow at 900px viewport */
+    .markets-table th { padding: 10px 8px; }
+    .markets-table td { padding: 10px 8px; font-size: 12.5px; }
+    .markets-table .badge { padding: 3px 8px; font-size: 11.5px; }
+    .markets-table .btn-sm { padding: 5px 9px; font-size: 11.5px; }
 
     .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
     .up { color: var(--poke-grass); }
@@ -448,10 +593,10 @@
     .rsi-cell {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
     .rsi-track {
-      width: 52px;
+      width: 44px;
       height: 6px;
       border-radius: 999px;
       background: var(--border);
@@ -459,7 +604,7 @@
     }
     .rsi-fill { height: 100%; border-radius: 999px; }
 
-    /* ================= Two-Column Split Layouts ================= */
+    /* ================= Grid Layouts ================= */
     .split-2 {
       display: grid;
       grid-template-columns: 1.55fr 1fr;
@@ -475,6 +620,11 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
     }
 
     /* ================= Decisions Timeline ================= */
@@ -529,12 +679,92 @@
     .risk-chip.pass { background: var(--poke-grass-bg); color: var(--poke-grass); border-color: rgba(52,211,153,0.3); }
     .risk-chip.fail { background: var(--poke-red-bg); color: var(--poke-red); border-color: rgba(244,63,94,0.38); }
 
-    /* ================= Risk Presets & Sliders ================= */
+    /* ================= Risk Gate Toggle & Sliders ================= */
+    .gate-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--poke-gold-bg), var(--surface));
+      border: 1.5px solid rgba(250, 204, 21, 0.45);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+    .gate-card.live-locked {
+      background: linear-gradient(135deg, var(--poke-red-bg), var(--surface));
+      border-color: rgba(244, 63, 94, 0.5);
+    }
+    .gate-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .gate-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      max-width: 760px;
+    }
+    .toggle-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .toggle-track {
+      width: 54px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      border: 1px solid var(--border);
+      position: relative;
+      transition: background 0.2s ease;
+    }
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease;
+    }
+    .toggle-switch input:checked + .toggle-track {
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      border-color: #eab308;
+    }
+    .toggle-switch input:checked + .toggle-track::after {
+      transform: translateX(24px);
+    }
+    .toggle-switch input:disabled + .toggle-track {
+      opacity: 0.78;
+      cursor: not-allowed;
+    }
+
     .preset-card {
       padding: 16px;
       border-radius: 15px;
       border: 1.5px solid var(--border);
       background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
       cursor: pointer;
       transition: all 0.18s ease;
       text-align: left;
@@ -596,25 +826,86 @@
       height: 6px;
     }
 
-    /* ================= Settings Center ================= */
-    .mode-card {
-      padding: 18px;
-      border-radius: 16px;
-      border: 2px solid var(--border);
-      background: var(--surface-elevated);
-      cursor: pointer;
-      transition: all 0.18s ease;
-      position: relative;
+    /* ================= Settings Center: Security & Profiles ================= */
+    .shield-tile {
+      padding: 13px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .mode-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
-    .mode-card.active {
+    .shield-tile-label { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .shield-tile-val { font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .shield-tile-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+    .pin-setup-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+    }
+
+    .profile-card {
+      padding: 16px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-elevated);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.18s ease;
+    }
+    .profile-card:hover { border-color: var(--border-strong); }
+    .profile-card.active {
       border-color: var(--poke-gold);
       box-shadow: 0 0 0 3px var(--poke-gold-bg);
     }
-    .mode-card.active.mode-demo { border-color: var(--poke-water); box-shadow: 0 0 0 3px var(--poke-water-bg); }
-    .mode-card.active.mode-live { border-color: var(--poke-red); box-shadow: 0 0 0 3px var(--poke-red-bg); }
-    .mode-title { font-size: 15px; font-weight: 800; margin: 8px 0 4px; }
-    .mode-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .profile-card.active.tier-demo {
+      border-color: var(--poke-water);
+      box-shadow: 0 0 0 3px var(--poke-water-bg);
+    }
+    .profile-card.active.tier-read_only {
+      border-color: var(--poke-water);
+      box-shadow: 0 0 0 3px var(--poke-water-bg);
+    }
+    .profile-card.active.tier-live_trade {
+      border-color: var(--poke-red);
+      box-shadow: 0 0 0 3px var(--poke-red-bg);
+    }
+    .profile-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .profile-name { font-size: 15px; font-weight: 800; margin-top: 6px; }
+    .profile-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .profile-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .profile-form-box {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
 
     .field { margin-bottom: 12px; }
     .field:last-child { margin-bottom: 0; }
@@ -718,8 +1009,8 @@
     .live-lock-box.show { display: block; }
 
     .guide-details {
-      margin-top: 12px;
-      padding: 11px 14px;
+      margin-top: 14px;
+      padding: 12px 14px;
       border-radius: 12px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
@@ -732,7 +1023,7 @@
       color: var(--poke-water);
     }
     .guide-details ol { margin: 8px 0 0 18px; }
-    .guide-details li { margin-bottom: 4px; }
+    .guide-details li { margin-bottom: 5px; }
 
     /* Sticky Bottom Save Bar for Settings Tab */
     .sticky-save {
@@ -754,9 +1045,54 @@
     }
     .sticky-save.show { display: flex; }
 
+    /* ================= Modals (PIN Unlock & Live Activate) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1200;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      width: min(430px, 100%);
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 26px 24px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      text-align: center;
+      animation: fadeIn 0.2s ease;
+    }
+    .modal-pokeball {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 12px;
+      filter: drop-shadow(0 6px 16px rgba(244, 63, 94, 0.32));
+    }
+    .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+    .modal-desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .modal-error {
+      display: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--poke-red-bg);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: var(--poke-red);
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .modal-error.show { display: block; }
+
     .empty-state {
       text-align: center;
-      padding: 32px 14px;
+      padding: 30px 14px;
       color: var(--muted);
       font-size: 13.5px;
     }
@@ -778,18 +1114,18 @@
       transform: translateY(-130%);
       opacity: 0;
       transition: all 0.22s ease;
-      z-index: 999;
+      z-index: 1400;
     }
     .toast.show { transform: translateY(0); opacity: 1; }
     .toast.success { border-color: var(--poke-grass); }
     .toast.error { border-color: var(--poke-red); }
 
     @media (max-width: 1040px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .split-2, .grid-3 { grid-template-columns: 1fr; }
     }
     @media (max-width: 680px) {
-      .kpi-grid, .grid-2 { grid-template-columns: 1fr; }
+      .kpi-grid, .grid-2, .grid-4 { grid-template-columns: 1fr; }
       .nav-tab { min-width: 45%; }
     }
   </style>
@@ -811,7 +1147,7 @@
         <div>
           <div class="brand-title">
             PokéTrade OKX
-            <span id="modeBadge" class="badge badge-paper">載入中...</span>
+            <span id="modeBadge" class="badge badge-paper" title="目前啟用的 OKX 金鑰槽位與模式">載入中...</span>
           </div>
           <div class="brand-sub">寶可夢訓練家・中長線波段 AI 交易圖鑑 ・ 日線 EMA200 ＋ 4H 雙週期共振</div>
         </div>
@@ -819,6 +1155,7 @@
 
       <div class="topbar-right">
         <span id="llmBadge" class="badge badge-psychic">🔮 Antigravity 待命</span>
+        <button id="pinLockBtn" class="btn btn-icon" onclick="handleTopbarLockClick()" title="設定本機 PIN 鎖或立即鎖定控制台">🔓 設 PIN</button>
         <button id="themeBtn" class="btn btn-icon" onclick="toggleTheme()" title="切換夜間月光／日間奶油白主題">☀️ 日間圖鑑</button>
         <button class="btn" onclick="refreshAll()">🔄 刷新</button>
         <button id="killSwitchBtn" class="btn btn-kill" onclick="toggleKillSwitch()">🛡️ 緊急停機</button>
@@ -834,13 +1171,25 @@
       <button class="btn btn-sm" onclick="toggleKillSwitch()">解除防護罩</button>
     </div>
 
+    <!-- Calm Sky-Blue Read-Only Banner -->
+    <div id="readOnlyBanner" class="readonly-banner">
+      <div>
+        <strong>👀 實盤唯讀看盤模式（Read-Only Profile）：</strong>
+        <span id="readOnlyBannerText">目前槽位僅具備查帳與行情分析權限，硬風控層已強制禁止任何真實下單操作。</span>
+      </div>
+      <button class="btn btn-sm" onclick="switchTab('settings')">🔑 切換槽位</button>
+    </div>
+
     <!-- ==================== TAB NAVIGATION ==================== -->
     <nav class="nav-bar" role="tablist">
       <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')">
         🏠 訓練家總覽
+        <span id="tabPendingOverviewCount" class="tab-count-pill pending" style="display: none;" title="待人工審批的交易提案">0</span>
       </button>
       <button class="nav-tab" data-tab="decisions" onclick="switchTab('decisions')">
-        📜 AI 決策圖鑑 <span id="tabDecCount" class="badge badge-neutral" style="padding: 1px 7px; font-size: 11px;">0</span>
+        📜 AI 決策圖鑑
+        <span id="tabDecCount" class="badge badge-neutral" style="padding: 1px 7px; font-size: 11px;">0</span>
+        <span id="tabPendingDecCount" class="tab-count-pill pending" style="display: none;" title="待人工審批的交易提案">0</span>
       </button>
       <button class="nav-tab" data-tab="risk" onclick="switchTab('risk')">
         🛡️ 防護盾風控
@@ -860,36 +1209,45 @@
           <div class="mascot-wrap">
             <!-- Original Cute Electric Buddy SVG -->
             <svg viewBox="0 0 72 72" width="52" height="52" fill="none" aria-hidden="true">
-              <!-- Pointy Ears with dark tips -->
               <path d="M18 26L11 7L27 18Z" fill="#facc15" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
               <path d="M11 7L17.5 11.8L14 16.5Z" fill="#1e293b"/>
               <path d="M54 26L61 7L45 18Z" fill="#facc15" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
               <path d="M61 7L54.5 11.8L58 16.5Z" fill="#1e293b"/>
-              <!-- Round Electric Face -->
               <circle cx="36" cy="39" r="22" fill="#fde047" stroke="#1e293b" stroke-width="2.6"/>
-              <!-- Eyes -->
               <circle cx="27.5" cy="36" r="3.4" fill="#1e293b"/>
               <circle cx="26.4" cy="34.9" r="1.2" fill="#ffffff"/>
               <circle cx="44.5" cy="36" r="3.4" fill="#1e293b"/>
               <circle cx="43.4" cy="34.9" r="1.2" fill="#ffffff"/>
-              <!-- Rosy Electric Cheeks -->
               <circle cx="21" cy="43.5" r="4.2" fill="#fb7185"/>
               <circle cx="51" cy="43.5" r="4.2" fill="#fb7185"/>
-              <!-- Happy Smile & Tiny Nose -->
               <path d="M35 39.5L36 40.8L37 39.5" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
               <path d="M31.5 44C33 46.5 35 46.5 36 44.5C37 46.5 39 46.5 40.5 44" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
           <div>
             <div id="buddyHeadline" class="companion-title">⚡ 皮卡分析師就緒！正在監控 OKX 即時盤面</div>
-            <div id="buddySub" class="companion-desc">你可以直接在 Antigravity 對話框叫我分析下單，或到「裝備與 API 設定」接上 OKX 模擬盤與自己的雲端 API。</div>
+            <div id="buddySub" class="companion-desc">你可以直接在 Antigravity 對話框叫我分析下單，或到「裝備與 API 設定」管理多組 OKX 金鑰槽位與本機安全鎖。</div>
           </div>
         </div>
         <div class="companion-actions">
           <button id="runCloudBtn" class="btn btn-gold" onclick="runCloudCycle()">⚡ 用自有 API 分析一輪</button>
-          <button class="btn" onclick="switchTab('settings')">⚙️ 前往設定中心</button>
+          <button class="btn" onclick="switchTab('settings')">⚙️ 安全與金鑰設定</button>
         </div>
       </div>
+
+      <!-- Pending Approvals Queue (Visible when pending_approvals.length > 0) -->
+      <section id="pendingApprovalsCard" class="approvals-card">
+        <div class="approvals-header">
+          <div>
+            <div class="card-title">
+              🧑‍✈️ 待人工審批交易佇列（Pending Approvals）
+              <span id="pendingApprovalsBadge" class="badge badge-paper mono">0 筆待確認</span>
+            </div>
+            <div class="card-sub">以下 AI 提案已通過硬風控初審；點擊「確認送單」時系統會再次重跑最新餘額與硬風控檢查後送出。</div>
+          </div>
+        </div>
+        <div class="card-body" id="pendingApprovalsList"></div>
+      </section>
 
       <!-- KPI Row -->
       <div class="kpi-grid">
@@ -916,7 +1274,29 @@
         </div>
       </div>
 
-      <!-- Live OKX Watchlist -->
+      <!-- Equity Curve Chart -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              📈 總淨值走勢圖（Equity Curve）
+              <span id="equityDeltaBadge" class="badge badge-neutral mono">--</span>
+            </div>
+            <div id="equityRangeSub" class="card-sub">追蹤目前模式的總資產淨值與可用現金變化曲線</div>
+          </div>
+          <div class="equity-legend">
+            <span><span class="legend-dot" id="legendEqColor" style="background: var(--poke-grass);"></span>總淨值 (USDT)</span>
+            <span><span class="legend-dot" style="background: var(--poke-water); border-top: 2px dashed var(--poke-water); height: 0;"></span>可用現金</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="equityChartWrap" class="equity-chart-wrap">
+            <div class="empty-state">正在載入資產淨值歷史快照...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live OKX Watchlist (Compact 7-Column Table, zero overflow at 900px) -->
       <section class="card">
         <div class="card-header">
           <div>
@@ -930,7 +1310,7 @@
           <button class="btn btn-sm" onclick="loadMarkets()">🔄 更新行情</button>
         </div>
         <div class="table-wrap">
-          <table>
+          <table class="markets-table">
             <thead>
               <tr>
                 <th>交易對</th>
@@ -1000,7 +1380,7 @@
           <div class="card-header">
             <div>
               <div class="card-title">🧪 訓練場沙盒（測試風控與模擬下單）</div>
-              <div class="card-sub">送出的每筆決策都會 100% 經過硬風控檢查並寫入圖鑑</div>
+              <div class="card-sub">送出的每筆決策都會 100% 經過硬風控檢查（含唯讀阻擋與人工審批閘門）</div>
             </div>
           </div>
           <div class="card-body">
@@ -1032,7 +1412,7 @@
             </div>
             <div class="field" style="margin-top: 10px;">
               <label>分析理由（將記錄至決策圖鑑）</label>
-              <textarea id="test_reason">訓練場沙盒測試：確認硬風控護欄與現貨模擬下單流程。</textarea>
+              <textarea id="test_reason">訓練場沙盒測試：確認硬風控護欄與人工審批／下單流程。</textarea>
             </div>
             <button class="btn btn-gold" style="width: 100%; margin-top: 8px;" onclick="submitManualTest()">
               ⚡ 送出決策（經過防護盾風控）
@@ -1046,6 +1426,24 @@
          TAB 3: 防護盾風控 (VISUAL RISK GUARDRAILS)
          ================================================================== -->
     <section id="tab-risk" class="tab-panel">
+      <!-- Prominent Human-in-the-loop Approval Gate Toggle Card -->
+      <section id="manualApprovalGateCard" class="gate-card">
+        <div>
+          <div class="gate-title">
+            🧑‍✈️ 中長線人工審批閘門（AI 起草 → 人工點確認才送單）
+            <span id="manualApprovalBadge" class="badge badge-neutral">關閉（自動執行）</span>
+          </div>
+          <div id="manualApprovalDesc" class="gate-desc">
+            開啟後，AI 產生的買賣決策即使通過所有硬風控規則，仍會先進入總覽頁的「待人工審批佇列」，必須由訓練家親自點擊「確認送單至 OKX」才會真正成交。
+          </div>
+        </div>
+        <label class="toggle-switch" title="切換中長線人工審批閘門">
+          <input id="risk_require_manual_approval" type="checkbox" onchange="toggleManualApprovalGate(this)" />
+          <span class="toggle-track"></span>
+          <span id="manualApprovalToggleText" style="font-size: 13px; font-weight: 800; min-width: 52px;">OFF</span>
+        </label>
+      </section>
+
       <section class="card">
         <div class="card-header">
           <div>
@@ -1206,116 +1604,198 @@
     </section>
 
     <!-- ==================================================================
-         TAB 4: 裝備與 API 設定 (COMPLETE VISUAL SETTINGS CENTER)
+         TAB 4: 裝備與 API 設定 (SECURITY, MULTI-KEY PROFILES, LLM, WATCHLIST)
          ================================================================== -->
     <section id="tab-settings" class="tab-panel">
-      <!-- 1. Trading Mode Selector -->
-      <section class="card">
+      <!-- Section 1: 本機安全護盾總覽 -->
+      <section class="card" id="securityShieldSection">
         <div class="card-header">
           <div>
-            <div class="card-title">1️⃣ 選擇交易道館模式</div>
-            <div class="card-sub">免手動修改 .env，點選切換並儲存即可即時熱重載生效</div>
+            <div class="card-title">1️⃣ 本機安全護盾總覽（Local Security Shield）</div>
+            <div class="card-sub">即時監控本機迴路防護、CSRF 驗證、macOS Keychain 金鑰保險庫與本機 PIN 鎖狀態</div>
           </div>
+          <button type="button" id="secLockNowBtn" class="btn btn-sm" style="display: none;" onclick="lockConsole()">🔒 立即鎖定面板</button>
         </div>
         <div class="card-body">
-          <div class="grid-3">
-            <div class="mode-card" id="modeCard_paper" onclick="selectTradingMode('paper')">
-              <span class="badge badge-paper">預設開箱</span>
-              <div class="mode-title">🎒 新手訓練場（紙上模擬）</div>
-              <div class="mode-desc">使用 OKX 真實公開報價 ＋ 本地 SQLite 虛擬本金，免 API Key 零風險測試策略與風控。</div>
+          <div class="grid-4">
+            <div class="shield-tile">
+              <div class="shield-tile-label">🌐 127.0.0.1 + CSRF</div>
+              <div id="secLocalCsrfBadge" class="shield-tile-val"><span class="badge badge-neutral">檢查中...</span></div>
+              <div id="secLocalCsrfSub" class="shield-tile-sub">Origin 驗證 ＋ X-CSRF-Token</div>
             </div>
-
-            <div class="mode-card mode-demo" id="modeCard_okx_demo" onclick="selectTradingMode('okx_demo')">
-              <span class="badge badge-demo">推薦進階</span>
-              <div class="mode-title">🏟️ OKX 模擬道館（Demo）</div>
-              <div class="mode-desc">對接 OKX 官方模擬交易帳戶，請求自動帶入 <code>x-simulated-trading: 1</code>，真實模擬下單撮合。</div>
+            <div class="shield-tile">
+              <div class="shield-tile-label">🔐 macOS Keychain 狀態</div>
+              <div id="secKeychainBadge" class="shield-tile-val"><span class="badge badge-neutral">檢查中...</span></div>
+              <div id="secKeychainSub" class="shield-tile-sub">偵測中...</div>
             </div>
-
-            <div class="mode-card mode-live" id="modeCard_okx_live" onclick="selectTradingMode('okx_live')">
-              <span class="badge badge-live">雙重安全鎖</span>
-              <div class="mode-title">🏆 OKX 冠軍聯盟（實盤）</div>
-              <div class="mode-desc">操作真實資產！必須手動輸入安全確認碼並填妥實盤 API 金鑰才會解鎖。</div>
+            <div class="shield-tile">
+              <div class="shield-tile-label">🔑 本機 PIN 鎖</div>
+              <div id="secPinBadge" class="shield-tile-val"><span class="badge badge-neutral">檢查中...</span></div>
+              <div id="secPinSub" class="shield-tile-sub">PBKDF2-HMAC-SHA256 雜湊保護</div>
             </div>
-          </div>
-
-          <!-- Paper Account Options -->
-          <div id="paperOptionsBox" class="grid-2" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);">
-            <div class="field">
-              <label>紙上模擬初始資金 (USDT)</label>
-              <input id="set_paper_initial_usdt" type="number" step="500" oninput="markSettingsDirty()" />
-            </div>
-            <div class="field">
-              <label>模擬手續費率 (0.001 = 0.1%) <button type="button" class="btn btn-sm" onclick="resetPaper()">🔄 重置紙上帳戶</button></label>
-              <input id="set_paper_fee_rate" type="number" step="0.0001" min="0" max="0.05" oninput="markSettingsDirty()" />
+            <div class="shield-tile">
+              <div class="shield-tile-label">🧑‍✈️ 實盤人工審批閘門</div>
+              <div id="secApprovalBadge" class="shield-tile-val"><span class="badge badge-neutral">檢查中...</span></div>
+              <div id="secApprovalSub" class="shield-tile-sub">實盤強制 AI 起草 → 人工確認</div>
             </div>
           </div>
 
-          <!-- Live Safety Confirmation -->
-          <div id="liveLockBox" class="live-lock-box">
-            <div style="font-weight: 800; color: var(--poke-red); margin-bottom: 6px;">⚠️ 實盤交易雙重確認鎖</div>
-            <div style="font-size: 12.5px; margin-bottom: 10px;">
-              為避免誤觸真實資金，請在下方精確輸入 <code>I_UNDERSTAND_THE_RISK</code> 才能切換至實盤：
+          <!-- Inline PIN Setup / Change Form -->
+          <div class="pin-setup-box">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;">
+              <div>
+                <strong id="pinFormTitle" style="font-size: 13.5px;">🔐 設定本機 PIN 碼鎖（推薦實盤前啟用）</strong>
+                <div style="font-size: 12px; color: var(--muted);">設定至少 4 碼 PIN 後，每次重新開啟或手動鎖定皆需驗證 PIN 才可讀寫設定與核准下單。</div>
+              </div>
             </div>
-            <div class="field">
-              <input id="set_allow_live_trading" type="text" placeholder="請輸入 I_UNDERSTAND_THE_RISK" oninput="markSettingsDirty()" />
+            <div class="grid-3">
+              <div class="field" id="pinCurrentField" style="display: none;">
+                <label>目前 PIN 碼</label>
+                <div class="secret-wrap">
+                  <input id="pin_current" type="password" autocomplete="off" placeholder="輸入目前 PIN 碼" />
+                  <button type="button" class="eye-btn" onclick="toggleSecret('pin_current', this)">👁️</button>
+                </div>
+              </div>
+              <div class="field">
+                <label id="pinNewLabel">新 PIN 碼（至少 4 碼）</label>
+                <div class="secret-wrap">
+                  <input id="pin_new" type="password" autocomplete="off" placeholder="例如 4~12 位數字或英數" />
+                  <button type="button" class="eye-btn" onclick="toggleSecret('pin_new', this)">👁️</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>確認新 PIN 碼</label>
+                <div class="secret-wrap">
+                  <input id="pin_confirm" type="password" autocomplete="off" placeholder="再次輸入相同 PIN 碼" />
+                  <button type="button" class="eye-btn" onclick="toggleSecret('pin_confirm', this)">👁️</button>
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+              <button type="button" id="savePinBtn" class="btn btn-gold btn-sm" onclick="submitPinSetup()">🔐 啟用本機 PIN 鎖</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 2. OKX API Credentials -->
+      <!-- Section 2: OKX 多組金鑰槽位管理器（Key Profiles） -->
       <section class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">2️⃣ OKX 交易所金鑰設定 <span id="okxKeyStatusBadge" class="badge badge-neutral">未設定</span></div>
-            <div class="card-sub">金鑰僅加密權限 (600) 存於你本機 <code>.env</code>，絕不會外傳或顯示明文；留空即保留原本已存金鑰</div>
+            <div class="card-title">
+              2️⃣ OKX 多組金鑰槽位管理器（Key Profiles）
+              <span id="profileCountBadge" class="badge badge-neutral">0 個槽位</span>
+            </div>
+            <div class="card-sub">安全並存 2 組以上 OKX 金鑰（例如「實盤唯讀看盤」＋「模擬道館」＋「實盤子帳戶」），明文機密僅存於系統 Keychain</div>
           </div>
-          <div style="display: flex; gap: 8px;">
-            <button type="button" id="testOkxBtn" class="btn btn-water btn-sm" onclick="testOkxConnection()">🔌 測試 OKX 連線</button>
-            <button type="button" class="btn btn-sm" onclick="clearOkxKeys()">🗑️ 清除金鑰</button>
-          </div>
+          <button type="button" class="btn btn-sm" onclick="loadProfiles()">🔄 重新整理槽位</button>
         </div>
         <div class="card-body">
-          <div class="grid-2">
-            <div class="field">
-              <label>OKX API Key <span id="okxKeyMaskHint" class="mono" style="color: var(--muted);"></span></label>
-              <div class="secret-wrap">
-                <input id="set_okx_api_key" type="password" autocomplete="off" placeholder="留空則保留既有金鑰" oninput="markSettingsDirty()" />
-                <button type="button" class="eye-btn" onclick="toggleSecret('set_okx_api_key', this)">👁️</button>
+          <!-- Profiles Cards Grid -->
+          <div id="profilesGrid" class="grid-3">
+            <div class="empty-state" style="grid-column: 1 / -1;">正在讀取 OKX 金鑰槽位...</div>
+          </div>
+
+          <!-- Add / Update OKX Key Profile Form -->
+          <div class="profile-form-box" id="profileFormBox">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px;">
+              <div>
+                <strong id="profileFormTitle" style="font-size: 14.5px;">➕ 新增／更新 OKX 金鑰槽位</strong>
+                <div id="profileFormSub" style="font-size: 12px; color: var(--muted);">所有 API Key / Secret / Passphrase 皆直接寫入本機 Keychain，不落盤明文；編輯既有槽位時留空即保留原金鑰。</div>
+              </div>
+              <button type="button" id="cancelEditProfileBtn" class="btn btn-sm" style="display: none;" onclick="resetProfileForm()">✖️ 取消編輯（改為新增）</button>
+            </div>
+
+            <input type="hidden" id="prof_id" value="" />
+
+            <div class="grid-2">
+              <div class="field">
+                <label>槽位名稱（例如：OKX 實盤唯讀、波段子帳戶）</label>
+                <input id="prof_name" type="text" placeholder="例如：OKX 實盤唯讀看盤" />
+              </div>
+              <div class="field">
+                <label>子帳戶標籤（Account Label，方便辨識資產來源）</label>
+                <input id="prof_account_label" type="text" placeholder="例如：主帳戶唯讀 / 波段交易子帳戶 #1" />
+              </div>
+              <div class="field">
+                <label>交易模式（Trading Mode）</label>
+                <select id="prof_mode" onchange="onProfileModeChange()">
+                  <option value="okx_demo">🏟️ okx_demo（OKX 官方模擬盤）</option>
+                  <option value="okx_live">🏆 okx_live（OKX 真實帳戶）</option>
+                  <option value="paper">🎒 paper（本地紙上模擬）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>權限層級（Permission Tier）</label>
+                <select id="prof_tier" onchange="onProfileTierChange()">
+                  <option value="demo">🏟️ demo（模擬盤下單）</option>
+                  <option value="read_only">👀 read_only（唯讀看盤・禁止下單）</option>
+                  <option value="live_trade">🏆 live_trade（實盤交易・強制人工審批）</option>
+                  <option value="paper">🎒 paper（紙上訓練場）</option>
+                </select>
               </div>
             </div>
-            <div class="field">
-              <label>OKX API Secret</label>
-              <div class="secret-wrap">
-                <input id="set_okx_api_secret" type="password" autocomplete="off" placeholder="留空則保留既有 Secret" oninput="markSettingsDirty()" />
-                <button type="button" class="eye-btn" onclick="toggleSecret('set_okx_api_secret', this)">👁️</button>
+
+            <div id="profCredentialsBox" class="grid-2" style="margin-top: 12px;">
+              <div class="field">
+                <label>OKX API Key <span id="profKeyMaskHint" class="mono" style="color: var(--muted);"></span></label>
+                <div class="secret-wrap">
+                  <input id="prof_api_key" type="password" autocomplete="off" placeholder="填入 API Key（更新時留空保留原值）" />
+                  <button type="button" class="eye-btn" onclick="toggleSecret('prof_api_key', this)">👁️</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>OKX API Secret</label>
+                <div class="secret-wrap">
+                  <input id="prof_api_secret" type="password" autocomplete="off" placeholder="填入 API Secret（更新時留空保留原值）" />
+                  <button type="button" class="eye-btn" onclick="toggleSecret('prof_api_secret', this)">👁️</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>OKX Passphrase（建立 API 時自訂的口令）</label>
+                <div class="secret-wrap">
+                  <input id="prof_passphrase" type="password" autocomplete="off" placeholder="填入 Passphrase（更新時留空保留原值）" />
+                  <button type="button" class="eye-btn" onclick="toggleSecret('prof_passphrase', this)">👁️</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>OKX API 伺服器網址</label>
+                <input id="prof_base_url" type="text" value="https://www.okx.com" />
               </div>
             </div>
-            <div class="field">
-              <label>OKX Passphrase（建立 API 時自訂的口令）</label>
-              <div class="secret-wrap">
-                <input id="set_okx_passphrase" type="password" autocomplete="off" placeholder="留空則保留既有 Passphrase" oninput="markSettingsDirty()" />
-                <button type="button" class="eye-btn" onclick="toggleSecret('set_okx_passphrase', this)">👁️</button>
+
+            <!-- Live Safety Confirmation when live_trade selected -->
+            <div id="profLiveLockBox" class="live-lock-box">
+              <div style="font-weight: 800; color: var(--poke-red); margin-bottom: 6px;">⚠️ 實盤交易槽位雙重安全鎖</div>
+              <div style="font-size: 12.5px; margin-bottom: 10px;">
+                建立或更新 <code>live_trade</code> 實盤下單槽位前，請精確輸入 <code>I_UNDERSTAND_THE_RISK</code>（啟用實盤後仍會強制鎖定人工審批閘門）：
+              </div>
+              <div class="field">
+                <input id="prof_allow_live_trading" type="text" placeholder="請輸入 I_UNDERSTAND_THE_RISK" />
               </div>
             </div>
-            <div class="field">
-              <label>OKX API 伺服器網址</label>
-              <input id="set_okx_base_url" type="text" value="https://www.okx.com" oninput="markSettingsDirty()" />
+
+            <div style="display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px;">
+              <button type="button" id="saveProfileBtn" class="btn btn-gold" onclick="saveProfile()">💾 存入 Keychain 槽位</button>
+              <button type="button" class="btn" onclick="resetProfileForm()">🧹 清空表單</button>
             </div>
           </div>
 
+          <!-- 3-Step OKX Sub-Account Security Guide -->
           <details class="guide-details">
-            <summary>📖 3 步驟申請 OKX 官方模擬盤 API Key（安全權限教學）</summary>
+            <summary>📖 3 步驟 OKX 子帳戶與雙金鑰最高安全配置指南（強烈建議實盤前閱讀）</summary>
             <ol>
-              <li>登入 OKX 網頁版，右上角切換至<strong>「模擬交易（Demo Trading）」</strong>模式。</li>
-              <li>前往「API 管理」→ 建立模擬盤專用 API Key，權限僅勾選<strong>「讀取（Read）」與「交易（Trade）」</strong>（絕對不要勾選提幣）。</li>
-              <li>將 API Key、Secret Key、Passphrase 貼入上方欄位，點「🔌 測試 OKX 連線」確認成功後，再按底部「💾 儲存設定」即可！</li>
+              <li><strong>建立獨立交易子帳戶（資金隔離）：</strong>登入 OKX → 帳戶 → 子帳戶 → 建立專用中長線交易子帳戶，只劃轉願意承擔波段風險的 USDT，主帳戶大額資產完全隔離。</li>
+              <li><strong>拆分兩組 API Key（最小權限原則）：</strong>
+                第 1 組申請<strong>「唯讀（Read Only）」</strong>金鑰存入本頁 <code>read_only</code> 槽位用於日常看盤與 AI 分析；
+                第 2 組僅針對交易子帳戶勾選<strong>「讀取＋交易（Trade）」</strong>，<strong>嚴禁勾選提幣（Withdraw）</strong>並建議綁定固定 IP 白名單。</li>
+              <li><strong>啟用本機 PIN 鎖 ＋ 人工審批閘門：</strong>所有金鑰皆存放於系統 Keychain（不留明文於 <code>.env</code>）；在 <code>okx_live</code> 模式下系統會自動鎖定人工審批，每筆買賣皆須由你在總覽頁親自點擊確認後才會送往 OKX。</li>
             </ol>
           </details>
         </div>
       </section>
 
-      <!-- 3. Cloud LLM Backup API -->
+      <!-- Section 3: Cloud LLM Backup API -->
       <section class="card">
         <div class="card-header">
           <div>
@@ -1397,11 +1877,11 @@
         </div>
       </section>
 
-      <!-- 4. Watchlist, Timeframe & Scheduler -->
+      <!-- Section 4: Watchlist, Timeframe, Scheduler & Paper Account -->
       <section class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">4️⃣ 監控幣種白名單、K 線週期與自動排程</div>
+            <div class="card-title">4️⃣ 監控幣種白名單、K 線週期、排程與紙上模擬參數</div>
             <div class="card-sub">僅白名單內的現貨交易對會被掃描並允許下單</div>
           </div>
         </div>
@@ -1463,18 +1943,79 @@
               </div>
             </div>
           </div>
+
+          <!-- Paper Account Parameters & Reset -->
+          <div class="grid-2" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);">
+            <div class="field">
+              <label>🎒 紙上模擬初始資金 (USDT)</label>
+              <input id="set_paper_initial_usdt" type="number" step="500" oninput="markSettingsDirty()" />
+            </div>
+            <div class="field">
+              <label>
+                <span>紙上模擬手續費率 (0.001 = 0.1%)</span>
+                <button type="button" class="btn btn-sm" onclick="resetPaper()">🔄 重置紙上帳戶</button>
+              </label>
+              <input id="set_paper_fee_rate" type="number" step="0.0001" min="0" max="0.05" oninput="markSettingsDirty()" />
+            </div>
+          </div>
         </div>
       </section>
     </section>
   </div>
 
-  <!-- Sticky Save Bar (Visible on Settings tab) -->
+  <!-- Sticky Save Bar (Visible on Settings tab for LLM / Watchlist / Scheduler / Paper settings) -->
   <div id="stickySaveBar" class="sticky-save">
     <div>
       <strong id="saveBarTitle">⚙️ 裝備與 API 設定</strong>
-      <div id="saveBarSub" style="font-size: 12px; color: var(--muted);">修改完成後點擊右側儲存，系統將自動寫入 .env 並即時熱套用（免重啟）。</div>
+      <div id="saveBarSub" style="font-size: 12px; color: var(--muted);">修改第 3～4 區設定（雲端 AI、白名單、週期、紙上參數）後點擊儲存即時熱套用。</div>
     </div>
     <button id="saveSettingsBtn" class="btn btn-gold" onclick="saveAllSettings()">💾 儲存設定並立即生效</button>
+  </div>
+
+  <!-- ==================== POKÉBALL PIN UNLOCK MODAL ==================== -->
+  <div id="pinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="modal-card">
+      <svg class="modal-pokeball" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" fill="#f8fafc" stroke="#1e293b" stroke-width="4"/>
+        <path d="M3 32C3 15.9837 15.9837 3 32 3C48.0163 3 61 15.9837 61 32H3Z" fill="#ef4444" stroke="#1e293b" stroke-width="4"/>
+        <rect x="3" y="29" width="58" height="6" fill="#1e293b"/>
+        <circle cx="32" cy="32" r="10" fill="#f8fafc" stroke="#1e293b" stroke-width="4"/>
+        <circle cx="32" cy="32" r="4.5" fill="#facc15"/>
+      </svg>
+      <div id="pinModalTitle" class="modal-title">🔐 PokéTrade 本機安全鎖</div>
+      <div class="modal-desc">控制台目前已鎖定，請輸入訓練家 PIN 碼以解鎖儀表板、金鑰槽位與交易審批功能。</div>
+      <div id="pinUnlockError" class="modal-error"></div>
+      <div class="field" style="text-align: left;">
+        <label>本機 PIN 碼</label>
+        <div class="secret-wrap">
+          <input id="pinUnlockInput" type="password" autocomplete="off" placeholder="請輸入 PIN 碼" onkeydown="if(event.key==='Enter'){event.preventDefault();submitPinUnlock();}" />
+          <button type="button" class="eye-btn" onclick="toggleSecret('pinUnlockInput', this)">👁️</button>
+        </div>
+      </div>
+      <button type="button" id="pinUnlockSubmitBtn" class="btn btn-gold" style="width: 100%; margin-top: 10px;" onclick="submitPinUnlock()">
+        🔓 解鎖訓練家控制台
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== LIVE PROFILE ACTIVATION CONFIRM MODAL ==================== -->
+  <div id="liveActivateModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="liveActivateTitle">
+    <div class="modal-card">
+      <div style="font-size: 40px; margin-bottom: 8px;">🏆</div>
+      <div id="liveActivateTitle" class="modal-title" style="color: var(--poke-red);">啟用 OKX 實盤子帳戶槽位</div>
+      <div id="liveActivateDesc" class="modal-desc">
+        切換至此槽位將連接真實資金帳戶（系統會強制鎖定人工審批閘門）。請輸入 <code>I_UNDERSTAND_THE_RISK</code> 以確認啟用：
+      </div>
+      <div id="liveActivateError" class="modal-error"></div>
+      <div class="field" style="text-align: left;">
+        <label>安全確認碼</label>
+        <input id="liveActivatePhraseInput" type="text" autocomplete="off" placeholder="請輸入 I_UNDERSTAND_THE_RISK" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmLiveActivate();}" />
+      </div>
+      <div style="display: flex; gap: 8px; margin-top: 12px;">
+        <button type="button" class="btn" style="flex: 1;" onclick="closeLiveActivateModal()">取消</button>
+        <button type="button" id="liveActivateConfirmBtn" class="btn btn-kill active" style="flex: 1.4;" onclick="confirmLiveActivate()">🏆 確認啟用實盤</button>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -1482,11 +2023,17 @@
   <script>
     let currentStatus = null;
     let currentSettings = null;
+    let securityStatus = null;
+    let profilesList = [];
+    let activeProfileId = "";
+    let csrfToken = "";
+    let isLocked = false;
+    let pendingLiveActivateId = null;
+
     let activeTab = "overview";
     let decisionFilter = "all";
     let riskFormDirty = false;
     let settingsDirty = false;
-    let selectedMode = "paper";
     let draftWatchlist = ["BTC-USDT", "ETH-USDT", "SOL-USDT"];
 
     /* ================= Theme Persistence ================= */
@@ -1515,8 +2062,10 @@
         p.classList.toggle("active", p.id === `tab-${tab}`);
       });
       document.getElementById("stickySaveBar").classList.toggle("show", tab === "settings");
-      if (tab === "settings" && !settingsDirty) {
-        loadSettings();
+      if (tab === "settings" && !isLocked) {
+        loadSecurityStatus();
+        loadProfiles();
+        if (!settingsDirty) loadSettings();
       }
     }
 
@@ -1547,6 +2096,20 @@
       try { return new Date(iso).toLocaleString("zh-TW", { hour12: false }); } catch { return iso; }
     }
 
+    function fmtShortTime(iso) {
+      if (!iso) return "";
+      try {
+        const d = new Date(iso);
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mi = String(d.getMinutes()).padStart(2, "0");
+        return `${mm}/${dd} ${hh}:${mi}`;
+      } catch {
+        return String(iso).slice(5, 16);
+      }
+    }
+
     function escapeHtml(str) {
       return String(str ?? "")
         .replaceAll("&", "&amp;")
@@ -1562,63 +2125,358 @@
       btn.textContent = isPwd ? "🙈" : "👁️";
     }
 
+    function getTierPresentation(mode, tier) {
+      const t = tier || (mode === "paper" ? "paper" : (mode === "okx_demo" ? "demo" : "live_trade"));
+      if (t === "read_only") {
+        return { label: "👀 實盤唯讀", badgeClass: "badge-demo", short: "實盤唯讀" };
+      }
+      if (t === "live_trade" || mode === "okx_live") {
+        return { label: "🏆 實盤子帳戶", badgeClass: "badge-live", short: "實盤子帳戶" };
+      }
+      if (t === "demo" || mode === "okx_demo") {
+        return { label: "🏟️ 模擬道館", badgeClass: "badge-demo", short: "模擬道館" };
+      }
+      return { label: "🎒 紙上訓練場", badgeClass: "badge-paper", short: "紙上訓練場" };
+    }
+
+    /* ================= API Client (with CSRF & 401 Lock Handling) ================= */
     async function api(path, options = {}) {
+      const method = String(options.method || "GET").toUpperCase();
+      const headers = {
+        "Content-Type": "application/json",
+        ...(options.headers || {}),
+      };
+      if (["POST", "PATCH", "DELETE"].includes(method) && csrfToken) {
+        headers["X-CSRF-Token"] = csrfToken;
+      }
       const res = await fetch(path, {
-        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         ...options,
+        method,
+        headers,
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      if (res.status === 401) {
+        isLocked = true;
+        openPinModal(data.detail || "控制台已鎖定，請輸入 PIN 碼以繼續。");
+        const err = new Error(data.detail || "需要先解鎖本機 PIN 碼");
+        err.status = 401;
+        throw err;
+      }
+      if (!res.ok) {
+        const err = new Error(data.detail || `HTTP ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
       return data;
+    }
+
+    /* ================= Security & PIN Modal ================= */
+    function openPinModal(errorMsg = "") {
+      const modal = document.getElementById("pinModal");
+      const errBox = document.getElementById("pinUnlockError");
+      modal.classList.add("show");
+      if (errorMsg) {
+        errBox.textContent = errorMsg;
+        errBox.classList.add("show");
+      } else {
+        errBox.classList.remove("show");
+      }
+      setTimeout(() => {
+        const inp = document.getElementById("pinUnlockInput");
+        if (inp) inp.focus();
+      }, 60);
+    }
+
+    function closePinModal() {
+      document.getElementById("pinModal").classList.remove("show");
+      document.getElementById("pinUnlockError").classList.remove("show");
+      document.getElementById("pinUnlockInput").value = "";
+    }
+
+    async function loadSecurityStatus() {
+      try {
+        const data = await api("/api/security/status");
+        securityStatus = data;
+        if (data.csrf_token) csrfToken = data.csrf_token;
+        isLocked = Boolean(data.pin_configured && !data.unlocked);
+        renderSecurityStatus(data);
+        if (isLocked) {
+          openPinModal();
+        } else {
+          closePinModal();
+        }
+        return data;
+      } catch (err) {
+        if (err.status !== 401) {
+          showToast("讀取安全狀態失敗：" + err.message, "error");
+        }
+        return null;
+      }
+    }
+
+    function renderSecurityStatus(sec) {
+      // Topbar PIN Lock button
+      const lockBtn = document.getElementById("pinLockBtn");
+      const secLockNowBtn = document.getElementById("secLockNowBtn");
+      if (sec.pin_configured) {
+        lockBtn.textContent = sec.unlocked ? "🔒 鎖定" : "🔒 已鎖定";
+        lockBtn.title = "點擊立即鎖定本機控制台";
+        if (secLockNowBtn) secLockNowBtn.style.display = sec.unlocked ? "inline-flex" : "none";
+      } else {
+        lockBtn.textContent = "🔓 設 PIN";
+        lockBtn.title = "前往設定本機 PIN 碼鎖";
+        if (secLockNowBtn) secLockNowBtn.style.display = "none";
+      }
+
+      // Badge 1: 127.0.0.1 + CSRF
+      const localEl = document.getElementById("secLocalCsrfBadge");
+      const localSub = document.getElementById("secLocalCsrfSub");
+      if (sec.localhost_only && sec.csrf_protection) {
+        localEl.innerHTML = `<span class="badge badge-grass">🟢 已啟用雙重防護</span>`;
+        localSub.textContent = "僅限 127.0.0.1 ＋ X-CSRF-Token";
+      } else {
+        localEl.innerHTML = `<span class="badge badge-paper">🟡 ${sec.csrf_protection ? "CSRF 開啟" : "注意綁定"}</span>`;
+        localSub.textContent = `localhost_only=${Boolean(sec.localhost_only)} · csrf=${Boolean(sec.csrf_protection)}`;
+      }
+
+      // Badge 2: macOS Keychain
+      const kcEl = document.getElementById("secKeychainBadge");
+      const kcSub = document.getElementById("secKeychainSub");
+      if (sec.keychain_available) {
+        kcEl.innerHTML = `<span class="badge badge-grass">🔐 Keychain 就緒</span>`;
+      } else {
+        kcEl.innerHTML = `<span class="badge badge-paper">⚠️ Keychain 不可用</span>`;
+      }
+      kcSub.textContent = sec.keychain_backend || "系統金鑰保險庫";
+
+      // Badge 3: Local PIN Lock
+      const pinEl = document.getElementById("secPinBadge");
+      const pinSub = document.getElementById("secPinSub");
+      if (sec.pin_configured) {
+        pinEl.innerHTML = sec.unlocked
+          ? `<span class="badge badge-grass">🔒 已啟用（已解鎖）</span>`
+          : `<span class="badge badge-fire">🔒 已鎖定</span>`;
+        pinSub.textContent = "已保護所有設定與交易核准 API";
+      } else {
+        pinEl.innerHTML = `<span class="badge badge-neutral">⚪ 尚未設定</span>`;
+        pinSub.textContent = "建議設定 4 碼以上本機 PIN 鎖";
+      }
+
+      // PIN Setup / Change Form labels
+      const curField = document.getElementById("pinCurrentField");
+      const formTitle = document.getElementById("pinFormTitle");
+      const savePinBtn = document.getElementById("savePinBtn");
+      const newLabel = document.getElementById("pinNewLabel");
+      if (sec.pin_configured) {
+        curField.style.display = "block";
+        formTitle.textContent = "🔐 變更本機 PIN 碼";
+        newLabel.textContent = "新 PIN 碼（至少 4 碼）";
+        savePinBtn.textContent = "🔐 更新 PIN 碼";
+      } else {
+        curField.style.display = "none";
+        formTitle.textContent = "🔐 設定本機 PIN 碼鎖（推薦實盤前啟用）";
+        newLabel.textContent = "設定 PIN 碼（至少 4 碼）";
+        savePinBtn.textContent = "🔐 啟用本機 PIN 鎖";
+      }
+
+      renderApprovalSecurityBadge();
+    }
+
+    function renderApprovalSecurityBadge() {
+      const appEl = document.getElementById("secApprovalBadge");
+      const appSub = document.getElementById("secApprovalSub");
+      if (!appEl) return;
+      const mode = currentStatus?.trading_mode || "paper";
+      const req = Boolean(currentStatus?.risk?.require_manual_approval);
+      const ro = Boolean(currentStatus?.risk?.read_only_mode);
+      if (ro) {
+        appEl.innerHTML = `<span class="badge badge-demo">👀 唯讀禁止下單</span>`;
+        appSub.textContent = "Read-Only 槽位硬阻擋所有委託";
+      } else if (mode === "okx_live") {
+        appEl.innerHTML = `<span class="badge badge-grass">🔒 實盤強制開啟</span>`;
+        appSub.textContent = "okx_live 不可關閉人工審批";
+      } else if (req) {
+        appEl.innerHTML = `<span class="badge badge-grass">✅ 已開啟審批</span>`;
+        appSub.textContent = "AI 起草 → 人工點確認才送單";
+      } else {
+        appEl.innerHTML = `<span class="badge badge-paper">⚡ 自動模擬模式</span>`;
+        appSub.textContent = "可在「防護盾風控」頁開啟審批";
+      }
+    }
+
+    async function handleTopbarLockClick() {
+      if (securityStatus?.pin_configured) {
+        await lockConsole();
+      } else {
+        switchTab("settings");
+        setTimeout(() => {
+          document.getElementById("securityShieldSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          document.getElementById("pin_new")?.focus();
+        }, 80);
+      }
+    }
+
+    async function submitPinSetup() {
+      const newPin = document.getElementById("pin_new").value.trim();
+      const confirmPin = document.getElementById("pin_confirm").value.trim();
+      const currentPin = securityStatus?.pin_configured ? document.getElementById("pin_current").value.trim() : null;
+      if (newPin.length < 4) {
+        showToast("PIN 碼至少需要 4 個字元！", "error");
+        return;
+      }
+      if (newPin !== confirmPin) {
+        showToast("兩次輸入的新 PIN 碼不一致，請重新確認。", "error");
+        return;
+      }
+      if (securityStatus?.pin_configured && !currentPin) {
+        showToast("變更 PIN 碼時請先輸入目前 PIN 碼。", "error");
+        return;
+      }
+      const btn = document.getElementById("savePinBtn");
+      btn.disabled = true;
+      try {
+        const res = await api("/api/security/pin/setup", {
+          method: "POST",
+          body: JSON.stringify({ pin: newPin, current_pin: currentPin }),
+        });
+        if (res.csrf_token) csrfToken = res.csrf_token;
+        isLocked = false;
+        document.getElementById("pin_current").value = "";
+        document.getElementById("pin_new").value = "";
+        document.getElementById("pin_confirm").value = "";
+        showToast("🔐 本機 PIN 碼已安全設定並生效！", "success");
+        await loadSecurityStatus();
+      } catch (err) {
+        showToast("設定 PIN 碼失敗：" + err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function submitPinUnlock() {
+      const pin = document.getElementById("pinUnlockInput").value.trim();
+      const errBox = document.getElementById("pinUnlockError");
+      if (!pin) {
+        errBox.textContent = "請輸入 PIN 碼。";
+        errBox.classList.add("show");
+        return;
+      }
+      const btn = document.getElementById("pinUnlockSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ 驗證中...";
+      try {
+        const res = await api("/api/security/unlock", {
+          method: "POST",
+          body: JSON.stringify({ pin }),
+        });
+        if (res.csrf_token) csrfToken = res.csrf_token;
+        isLocked = false;
+        closePinModal();
+        showToast("🔓 歡迎回來，訓練家！控制台已解鎖。", "success");
+        await refreshAll();
+      } catch (err) {
+        errBox.textContent = err.message || "PIN 碼不正確，請重試。";
+        errBox.classList.add("show");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔓 解鎖訓練家控制台";
+      }
+    }
+
+    async function lockConsole() {
+      try {
+        await api("/api/security/lock", { method: "POST", body: JSON.stringify({}) });
+        isLocked = true;
+        if (securityStatus) {
+          securityStatus.unlocked = false;
+          renderSecurityStatus(securityStatus);
+        }
+        openPinModal();
+        showToast("🔒 已鎖定本機控制台。");
+      } catch (err) {
+        if (err.status !== 401) showToast("鎖定失敗：" + err.message, "error");
+      }
     }
 
     /* ================= Data Loaders ================= */
     async function loadStatus() {
+      if (isLocked) return;
       try {
         const data = await api("/api/status");
         currentStatus = data;
         renderStatus(data);
       } catch (err) {
-        showToast("讀取狀態失敗：" + err.message, "error");
+        if (err.status !== 401) showToast("讀取狀態失敗：" + err.message, "error");
       }
     }
 
     async function loadMarkets() {
+      if (isLocked) return;
       try {
         const data = await api("/api/markets");
         renderMarkets(data.markets || []);
       } catch (err) {
-        document.getElementById("marketsBody").innerHTML =
-          `<tr><td colspan="9" class="empty-state down">行情載入失敗：${escapeHtml(err.message)}</td></tr>`;
+        if (err.status !== 401) {
+          document.getElementById("marketsBody").innerHTML =
+            `<tr><td colspan="7" class="empty-state down">行情載入失敗：${escapeHtml(err.message)}</td></tr>`;
+        }
       }
     }
 
     async function loadSettings() {
+      if (isLocked) return;
       try {
         const data = await api("/api/settings");
         currentSettings = data;
         renderSettings(data);
       } catch (err) {
-        showToast("讀取設定失敗：" + err.message, "error");
+        if (err.status !== 401) showToast("讀取設定失敗：" + err.message, "error");
       }
     }
 
-    /* ================= Render Overview & Decisions ================= */
-    function renderStatus(s) {
-      // Pokéball center core color & mode badge
-      const core = document.getElementById("pokeballCore");
-      core.setAttribute("fill", s.kill_switch ? "#f43f5e" : "#34d399");
+    async function loadProfiles() {
+      if (isLocked) return;
+      try {
+        const data = await api("/api/profiles");
+        profilesList = data.profiles || [];
+        activeProfileId = data.active_profile_id || "";
+        renderProfiles(profilesList);
+      } catch (err) {
+        if (err.status !== 401) showToast("讀取 OKX 金鑰槽位失敗：" + err.message, "error");
+      }
+    }
 
+    /* ================= Render Overview, Approvals, Equity & Decisions ================= */
+    function renderStatus(s) {
+      // Pokéball center core color
+      const core = document.getElementById("pokeballCore");
+      const roMode = Boolean(s.risk?.read_only_mode);
+      core.setAttribute("fill", s.kill_switch ? "#f43f5e" : (roMode ? "#38bdf8" : "#34d399"));
+
+      // Topbar active profile badge
       const modeBadge = document.getElementById("modeBadge");
-      if (s.trading_mode === "paper") {
-        modeBadge.className = "badge badge-paper";
-        modeBadge.textContent = "🎒 新手訓練場・紙上模擬";
-      } else if (s.trading_mode === "okx_demo") {
-        modeBadge.className = "badge badge-demo";
-        modeBadge.textContent = "🏟️ OKX 模擬道館";
+      const ap = s.active_profile || null;
+      const tierInfo = getTierPresentation(
+        ap?.trading_mode || s.trading_mode,
+        ap?.permission_tier || (roMode ? "read_only" : null)
+      );
+      modeBadge.className = "badge " + tierInfo.badgeClass;
+      const profileSuffix = ap?.name && ap.trading_mode !== "paper" ? ` · ${ap.name}` : "";
+      modeBadge.textContent = `${tierInfo.label}${profileSuffix}`;
+      modeBadge.title = ap
+        ? `槽位：${ap.name}（模式：${ap.trading_mode} / 權限：${ap.permission_tier}${ap.account_label ? " / 標籤：" + ap.account_label : ""}）`
+        : `目前交易模式：${s.trading_mode}`;
+
+      // Calm sky-blue Read-Only Banner
+      const roBanner = document.getElementById("readOnlyBanner");
+      const roText = document.getElementById("readOnlyBannerText");
+      if (roMode) {
+        roBanner.classList.add("show");
+        const labelTxt = ap?.name ? `目前啟用槽位「${ap.name}」` : "目前槽位";
+        roText.textContent = `${labelTxt}僅具備查帳與行情分析權限，硬風控層已強制禁止任何真實下單操作。`;
       } else {
-        modeBadge.className = "badge badge-live";
-        modeBadge.textContent = "🏆 OKX 冠軍實盤";
+        roBanner.classList.remove("show");
       }
 
       // LLM badge
@@ -1646,12 +2504,22 @@
         ksBanner.classList.remove("show");
       }
 
+      // Pending Approvals Queue & Yellow Count Badges
+      const pending = (s.pending_approvals || []).filter(a => !a.status || a.status === "PENDING");
+      renderPendingApprovals(pending);
+
       // Electric Buddy dynamic mood
       const buddyTitle = document.getElementById("buddyHeadline");
       const buddySub = document.getElementById("buddySub");
       if (s.kill_switch) {
         buddyTitle.textContent = "🛡️ 防護罩展開中！皮卡已鎖定全部交易";
         buddySub.textContent = "解除緊急停機開關前，任何 AI 提議都會被硬風控安全攔截。";
+      } else if (pending.length > 0) {
+        buddyTitle.textContent = `🧑‍✈️ 有 ${pending.length} 筆中長線交易提案正等待你的審批！`;
+        buddySub.textContent = "請先檢視下方待審批卡片的策略理由與停損止盈價，確認無誤再點擊送單至 OKX。";
+      } else if (roMode) {
+        buddyTitle.textContent = "👀 唯讀觀察模式中！皮卡正安全監控實盤結構";
+        buddySub.textContent = "你可以安心追蹤真實淨值與 EMA200 / 4H 訊號，目前槽位嚴格禁止任何下單操作。";
       } else if (s.account.daily_pnl_usdt > 0) {
         buddyTitle.textContent = `✨ 狀態絕佳！今日帳面獲利 +${fmtNum(s.account.daily_pnl_usdt, 2)} USDT`;
         buddySub.textContent = "繼續保持紀律與風控，讓利潤奔跑、嚴守單筆與回撤護欄。";
@@ -1662,7 +2530,7 @@
         buddyTitle.textContent = "⚡ 皮卡分析師待命中！隨時觀察 OKX 即時盤面";
         buddySub.textContent = s.active_llm_ready
           ? "Antigravity 與自有雲端 API 雙引擎皆已就緒，可隨時發動分析或開啟背景排程。"
-          : "目前優先使用 Antigravity 額度；需要時可切到「⚙️ 裝備與 API 設定」填上自己的 OKX / 雲端 API Key。";
+          : "目前優先使用 Antigravity 額度；需要時可切到「⚙️ 裝備與 API 設定」管理多組 OKX Keychain 槽位。";
       }
 
       // KPIs
@@ -1704,14 +2572,274 @@
         if (s.risk.watchlist.includes(curVal)) symSelect.value = curVal;
       }
 
+      // Render Equity Curve SVG, Positions, Decisions, Risk Gate
+      renderEquityChart(s.equity_history || [], acc);
       renderPositions(acc.positions || []);
       renderDecisions(s.recent_decisions || []);
       document.getElementById("tabDecCount").textContent = (s.recent_decisions || []).length;
+
+      renderManualApprovalGate(s);
+      renderApprovalSecurityBadge();
 
       if (!riskFormDirty && s.risk) {
         populateRiskSliders(s.risk);
       }
       updateRiskLiveHints();
+    }
+
+    function renderPendingApprovals(list) {
+      const card = document.getElementById("pendingApprovalsCard");
+      const badge = document.getElementById("pendingApprovalsBadge");
+      const ovCount = document.getElementById("tabPendingOverviewCount");
+      const decCount = document.getElementById("tabPendingDecCount");
+      const container = document.getElementById("pendingApprovalsList");
+
+      if (!list.length) {
+        card.classList.remove("show");
+        ovCount.style.display = "none";
+        decCount.style.display = "none";
+        container.innerHTML = "";
+        return;
+      }
+
+      card.classList.add("show");
+      badge.textContent = `${list.length} 筆待確認`;
+      ovCount.textContent = list.length;
+      ovCount.style.display = "inline-flex";
+      decCount.textContent = list.length;
+      decCount.style.display = "inline-flex";
+
+      container.innerHTML = list.map(a => {
+        const actCls = a.action === "BUY" ? "badge-grass" : "badge-fire";
+        const amtText = a.sell_all
+          ? "全倉賣出 (SELL ALL)"
+          : `${fmtNum(a.usdt_amount, 2)} USDT`;
+        const stratPill = a.strategy_tag
+          ? `<span class="badge badge-psychic">🧭 ${escapeHtml(a.strategy_tag)}</span>`
+          : "";
+        const horizonPill = a.holding_horizon
+          ? `<span class="badge badge-demo">⏳ ${escapeHtml(a.holding_horizon)}</span>`
+          : "";
+        const slPill = a.stop_loss_price
+          ? `<span class="badge badge-fire mono">🛑 停損 ${fmtPrice(a.stop_loss_price)}</span>`
+          : "";
+        const tpPill = a.take_profit_price
+          ? `<span class="badge badge-grass mono">🎯 止盈 ${fmtPrice(a.take_profit_price)}</span>`
+          : "";
+
+        return `
+          <div class="approval-item">
+            <div class="decision-top">
+              <div class="decision-tags">
+                <strong style="font-size: 15px;">${escapeHtml(a.symbol)}</strong>
+                <span class="badge ${actCls}">${escapeHtml(a.action)} · ${amtText}</span>
+                ${stratPill}
+                ${horizonPill}
+                <span class="badge badge-neutral mono">信心 ${Math.round(Number(a.confidence || 0) * 100)}%</span>
+                ${slPill}
+                ${tpPill}
+              </div>
+              <div class="mono" style="font-size: 11px; color: var(--muted);">
+                #${a.id} · 參考價 ${fmtPrice(a.market_price)} · ${fmtTime(a.created_at)}
+              </div>
+            </div>
+            <div class="decision-reason">${escapeHtml(a.reasoning || "（未提供補充理由）")}</div>
+            <div class="approval-meta">
+              <span>來源：<strong>${escapeHtml(a.source || "agent")}</strong></span>
+              <span>·</span>
+              <span>模式：<span class="mono">${escapeHtml(a.trading_mode || "")}</span></span>
+            </div>
+            <div class="approval-actions">
+              <button type="button" class="btn btn-grass" onclick="approvePending(${a.id}, this)">
+                ✅ 確認送單至 OKX
+              </button>
+              <div class="approval-reject-group">
+                <input id="rejectReason_${a.id}" class="approval-reject-input" type="text" placeholder="駁回原因（選填）" />
+                <button type="button" class="btn btn-kill btn-sm" onclick="rejectPending(${a.id}, this)">
+                  ❌ 駁回
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function approvePending(id, btn) {
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ 重驗風控並送單中...";
+      }
+      try {
+        const res = await api(`/api/approvals/${id}/approve`, {
+          method: "POST",
+          body: JSON.stringify({}),
+        });
+        if (res.executed) {
+          showToast(`✅ #${id} 已核准並執行：${res.message || "送單成功"}`, "success");
+        } else {
+          showToast(`🛡️ #${id} 覆核未執行：${res.message || "未通過最新風控檢查"}`, "error");
+        }
+        await loadStatus();
+      } catch (err) {
+        if (err.status !== 401) showToast("核准送單失敗：" + err.message, "error");
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "✅ 確認送單至 OKX";
+        }
+      }
+    }
+
+    async function rejectPending(id, btn) {
+      const reasonInput = document.getElementById(`rejectReason_${id}`);
+      const reason = reasonInput ? reasonInput.value.trim() : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "處理中...";
+      }
+      try {
+        await api(`/api/approvals/${id}/reject`, {
+          method: "POST",
+          body: JSON.stringify({ reason: reason || "訓練家手動駁回提案" }),
+        });
+        showToast(`❌ 已駁回待審批提案 #${id}。`, "info");
+        await loadStatus();
+      } catch (err) {
+        if (err.status !== 401) showToast("駁回失敗：" + err.message, "error");
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "❌ 駁回";
+        }
+      }
+    }
+
+    /* ================= Responsive Inline SVG Equity Area Chart ================= */
+    function renderEquityChart(history, currentAccount) {
+      const wrap = document.getElementById("equityChartWrap");
+      const deltaBadge = document.getElementById("equityDeltaBadge");
+      const rangeSub = document.getElementById("equityRangeSub");
+      const legendColor = document.getElementById("legendEqColor");
+
+      // Normalize ascending time order
+      const pts = [...(history || [])]
+        .filter(p => Number.isFinite(Number(p.total_equity_usdt)))
+        .sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+
+      if (pts.length <= 1) {
+        const latestEq = pts.length === 1 ? Number(pts[0].total_equity_usdt) : Number(currentAccount?.total_equity_usdt || 0);
+        const latestCash = pts.length === 1 ? Number(pts[0].available_usdt) : Number(currentAccount?.available_usdt || 0);
+        deltaBadge.className = "badge badge-neutral mono";
+        deltaBadge.textContent = `${pts.length} 筆快照`;
+        rangeSub.textContent = "累積 2 筆以上淨值快照後將自動繪製總資產與現金面積走勢圖";
+        wrap.innerHTML = `
+          <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 170px; border: 1px dashed var(--border); border-radius: 14px; padding: 20px; text-align: center; background: var(--surface-soft);">
+            <div style="font-size: 26px; margin-bottom: 6px;">📊</div>
+            <div style="font-weight: 800; font-size: 14px; margin-bottom: 4px;">
+              目前淨值 <span class="mono" style="color: var(--poke-gold);">${fmtNum(latestEq, 2)} USDT</span>（可用現金 <span class="mono">${fmtNum(latestCash, 2)} USDT</span>）
+            </div>
+            <div style="font-size: 12.5px; color: var(--muted);">
+              系統已記錄 ${pts.length} 筆快照；待下一次分析巡檢或交易成交後即展開完整走勢曲線。
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const eqVals = pts.map(p => Number(p.total_equity_usdt));
+      const cashVals = pts.map(p => Number(p.available_usdt ?? p.total_equity_usdt));
+      const firstEq = eqVals[0];
+      const lastEq = eqVals[eqVals.length - 1];
+      const delta = lastEq - firstEq;
+      const deltaPct = firstEq > 0 ? (delta / firstEq * 100) : 0;
+      const isUp = delta >= 0;
+
+      const strokeColor = isUp ? "var(--poke-grass)" : "var(--poke-red)";
+      const gradColor = isUp ? "#34d399" : "#f43f5e";
+      if (legendColor) legendColor.style.background = strokeColor;
+
+      deltaBadge.className = `badge ${isUp ? "badge-grass" : "badge-fire"} mono`;
+      deltaBadge.textContent = `${isUp ? "+" : ""}${fmtNum(delta, 2)} USDT (${isUp ? "+" : ""}${fmtNum(deltaPct, 2)}%)`;
+
+      const minEq = Math.min(...eqVals);
+      const maxEq = Math.max(...eqVals);
+      rangeSub.textContent = `區間最低 ${fmtNum(minEq, 2)} ・ 最高 ${fmtNum(maxEq, 2)} USDT ・ 共 ${pts.length} 筆快照`;
+
+      const allVals = [...eqVals, ...cashVals];
+      let yMin = Math.min(...allVals);
+      let yMax = Math.max(...allVals);
+      const span = yMax - yMin;
+      const pad = span > 0 ? span * 0.14 : Math.max(Math.abs(yMax) * 0.02, 10);
+      yMin = Math.max(0, yMin - pad);
+      yMax = yMax + pad;
+      const yRange = Math.max(yMax - yMin, 1);
+
+      const W = 820, H = 210;
+      const padL = 68, padR = 18, padT = 16, padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const xFor = i => padL + (pts.length === 1 ? plotW / 2 : (i / (pts.length - 1)) * plotW);
+      const yFor = v => padT + plotH - ((v - yMin) / yRange) * plotH;
+
+      const eqCoords = pts.map((p, i) => [xFor(i), yFor(Number(p.total_equity_usdt))]);
+      const cashCoords = pts.map((p, i) => [xFor(i), yFor(Number(p.available_usdt ?? p.total_equity_usdt))]);
+
+      const eqLine = eqCoords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+      const eqArea = `${eqLine} L${eqCoords[eqCoords.length - 1][0].toFixed(1)},${(padT + plotH).toFixed(1)} L${eqCoords[0][0].toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+      const cashLine = cashCoords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+
+      // 4 horizontal gridlines
+      const gridLines = [0, 0.33, 0.66, 1].map(frac => {
+        const y = padT + plotH * frac;
+        const val = yMax - yRange * frac;
+        return `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 4" stroke-width="1"/>
+          <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">${fmtNum(val, 0)}</text>
+        `;
+      }).join("");
+
+      // X-axis labels (first, middle, last)
+      const midIdx = Math.floor((pts.length - 1) / 2);
+      const xLabels = [
+        { idx: 0, anchor: "start" },
+        ...(pts.length > 2 ? [{ idx: midIdx, anchor: "middle" }] : []),
+        { idx: pts.length - 1, anchor: "end" },
+      ].map(({ idx, anchor }) => `
+        <text x="${xFor(idx).toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">
+          ${escapeHtml(fmtShortTime(pts[idx].created_at))}
+        </text>
+      `).join("");
+
+      // Interactive hover dots with native tooltip
+      const step = Math.max(1, Math.ceil(pts.length / 28));
+      const dots = pts.map((p, i) => {
+        if (i !== 0 && i !== pts.length - 1 && i % step !== 0) return "";
+        const [x, y] = eqCoords[i];
+        const tip = `${fmtTime(p.created_at)} | 總淨值 ${fmtNum(p.total_equity_usdt, 2)} USDT | 現金 ${fmtNum(p.available_usdt, 2)} USDT`;
+        const isLast = i === pts.length - 1;
+        return `
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isLast ? 4.5 : 3}" fill="${isLast ? gradColor : "var(--surface)"}" stroke="${gradColor}" stroke-width="2">
+            <title>${escapeHtml(tip)}</title>
+          </circle>
+        `;
+      }).join("");
+
+      wrap.innerHTML = `
+        <svg class="equity-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="總淨值走勢圖">
+          <defs>
+            <linearGradient id="eqAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${gradColor}" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="${gradColor}" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          <path d="${eqArea}" fill="url(#eqAreaGrad)"/>
+          <path d="${cashLine}" fill="none" stroke="var(--poke-water)" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.78"/>
+          <path d="${eqLine}" fill="none" stroke="${gradColor}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+          ${dots}
+          ${xLabels}
+        </svg>
+      `;
     }
 
     function renderTrendPill(label) {
@@ -1753,15 +2881,15 @@
 
         const rsiColor = ind.rsi_14 >= 70 ? "var(--poke-red)" : (ind.rsi_14 <= 32 ? "var(--poke-grass)" : "var(--poke-water)");
         const swingHtml = sw
-          ? `<div>${renderTrendPill(sw.trend_label)}</div><div class="mono" style="font-size:11px;color:var(--muted);margin-top:3px;">${escapeHtml(sw.bar)} RSI ${fmtNum(sw.rsi_14,0)}</div>`
+          ? `<div>${renderTrendPill(sw.trend_label)}</div><div class="mono" style="font-size:11px;color:var(--muted);margin-top:3px;">${escapeHtml(sw.bar)} RSI ${fmtNum(sw.rsi_14, 0)}</div>`
           : `<span style="color:var(--muted);">—</span>`;
 
         return `
           <tr>
             <td><strong>${escapeHtml(m.symbol)}</strong></td>
             <td class="mono">
-              <div style="font-weight: 800; font-size: 13.5px;">${fmtPrice(t.last)}</div>
-              <div class="${chgCls}" style="font-size: 11.5px; font-weight: 700;">${sign}${fmtNum(t.change_24h_pct, 2)}%</div>
+              <div style="font-weight: 800; font-size: 13px;">${fmtPrice(t.last)}</div>
+              <div class="${chgCls}" style="font-size: 11px; font-weight: 700;">${sign}${fmtNum(t.change_24h_pct, 2)}%</div>
             </td>
             <td title="EMA200: ${fmtPrice(ind.ema_200)}">
               <div>${renderTrendPill(ind.trend_label)}</div>
@@ -1770,7 +2898,7 @@
             <td>${swingHtml}</td>
             <td>
               <div class="rsi-cell">
-                <span class="mono" style="min-width: 34px; font-weight: 700;">${fmtNum(ind.rsi_14, 1)}</span>
+                <span class="mono" style="min-width: 32px; font-weight: 700;">${fmtNum(ind.rsi_14, 1)}</span>
                 <div class="rsi-track"><div class="rsi-fill" style="width:${Math.min(100, Math.max(0, ind.rsi_14))}%; background:${rsiColor};"></div></div>
               </div>
             </td>
@@ -1867,18 +2995,58 @@
       showToast(`已為你帶入 ${symbol} 至訓練場沙盒！`);
     }
 
-    /* ================= Risk Sliders & Presets ================= */
-    const RISK_FIELDS = [
-      "risk_max_order_usdt",
-      "risk_min_order_usdt",
-      "risk_max_position_pct",
-      "risk_min_cash_reserve_pct",
-      "risk_max_daily_loss_pct",
-      "risk_max_daily_loss_usdt",
-      "risk_max_daily_trades",
-      "risk_cooldown_minutes",
-      "risk_min_confidence",
-    ];
+    /* ================= Risk Gate, Sliders & Presets ================= */
+    function renderManualApprovalGate(s) {
+      const card = document.getElementById("manualApprovalGateCard");
+      const chk = document.getElementById("risk_require_manual_approval");
+      const badge = document.getElementById("manualApprovalBadge");
+      const txt = document.getElementById("manualApprovalToggleText");
+      const desc = document.getElementById("manualApprovalDesc");
+      if (!chk) return;
+
+      const isLive = s.trading_mode === "okx_live";
+      const enabled = isLive ? true : Boolean(s.risk?.require_manual_approval);
+      chk.checked = enabled;
+      chk.disabled = isLive;
+      card.classList.toggle("live-locked", isLive);
+
+      if (isLive) {
+        badge.className = "badge badge-live";
+        badge.textContent = "🔒 實盤強制開啟";
+        txt.textContent = "LOCKED ON";
+        desc.textContent = "目前為 okx_live 實盤模式，系統強制鎖定人工審批閘門：所有 AI 買賣提案皆須經由你在「訓練家總覽」親自點擊確認後才會送單至 OKX。";
+      } else if (enabled) {
+        badge.className = "badge badge-grass";
+        badge.textContent = "✅ 已開啟人工審批";
+        txt.textContent = "ON";
+        desc.textContent = "AI 產生的買賣決策通過硬風控後會先進入「待人工審批佇列」，等你點確認才執行下單。";
+      } else {
+        badge.className = "badge badge-neutral";
+        badge.textContent = "⚡ 關閉（通過風控即執行）";
+        txt.textContent = "OFF";
+        desc.textContent = "目前為模擬模式且未開啟人工審批；你可隨時打開此開關來預演真實中長線人工審核流程。";
+      }
+    }
+
+    async function toggleManualApprovalGate(checkbox) {
+      const nextVal = Boolean(checkbox.checked);
+      try {
+        await api("/api/risk", {
+          method: "PATCH",
+          body: JSON.stringify({ require_manual_approval: nextVal }),
+        });
+        showToast(
+          nextVal
+            ? "🧑‍✈️ 已開啟人工審批閘門：後續買賣提案需由你點確認才會送單！"
+            : "⚡ 已關閉人工審批閘門（僅限紙上／模擬模式生效）。",
+          "success"
+        );
+        await loadStatus();
+      } catch (err) {
+        checkbox.checked = !nextVal;
+        if (err.status !== 401) showToast("更新審批閘門失敗：" + err.message, "error");
+      }
+    }
 
     function populateRiskSliders(r) {
       const vals = {
@@ -1949,6 +3117,7 @@
     }
 
     async function saveRiskConfig() {
+      const gateChk = document.getElementById("risk_require_manual_approval");
       const payload = {
         max_order_usdt: Number(document.getElementById("risk_max_order_usdt").value),
         min_order_usdt: Number(document.getElementById("risk_min_order_usdt").value),
@@ -1959,6 +3128,7 @@
         max_daily_trades: Number(document.getElementById("risk_max_daily_trades").value),
         cooldown_minutes: Number(document.getElementById("risk_cooldown_minutes").value),
         min_confidence: Number(document.getElementById("risk_min_confidence").value),
+        require_manual_approval: Boolean(gateChk?.checked),
       };
       try {
         await api("/api/risk", { method: "PATCH", body: JSON.stringify(payload) });
@@ -1966,24 +3136,285 @@
         showToast("🛡️ 防護盾風控規則已儲存生效！", "success");
         await loadStatus();
       } catch (err) {
-        showToast("儲存失敗：" + err.message, "error");
+        if (err.status !== 401) showToast("儲存失敗：" + err.message, "error");
       }
     }
 
-    /* ================= Settings Center Logic ================= */
+    /* ================= Multi-OKX Key Profiles Manager ================= */
+    function renderProfiles(profiles) {
+      const grid = document.getElementById("profilesGrid");
+      const countBadge = document.getElementById("profileCountBadge");
+      countBadge.textContent = `${profiles.length} 個槽位`;
+
+      if (!profiles.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;">尚未建立任何 OKX 金鑰槽位，請由下方表單新增。</div>`;
+        return;
+      }
+
+      grid.innerHTML = profiles.map(p => {
+        const tierInfo = getTierPresentation(p.trading_mode, p.permission_tier);
+        const isActive = Boolean(p.is_active || p.id === activeProfileId);
+        const isBuiltInPaper = p.id === "paper-default" || p.id === "paper";
+        const keyPill = p.has_credentials
+          ? `<span class="badge badge-grass mono">🔐 Keychain · ${escapeHtml(p.api_key_masked || "已存金鑰")}</span>`
+          : (p.trading_mode === "paper"
+              ? `<span class="badge badge-neutral">免金鑰本地模擬</span>`
+              : `<span class="badge badge-paper">⚠️ 尚未存入金鑰</span>`);
+        const labelPill = p.account_label
+          ? `<span class="badge badge-psychic">🏷️ ${escapeHtml(p.account_label)}</span>`
+          : "";
+
+        return `
+          <div class="profile-card ${isActive ? "active" : ""} tier-${escapeHtml(p.permission_tier)}">
+            <div>
+              <div class="profile-head">
+                <span class="badge ${tierInfo.badgeClass}">${tierInfo.label}</span>
+                ${isActive ? `<span class="badge badge-grass">● 使用中</span>` : `<span class="badge badge-neutral">待機</span>`}
+              </div>
+              <div class="profile-name">${escapeHtml(p.name)}</div>
+              <div class="profile-meta" style="margin-top: 8px;">
+                ${labelPill}
+                ${keyPill}
+              </div>
+              <div class="mono" style="font-size: 11px; color: var(--muted); margin-top: 8px;">
+                ID: ${escapeHtml(p.id)} · ${escapeHtml(p.trading_mode)} / ${escapeHtml(p.permission_tier)}
+              </div>
+            </div>
+            <div class="profile-actions">
+              <button type="button" class="btn btn-sm ${isActive ? "" : "btn-gold"}" ${isActive ? "disabled" : ""} onclick="activateProfile('${escapeHtml(p.id)}')">
+                ${isActive ? "✅ 使用中" : "⚡ 切換啟用"}
+              </button>
+              <button type="button" class="btn btn-sm btn-water" onclick="testProfile('${escapeHtml(p.id)}', this)">
+                🔌 測試連線
+              </button>
+              ${!isBuiltInPaper ? `<button type="button" class="btn btn-sm" onclick="editProfile('${escapeHtml(p.id)}')">✏️ 編輯</button>` : ""}
+              ${!isBuiltInPaper ? `<button type="button" class="btn btn-sm btn-kill" onclick="deleteProfile('${escapeHtml(p.id)}')">🗑️ 刪除</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function onProfileModeChange() {
+      const mode = document.getElementById("prof_mode").value;
+      const tierSel = document.getElementById("prof_tier");
+      const allowed = {
+        paper: [{ v: "paper", l: "🎒 paper（紙上訓練場）" }],
+        okx_demo: [
+          { v: "demo", l: "🏟️ demo（OKX 官方模擬下單）" },
+          { v: "read_only", l: "👀 read_only（模擬盤唯讀看盤）" },
+        ],
+        okx_live: [
+          { v: "read_only", l: "👀 read_only（實盤唯讀看盤・安全推薦）" },
+          { v: "live_trade", l: "🏆 live_trade（實盤子帳戶下單・強制審批）" },
+        ],
+      }[mode] || [];
+      const prev = tierSel.value;
+      tierSel.innerHTML = allowed.map(o => `<option value="${o.v}">${o.l}</option>`).join("");
+      if (allowed.some(o => o.v === prev)) {
+        tierSel.value = prev;
+      }
+      document.getElementById("profCredentialsBox").style.display = mode === "paper" ? "none" : "grid";
+      onProfileTierChange();
+    }
+
+    function onProfileTierChange() {
+      const tier = document.getElementById("prof_tier").value;
+      document.getElementById("profLiveLockBox").classList.toggle("show", tier === "live_trade");
+    }
+
+    function editProfile(profileId) {
+      const p = profilesList.find(item => item.id === profileId);
+      if (!p) return;
+      document.getElementById("prof_id").value = p.id;
+      document.getElementById("prof_name").value = p.name || "";
+      document.getElementById("prof_account_label").value = p.account_label || "";
+      document.getElementById("prof_mode").value = p.trading_mode || "okx_demo";
+      onProfileModeChange();
+      document.getElementById("prof_tier").value = p.permission_tier || "demo";
+      onProfileTierChange();
+      document.getElementById("prof_base_url").value = p.base_url || "https://www.okx.com";
+      document.getElementById("prof_api_key").value = "";
+      document.getElementById("prof_api_secret").value = "";
+      document.getElementById("prof_passphrase").value = "";
+      document.getElementById("prof_allow_live_trading").value = "";
+      document.getElementById("profKeyMaskHint").textContent = p.api_key_masked ? `(已存 ${p.api_key_masked})` : "";
+
+      document.getElementById("profileFormTitle").textContent = `✏️ 編輯 OKX 金鑰槽位：${p.name}`;
+      document.getElementById("cancelEditProfileBtn").style.display = "inline-flex";
+      document.getElementById("profileFormBox").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function resetProfileForm() {
+      document.getElementById("prof_id").value = "";
+      document.getElementById("prof_name").value = "";
+      document.getElementById("prof_account_label").value = "";
+      document.getElementById("prof_mode").value = "okx_demo";
+      onProfileModeChange();
+      document.getElementById("prof_base_url").value = "https://www.okx.com";
+      document.getElementById("prof_api_key").value = "";
+      document.getElementById("prof_api_secret").value = "";
+      document.getElementById("prof_passphrase").value = "";
+      document.getElementById("prof_allow_live_trading").value = "";
+      document.getElementById("profKeyMaskHint").textContent = "";
+      document.getElementById("profileFormTitle").textContent = "➕ 新增／更新 OKX 金鑰槽位";
+      document.getElementById("cancelEditProfileBtn").style.display = "none";
+    }
+
+    async function saveProfile() {
+      const id = document.getElementById("prof_id").value.trim();
+      const name = document.getElementById("prof_name").value.trim();
+      const tradingMode = document.getElementById("prof_mode").value;
+      const permissionTier = document.getElementById("prof_tier").value;
+      const accountLabel = document.getElementById("prof_account_label").value.trim();
+      const baseUrl = document.getElementById("prof_base_url").value.trim() || "https://www.okx.com";
+
+      if (!name) {
+        showToast("請填寫金鑰槽位名稱（例如：OKX 實盤唯讀看盤）！", "error");
+        document.getElementById("prof_name").focus();
+        return;
+      }
+
+      const payload = {
+        name,
+        trading_mode: tradingMode,
+        permission_tier: permissionTier,
+        account_label: accountLabel,
+        base_url: baseUrl,
+      };
+      if (id) payload.id = id;
+
+      const k1 = document.getElementById("prof_api_key").value.trim();
+      const k2 = document.getElementById("prof_api_secret").value.trim();
+      const k3 = document.getElementById("prof_passphrase").value.trim();
+      if (k1) payload.okx_api_key = k1;
+      if (k2) payload.okx_api_secret = k2;
+      if (k3) payload.okx_passphrase = k3;
+
+      if (permissionTier === "live_trade") {
+        payload.allow_live_trading = document.getElementById("prof_allow_live_trading").value.trim();
+      }
+
+      const btn = document.getElementById("saveProfileBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ 寫入 Keychain 中...";
+      try {
+        const res = await api("/api/profiles", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        profilesList = res.profiles || profilesList;
+        renderProfiles(profilesList);
+        resetProfileForm();
+        showToast(`🔐 已安全存入 Keychain 槽位「${res.profile?.name || name}」！`, "success");
+        await loadStatus();
+      } catch (err) {
+        if (err.status !== 401) showToast("儲存槽位失敗：" + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 存入 Keychain 槽位";
+      }
+    }
+
+    async function activateProfile(profileId) {
+      const p = profilesList.find(item => item.id === profileId);
+      if (p && p.permission_tier === "live_trade") {
+        pendingLiveActivateId = profileId;
+        document.getElementById("liveActivateTitle").textContent = `🏆 啟用實盤槽位：${p.name}`;
+        document.getElementById("liveActivatePhraseInput").value = "";
+        document.getElementById("liveActivateError").classList.remove("show");
+        document.getElementById("liveActivateModal").classList.add("show");
+        setTimeout(() => document.getElementById("liveActivatePhraseInput").focus(), 60);
+        return;
+      }
+      await doActivateProfile(profileId, "");
+    }
+
+    function closeLiveActivateModal() {
+      pendingLiveActivateId = null;
+      document.getElementById("liveActivateModal").classList.remove("show");
+      document.getElementById("liveActivateError").classList.remove("show");
+    }
+
+    async function confirmLiveActivate() {
+      if (!pendingLiveActivateId) return;
+      const phrase = document.getElementById("liveActivatePhraseInput").value.trim();
+      const errBox = document.getElementById("liveActivateError");
+      if (phrase !== "I_UNDERSTAND_THE_RISK") {
+        errBox.textContent = "請精確輸入 I_UNDERSTAND_THE_RISK 才可啟用實盤交易槽位。";
+        errBox.classList.add("show");
+        return;
+      }
+      const btn = document.getElementById("liveActivateConfirmBtn");
+      btn.disabled = true;
+      try {
+        const ok = await doActivateProfile(pendingLiveActivateId, phrase);
+        if (ok) closeLiveActivateModal();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function doActivateProfile(profileId, allowPhrase) {
+      try {
+        const res = await api(`/api/profiles/${encodeURIComponent(profileId)}/activate`, {
+          method: "POST",
+          body: JSON.stringify({ allow_live_trading: allowPhrase || "" }),
+        });
+        const ap = res.active_profile;
+        showToast(`✅ 已切換啟用槽位：${ap?.name || profileId}`, "success");
+        await Promise.all([loadProfiles(), loadStatus(), loadMarkets()]);
+        return true;
+      } catch (err) {
+        if (err.status !== 401) showToast("切換槽位失敗：" + err.message, "error");
+        return false;
+      }
+    }
+
+    async function testProfile(profileId, btn) {
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ 測試中...";
+      }
+      try {
+        const res = await api(`/api/profiles/${encodeURIComponent(profileId)}/test`, {
+          method: "POST",
+          body: JSON.stringify({}),
+        });
+        const lat = res.latency_ms !== undefined ? `（${res.latency_ms}ms）` : "";
+        showToast(`🟢 ${res.message || "連線驗證成功"}${res.message && res.message.includes("ms") ? "" : lat}`, "success");
+      } catch (err) {
+        if (err.status !== 401) showToast("🔴 " + err.message, "error");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "🔌 測試連線";
+        }
+      }
+    }
+
+    async function deleteProfile(profileId) {
+      const p = profilesList.find(item => item.id === profileId);
+      const label = p ? `${p.name} (${p.id})` : profileId;
+      if (!confirm(`確定要刪除 OKX 金鑰槽位「${label}」並從系統 Keychain 徹底清除機密嗎？`)) return;
+      try {
+        const res = await api(`/api/profiles/${encodeURIComponent(profileId)}`, {
+          method: "DELETE",
+        });
+        profilesList = res.profiles || [];
+        renderProfiles(profilesList);
+        if (document.getElementById("prof_id").value === profileId) resetProfileForm();
+        showToast(`🗑️ 已刪除槽位「${label}」並清除 Keychain 憑證。`, "success");
+        await loadStatus();
+      } catch (err) {
+        if (err.status !== 401) showToast("刪除槽位失敗：" + err.message, "error");
+      }
+    }
+
+    /* ================= Settings Center Logic (Sections 3 & 4) ================= */
     function renderSettings(cfg) {
-      selectTradingMode(cfg.trading_mode, true);
       document.getElementById("set_paper_initial_usdt").value = cfg.paper_initial_usdt;
       document.getElementById("set_paper_fee_rate").value = cfg.paper_fee_rate;
-      document.getElementById("set_okx_base_url").value = cfg.okx_base_url;
-      document.getElementById("set_okx_api_key").value = "";
-      document.getElementById("set_okx_api_secret").value = "";
-      document.getElementById("set_okx_passphrase").value = "";
-
-      const okxBadge = document.getElementById("okxKeyStatusBadge");
-      okxBadge.className = cfg.has_okx_credentials ? "badge badge-grass" : "badge badge-neutral";
-      okxBadge.textContent = cfg.has_okx_credentials ? "🟢 已設定金鑰" : "⚪ 尚未設定";
-      document.getElementById("okxKeyMaskHint").textContent = cfg.okx_api_key_masked ? `(${cfg.okx_api_key_masked})` : "";
 
       const orderVal = (cfg.llm_provider_order || []).join(",");
       if (orderVal === "openai_compat,gemini" || orderVal === "gemini,openai_compat") {
@@ -2014,16 +3445,6 @@
 
       settingsDirty = false;
       updateSaveBarState();
-    }
-
-    function selectTradingMode(mode, silent = false) {
-      selectedMode = mode;
-      ["paper", "okx_demo", "okx_live"].forEach(m => {
-        document.getElementById("modeCard_" + m).classList.toggle("active", m === mode);
-      });
-      document.getElementById("paperOptionsBox").style.display = mode === "paper" ? "grid" : "none";
-      document.getElementById("liveLockBox").classList.toggle("show", mode === "okx_live");
-      if (!silent) markSettingsDirty();
     }
 
     function markSettingsDirty() {
@@ -2101,10 +3522,8 @@
       btn.disabled = true;
       btn.textContent = "⏳ 儲存並熱重載中...";
       const payload = {
-        trading_mode: selectedMode,
         paper_initial_usdt: Number(document.getElementById("set_paper_initial_usdt").value) || 10000,
         paper_fee_rate: Number(document.getElementById("set_paper_fee_rate").value),
-        okx_base_url: document.getElementById("set_okx_base_url").value.trim(),
         watchlist_symbols: draftWatchlist,
         candle_bar: document.getElementById("set_candle_bar").value,
         swing_bar: document.getElementById("set_swing_bar").value,
@@ -2114,18 +3533,6 @@
         openai_compat_model: document.getElementById("set_openai_model").value.trim(),
         scheduler_interval_seconds: Number(document.getElementById("schedInterval").value) || 14400,
       };
-      if (selectedMode === "okx_live") {
-        payload.allow_live_trading = document.getElementById("set_allow_live_trading").value.trim();
-      } else {
-        payload.allow_live_trading = "false";
-      }
-
-      const k1 = document.getElementById("set_okx_api_key").value.trim();
-      const k2 = document.getElementById("set_okx_api_secret").value.trim();
-      const k3 = document.getElementById("set_okx_passphrase").value.trim();
-      if (k1) payload.okx_api_key = k1;
-      if (k2) payload.okx_api_secret = k2;
-      if (k3) payload.okx_passphrase = k3;
 
       const gk = document.getElementById("set_gemini_api_key").value.trim();
       if (gk) payload.gemini_api_key = gk;
@@ -2136,28 +3543,13 @@
         const res = await api("/api/settings", { method: "POST", body: JSON.stringify(payload) });
         currentSettings = res.settings;
         renderSettings(res.settings);
-        showToast("✅ 設定已寫入 .env 並即時熱重載生效！", "success");
+        showToast("✅ 設定已儲存並即時熱重載生效！", "success");
         await refreshAll();
       } catch (err) {
-        showToast("儲存失敗：" + err.message, "error");
+        if (err.status !== 401) showToast("儲存失敗：" + err.message, "error");
       } finally {
         btn.disabled = false;
         btn.textContent = "💾 儲存設定並立即生效";
-      }
-    }
-
-    async function clearOkxKeys() {
-      if (!confirm("確定要清除已儲存的 OKX API Key / Secret / Passphrase 嗎？（模式將切回 paper 模擬）")) return;
-      try {
-        const res = await api("/api/settings", {
-          method: "POST",
-          body: JSON.stringify({ trading_mode: "paper", clear_okx_credentials: true }),
-        });
-        renderSettings(res.settings);
-        showToast("已安全清除 OKX 金鑰並切回紙上訓練場。", "success");
-        await refreshAll();
-      } catch (err) {
-        showToast(err.message, "error");
       }
     }
 
@@ -2169,31 +3561,7 @@
         showToast(`已清除 ${provider} API Key。`, "success");
         await loadStatus();
       } catch (err) {
-        showToast(err.message, "error");
-      }
-    }
-
-    async function testOkxConnection() {
-      const btn = document.getElementById("testOkxBtn");
-      btn.disabled = true;
-      btn.textContent = "⏳ 測試中...";
-      try {
-        const res = await api("/api/settings/test-okx", {
-          method: "POST",
-          body: JSON.stringify({
-            trading_mode: selectedMode,
-            okx_api_key: document.getElementById("set_okx_api_key").value.trim() || null,
-            okx_api_secret: document.getElementById("set_okx_api_secret").value.trim() || null,
-            okx_passphrase: document.getElementById("set_okx_passphrase").value.trim() || null,
-            okx_base_url: document.getElementById("set_okx_base_url").value.trim() || null,
-          }),
-        });
-        showToast("🟢 " + res.message, "success");
-      } catch (err) {
-        showToast("🔴 " + err.message, "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "🔌 測試 OKX 連線";
+        if (err.status !== 401) showToast(err.message, "error");
       }
     }
 
@@ -2217,7 +3585,7 @@
         const res = await api("/api/settings/test-llm", { method: "POST", body: JSON.stringify(payload) });
         showToast("⚡ " + res.message, "success");
       } catch (err) {
-        showToast("🔴 " + err.message, "error");
+        if (err.status !== 401) showToast("🔴 " + err.message, "error");
       } finally {
         btn.disabled = false;
         btn.textContent = "⚡ 測試";
@@ -2236,7 +3604,7 @@
         showToast(nextActive ? "🛡️ 已啟動緊急停機！所有自動與 AI 下單已阻擋。" : "✅ 已解除緊急停機，恢復待命。", nextActive ? "error" : "success");
         await loadStatus();
       } catch (err) {
-        showToast("切換急停失敗：" + err.message, "error");
+        if (err.status !== 401) showToast("切換急停失敗：" + err.message, "error");
       }
     }
 
@@ -2250,8 +3618,10 @@
         await loadStatus();
         switchTab("decisions");
       } catch (err) {
-        showToast(err.message, "error");
-        if (err.message.includes("API Key")) switchTab("settings");
+        if (err.status !== 401) {
+          showToast(err.message, "error");
+          if (err.message.includes("API Key")) switchTab("settings");
+        }
       } finally {
         btn.disabled = false;
         btn.textContent = "⚡ 用自有 API 分析一輪";
@@ -2261,7 +3631,7 @@
     async function toggleScheduler() {
       if (!currentStatus) return;
       const enable = !currentStatus.scheduler_running;
-      const interval = Number(document.getElementById("schedInterval").value) || 900;
+      const interval = Number(document.getElementById("schedInterval").value) || 14400;
       try {
         await api("/api/scheduler", {
           method: "POST",
@@ -2270,18 +3640,18 @@
         showToast(enable ? `⚡ 背景排程已啟動（每 ${interval} 秒）` : "⏹️ 背景排程已停止", "success");
         await loadStatus();
       } catch (err) {
-        showToast(err.message, "error");
+        if (err.status !== 401) showToast(err.message, "error");
       }
     }
 
     async function resetPaper() {
       if (!confirm("確定要重置本地紙上模擬帳戶為初始 USDT 嗎？")) return;
       try {
-        await api("/api/paper/reset", { method: "POST" });
+        await api("/api/paper/reset", { method: "POST", body: JSON.stringify({}) });
         showToast("🎒 紙上模擬帳戶已重置完成！", "success");
         await loadStatus();
       } catch (err) {
-        showToast("重置失敗：" + err.message, "error");
+        if (err.status !== 401) showToast("重置失敗：" + err.message, "error");
       }
     }
 
@@ -2300,7 +3670,9 @@
           method: "POST",
           body: JSON.stringify(payload),
         });
-        if (res.risk.approved) {
+        if (res.pending_approval) {
+          showToast(`🧑‍✈️ 已進入待人工審批佇列 #${res.pending_approval.id}！請切回總覽頁點擊確認送單。`, "success");
+        } else if (res.risk.approved) {
           const orderTxt = res.order ? `，成交狀態：${res.order.status}` : "（HOLD 觀望）";
           showToast(`✅ 風控通過：${res.symbol} ${res.risk.effective_action}${orderTxt}`, "success");
         } else {
@@ -2308,18 +3680,22 @@
         }
         await loadStatus();
       } catch (err) {
-        showToast("提交失敗：" + err.message, "error");
+        if (err.status !== 401) showToast("提交失敗：" + err.message, "error");
       }
     }
 
     async function refreshAll() {
-      await Promise.all([loadStatus(), loadMarkets(), loadSettings()]);
+      const sec = await loadSecurityStatus();
+      if (sec && sec.pin_configured && !sec.unlocked) return;
+      await Promise.all([loadStatus(), loadMarkets(), loadSettings(), loadProfiles()]);
     }
 
+    /* ================= Boot ================= */
     initTheme();
+    onProfileModeChange();
     refreshAll();
-    setInterval(loadStatus, 15000);
-    setInterval(loadMarkets, 30000);
+    setInterval(() => { if (!isLocked) loadStatus(); }, 15000);
+    setInterval(() => { if (!isLocked) loadMarkets(); }, 30000);
   </script>
 </body>
 </html>
