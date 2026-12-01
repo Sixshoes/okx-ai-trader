@@ -252,10 +252,11 @@ def test_encrypted_file_secret_store_persistence_ciphertext_and_permissions(
     assert key_file.exists()
     assert enc_file.exists()
 
-    key_mode = stat.S_IMODE(os.stat(key_file).st_mode)
-    enc_mode = stat.S_IMODE(os.stat(enc_file).st_mode)
-    assert key_mode == 0o600
-    assert enc_mode == 0o600
+    if os.name != "nt":
+        key_mode = stat.S_IMODE(os.stat(key_file).st_mode)
+        enc_mode = stat.S_IMODE(os.stat(enc_file).st_mode)
+        assert key_mode == 0o600
+        assert enc_mode == 0o600
 
     raw_enc = enc_file.read_bytes()
     assert b"okx_secret_key_abcdef123456" not in raw_enc

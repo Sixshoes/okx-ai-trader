@@ -97,6 +97,7 @@ class MarketSnapshot(BaseModel):
     ticker: TickerSnapshot
     indicators: IndicatorSnapshot
     swing_indicators: IndicatorSnapshot | None = None
+    sparkline: list[float] = Field(default_factory=list)
     fetched_at: str = Field(default_factory=utc_now_iso)
 
 

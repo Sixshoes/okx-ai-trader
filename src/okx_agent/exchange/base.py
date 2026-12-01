@@ -60,12 +60,16 @@ class ExchangeAdapter(ABC):
             indicators = compute_indicators(primary_candles, bar=bar)
             swing_indicators = None
 
+        ordered_primary = sorted(primary_candles, key=lambda c: c.timestamp_ms)
+        sparkline = [round(c.close, 6) for c in ordered_primary[-30:]]
+
         return MarketSnapshot(
             symbol=sym,
             instrument_type=self.instrument_type,
             ticker=ticker,
             indicators=indicators,
             swing_indicators=swing_indicators,
+            sparkline=sparkline,
         )
 
     @abstractmethod

@@ -106,6 +106,7 @@ def test_dashboard_and_end_to_end_trade_flow(tmp_path: Path) -> None:
         assert len(markets_list) == 3
         assert markets_list[0]["indicators"]["bar"] == "1D"
         assert markets_list[0]["swing_indicators"]["bar"] == "4H"
+        assert len(markets_list[0]["sparkline"]) == 30
 
         # 3. Submit valid Antigravity BUY decision
         sub = client.post(

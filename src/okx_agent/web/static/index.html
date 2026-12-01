@@ -5,65 +5,77 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PokéTrade OKX — 寶可夢訓練家 AI 交易圖鑑</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23f8fafc' stroke='%231e293b' stroke-width='4'/%3E%3Cpath d='M3 32C3 15.98 15.98 3 32 3s29 12.98 29 29H3z' fill='%23ef4444' stroke='%231e293b' stroke-width='4'/%3E%3Crect x='3' y='29' width='58' height='6' fill='%231e293b'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23f8fafc' stroke='%231e293b' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%2334d399'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     /* =====================================================================
-       5 Pokémon Theme Skins:
+       5 Upgraded Pokémon Glass Theme Skins:
        moonlight | rotom-light | pokeball | masterball | pikachu-gold
        ===================================================================== */
     :root,
     [data-theme="moonlight"] {
-      --bg: #0b1120;
-      --bg-glow-1: rgba(250, 204, 21, 0.08);
-      --bg-glow-2: rgba(56, 189, 248, 0.09);
-      --surface: #121b2f;
-      --surface-elevated: #18233d;
-      --surface-soft: rgba(15, 23, 42, 0.58);
-      --border: #233252;
-      --border-strong: #374e7a;
-      --text: #f1f5f9;
+      --bg: #070c18;
+      --bg-glow-1: rgba(250, 204, 21, 0.11);
+      --bg-glow-2: rgba(56, 189, 248, 0.13);
+      --surface: #0f172a;
+      --surface-glass: rgba(15, 23, 42, 0.78);
+      --surface-elevated: #17233b;
+      --surface-soft: rgba(11, 18, 34, 0.68);
+      --surface-inset-hi: rgba(255, 255, 255, 0.08);
+      --grid-dot: rgba(148, 163, 184, 0.14);
+      --border: rgba(56, 78, 122, 0.48);
+      --border-strong: rgba(96, 128, 188, 0.62);
+      --text: #f8fafc;
       --text-secondary: #cbd5e1;
-      --muted: #8da0be;
+      --muted: #8ea3c4;
 
       --poke-accent: #facc15;
       --poke-accent-2: #f59e0b;
       --poke-accent-ink: #1c1917;
+      --accent-glow: rgba(250, 204, 21, 0.28);
       --poke-gold: #facc15;
       --poke-gold-bg: rgba(250, 204, 21, 0.14);
-      --poke-red: #f43f5e;
-      --poke-red-bg: rgba(244, 63, 94, 0.15);
+      --poke-red: #fb7185;
+      --poke-red-bg: rgba(244, 63, 94, 0.16);
       --poke-grass: #34d399;
-      --poke-grass-bg: rgba(52, 211, 153, 0.14);
+      --poke-grass-bg: rgba(52, 211, 153, 0.15);
       --poke-water: #38bdf8;
-      --poke-water-bg: rgba(56, 189, 248, 0.14);
+      --poke-water-bg: rgba(56, 189, 248, 0.15);
       --poke-psychic: #a78bfa;
-      --poke-psychic-bg: rgba(167, 139, 250, 0.15);
+      --poke-psychic-bg: rgba(167, 139, 250, 0.16);
 
-      --shadow-card: 0 10px 28px rgba(4, 9, 20, 0.35);
-      --input-bg: #090e1a;
-      --pill-hover: #213050;
-      --modal-backdrop: rgba(6, 10, 22, 0.78);
+      --shadow-card: 0 14px 36px rgba(2, 6, 18, 0.45), inset 0 1px 0 var(--surface-inset-hi);
+      --input-bg: rgba(7, 11, 22, 0.86);
+      --pill-hover: rgba(38, 56, 94, 0.75);
+      --modal-backdrop: rgba(4, 8, 20, 0.8);
+      --scrollbar-thumb: rgba(100, 116, 139, 0.45);
     }
 
     [data-theme="rotom-light"] {
-      --bg: #f6f3eb;
-      --bg-glow-1: rgba(250, 204, 21, 0.16);
-      --bg-glow-2: rgba(14, 165, 233, 0.13);
+      --bg: #f4efe4;
+      --bg-glow-1: rgba(245, 158, 11, 0.18);
+      --bg-glow-2: rgba(14, 165, 233, 0.15);
       --surface: #ffffff;
-      --surface-elevated: #faf7f0;
-      --surface-soft: #f5f1e6;
-      --border: #e4ddd0;
-      --border-strong: #cdc3b0;
-      --text: #1e293b;
+      --surface-glass: rgba(255, 255, 255, 0.88);
+      --surface-elevated: #fbf8f1;
+      --surface-soft: rgba(246, 241, 230, 0.82);
+      --surface-inset-hi: rgba(255, 255, 255, 0.92);
+      --grid-dot: rgba(120, 106, 78, 0.15);
+      --border: rgba(203, 192, 171, 0.72);
+      --border-strong: rgba(168, 154, 128, 0.88);
+      --text: #172033;
       --text-secondary: #334155;
       --muted: #64748b;
 
       --poke-accent: #f59e0b;
       --poke-accent-2: #d97706;
       --poke-accent-ink: #ffffff;
-      --poke-gold: #ca8a04;
-      --poke-gold-bg: rgba(250, 204, 21, 0.22);
+      --accent-glow: rgba(245, 158, 11, 0.25);
+      --poke-gold: #b45309;
+      --poke-gold-bg: rgba(245, 158, 11, 0.18);
       --poke-red: #e11d48;
-      --poke-red-bg: rgba(225, 29, 72, 0.1);
+      --poke-red-bg: rgba(225, 29, 72, 0.11);
       --poke-grass: #059669;
       --poke-grass-bg: rgba(5, 150, 105, 0.12);
       --poke-water: #0284c7;
@@ -71,21 +83,25 @@
       --poke-psychic: #7c3aed;
       --poke-psychic-bg: rgba(124, 58, 237, 0.11);
 
-      --shadow-card: 0 8px 24px rgba(100, 88, 62, 0.08);
-      --input-bg: #fcfbf8;
-      --pill-hover: #efe8d9;
+      --shadow-card: 0 10px 28px rgba(88, 76, 52, 0.09), inset 0 1px 0 var(--surface-inset-hi);
+      --input-bg: #fdfcf9;
+      --pill-hover: #efe7d6;
       --modal-backdrop: rgba(15, 23, 42, 0.55);
+      --scrollbar-thumb: rgba(148, 163, 184, 0.55);
     }
 
     [data-theme="pokeball"] {
-      --bg: #121014;
-      --bg-glow-1: rgba(239, 68, 68, 0.12);
-      --bg-glow-2: rgba(248, 250, 252, 0.06);
-      --surface: #1b181f;
-      --surface-elevated: #242029;
-      --surface-soft: rgba(26, 22, 30, 0.72);
-      --border: #332c3b;
-      --border-strong: #4e4359;
+      --bg: #0f0c11;
+      --bg-glow-1: rgba(239, 68, 68, 0.16);
+      --bg-glow-2: rgba(248, 250, 252, 0.07);
+      --surface: #19151d;
+      --surface-glass: rgba(25, 21, 29, 0.82);
+      --surface-elevated: #231e29;
+      --surface-soft: rgba(18, 15, 22, 0.74);
+      --surface-inset-hi: rgba(255, 255, 255, 0.07);
+      --grid-dot: rgba(244, 63, 94, 0.14);
+      --border: rgba(82, 68, 96, 0.55);
+      --border-strong: rgba(126, 105, 148, 0.65);
       --text: #f8fafc;
       --text-secondary: #e2e8f0;
       --muted: #a1a1aa;
@@ -93,10 +109,11 @@
       --poke-accent: #ef4444;
       --poke-accent-2: #dc2626;
       --poke-accent-ink: #ffffff;
+      --accent-glow: rgba(239, 68, 68, 0.3);
       --poke-gold: #fbbf24;
       --poke-gold-bg: rgba(251, 191, 36, 0.15);
       --poke-red: #fb7185;
-      --poke-red-bg: rgba(251, 113, 133, 0.16);
+      --poke-red-bg: rgba(251, 113, 133, 0.17);
       --poke-grass: #34d399;
       --poke-grass-bg: rgba(52, 211, 153, 0.14);
       --poke-water: #38bdf8;
@@ -104,118 +121,211 @@
       --poke-psychic: #c084fc;
       --poke-psychic-bg: rgba(192, 132, 252, 0.15);
 
-      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.42);
-      --input-bg: #0e0c10;
-      --pill-hover: #2d2734;
-      --modal-backdrop: rgba(10, 8, 12, 0.8);
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 var(--surface-inset-hi);
+      --input-bg: rgba(12, 9, 14, 0.9);
+      --pill-hover: rgba(53, 44, 62, 0.85);
+      --modal-backdrop: rgba(8, 6, 10, 0.82);
+      --scrollbar-thumb: rgba(113, 113, 122, 0.45);
     }
 
     [data-theme="masterball"] {
-      --bg: #110d1f;
-      --bg-glow-1: rgba(168, 85, 247, 0.14);
-      --bg-glow-2: rgba(236, 72, 153, 0.11);
-      --surface: #1a1430;
-      --surface-elevated: #231b40;
-      --surface-soft: rgba(22, 17, 41, 0.72);
-      --border: #34285c;
-      --border-strong: #4d3b85;
+      --bg: #0d091a;
+      --bg-glow-1: rgba(168, 85, 247, 0.18);
+      --bg-glow-2: rgba(236, 72, 153, 0.14);
+      --surface: #17112b;
+      --surface-glass: rgba(23, 17, 43, 0.8);
+      --surface-elevated: #21183d;
+      --surface-soft: rgba(17, 12, 33, 0.74);
+      --surface-inset-hi: rgba(233, 213, 255, 0.09);
+      --grid-dot: rgba(192, 132, 252, 0.15);
+      --border: rgba(78, 59, 133, 0.56);
+      --border-strong: rgba(124, 96, 204, 0.65);
       --text: #f5f3ff;
       --text-secondary: #ddd6fe;
-      --muted: #a799cf;
+      --muted: #b0a2d8;
 
       --poke-accent: #c084fc;
       --poke-accent-2: #a855f7;
       --poke-accent-ink: #140826;
+      --accent-glow: rgba(192, 132, 252, 0.3);
       --poke-gold: #f472b6;
-      --poke-gold-bg: rgba(244, 114, 182, 0.15);
+      --poke-gold-bg: rgba(244, 114, 182, 0.16);
       --poke-red: #fb7185;
-      --poke-red-bg: rgba(251, 113, 133, 0.16);
+      --poke-red-bg: rgba(251, 113, 133, 0.17);
       --poke-grass: #34d399;
       --poke-grass-bg: rgba(52, 211, 153, 0.14);
       --poke-water: #38bdf8;
-      --poke-water-bg: rgba(56, 189, 248, 0.14);
+      --poke-water-bg: rgba(56, 189, 248, 0.15);
       --poke-psychic: #c084fc;
-      --poke-psychic-bg: rgba(192, 132, 252, 0.18);
+      --poke-psychic-bg: rgba(192, 132, 252, 0.19);
 
-      --shadow-card: 0 12px 30px rgba(8, 4, 20, 0.45);
-      --input-bg: #0d0919;
-      --pill-hover: #2d2252;
-      --modal-backdrop: rgba(8, 5, 18, 0.82);
+      --shadow-card: 0 14px 38px rgba(6, 2, 18, 0.52), inset 0 1px 0 var(--surface-inset-hi);
+      --input-bg: rgba(11, 7, 22, 0.88);
+      --pill-hover: rgba(53, 39, 98, 0.85);
+      --modal-backdrop: rgba(8, 4, 18, 0.84);
+      --scrollbar-thumb: rgba(167, 139, 250, 0.35);
     }
 
     [data-theme="pikachu-gold"] {
-      --bg: #13110c;
-      --bg-glow-1: rgba(250, 204, 21, 0.16);
-      --bg-glow-2: rgba(245, 158, 11, 0.1);
-      --surface: #1c1912;
-      --surface-elevated: #262118;
-      --surface-soft: rgba(26, 22, 15, 0.72);
-      --border: #3a3222;
-      --border-strong: #574b32;
+      --bg: #100e09;
+      --bg-glow-1: rgba(250, 204, 21, 0.18);
+      --bg-glow-2: rgba(245, 158, 11, 0.12);
+      --surface: #1a160f;
+      --surface-glass: rgba(26, 22, 15, 0.82);
+      --surface-elevated: #241e14;
+      --surface-soft: rgba(19, 16, 11, 0.74);
+      --surface-inset-hi: rgba(254, 240, 138, 0.08);
+      --grid-dot: rgba(250, 204, 21, 0.14);
+      --border: rgba(87, 75, 50, 0.62);
+      --border-strong: rgba(138, 118, 76, 0.7);
       --text: #fefce8;
       --text-secondary: #fef08a;
-      --muted: #b5a98c;
+      --muted: #c2b695;
 
       --poke-accent: #facc15;
       --poke-accent-2: #eab308;
       --poke-accent-ink: #1c1917;
+      --accent-glow: rgba(250, 204, 21, 0.3);
       --poke-gold: #facc15;
       --poke-gold-bg: rgba(250, 204, 21, 0.18);
       --poke-red: #fb7185;
-      --poke-red-bg: rgba(251, 113, 133, 0.16);
+      --poke-red-bg: rgba(251, 113, 133, 0.17);
       --poke-grass: #4ade80;
       --poke-grass-bg: rgba(74, 222, 128, 0.15);
       --poke-water: #38bdf8;
-      --poke-water-bg: rgba(56, 189, 248, 0.14);
+      --poke-water-bg: rgba(56, 189, 248, 0.15);
       --poke-psychic: #c084fc;
       --poke-psychic-bg: rgba(192, 132, 252, 0.15);
 
-      --shadow-card: 0 10px 28px rgba(10, 8, 2, 0.45);
-      --input-bg: #0f0d09;
-      --pill-hover: #312a1d;
-      --modal-backdrop: rgba(12, 10, 4, 0.8);
+      --shadow-card: 0 14px 36px rgba(8, 6, 1, 0.5), inset 0 1px 0 var(--surface-inset-hi);
+      --input-bg: rgba(12, 10, 6, 0.88);
+      --pill-hover: rgba(58, 49, 32, 0.85);
+      --modal-backdrop: rgba(10, 8, 2, 0.82);
+      --scrollbar-thumb: rgba(250, 204, 21, 0.3);
     }
 
     :root {
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
     body {
       font-family: var(--sans);
       background:
-        radial-gradient(640px circle at 10% -4%, var(--bg-glow-1), transparent 60%),
-        radial-gradient(660px circle at 92% 0%, var(--bg-glow-2), transparent 60%),
+        radial-gradient(760px circle at 12% -5%, var(--bg-glow-1), transparent 58%),
+        radial-gradient(720px circle at 92% 4%, var(--bg-glow-2), transparent 58%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
       line-height: 1.55;
-      transition: background 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+      transition: background 0.3s ease, color 0.25s ease;
+      position: relative;
     }
 
-    /* ================= Adaptive Pokédex Shell ================= */
+    /* Subtle tactical coordinate dot grid */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 35%, transparent 100%);
+      z-index: 0;
+    }
+
+    /* ================= Adaptive Pokédex Glass Control Rail ================= */
     .pokedex-shell {
       display: flex;
       min-height: 100vh;
       width: 100%;
+      position: relative;
+      z-index: 1;
     }
 
     .pokedex-sidebar {
-      width: 244px;
+      width: 264px;
       flex-shrink: 0;
       position: sticky;
       top: 0;
       height: 100vh;
-      padding: 18px 14px;
-      background: var(--surface);
+      padding: 16px 14px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-right: 1px solid var(--border);
+      box-shadow: 6px 0 32px rgba(0, 0, 0, 0.16), inset -1px 0 0 var(--surface-inset-hi);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       z-index: 40;
+      overflow-y: auto;
+    }
+
+    /* Classic Pokédex Sensor Bezel */
+    .pokedex-bezel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px 10px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bezel-leds { display: flex; align-items: center; gap: 8px; }
+    .pokedex-lens {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #e0f2fe 0%, #38bdf8 38%, #0284c7 82%, #0c4a6e 100%);
+      border: 2.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.65);
+      position: relative;
+      animation: lensPulse 3.6s ease-in-out infinite;
+    }
+    .pokedex-lens.alert {
+      background: radial-gradient(circle at 35% 32%, #ffe4e6 0%, #fb7185 40%, #e11d48 84%, #881337 100%);
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.75), inset 0 2px 4px rgba(255, 255, 255, 0.5);
+    }
+    .pokedex-lens::after {
+      content: "";
+      position: absolute;
+      top: 4px; left: 5px;
+      width: 7px; height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.8);
+      transform: rotate(-28deg);
+    }
+    @keyframes lensPulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(56, 189, 248, 0.45); }
+      50% { box-shadow: 0 0 20px rgba(56, 189, 248, 0.8); }
+    }
+    .mini-leds { display: flex; align-items: center; gap: 5px; }
+    .mini-led {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.3);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.55);
+    }
+    .mini-led.red { background: #fb7185; box-shadow: 0 0 6px rgba(251, 113, 133, 0.6); }
+    .mini-led.amber { background: #facc15; box-shadow: 0 0 6px rgba(250, 204, 21, 0.55); }
+    .mini-led.green { background: #34d399; box-shadow: 0 0 6px rgba(52, 211, 153, 0.65); }
+    .bezel-code {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      opacity: 0.85;
     }
 
     .sidebar-brand {
@@ -223,36 +333,62 @@
       align-items: center;
       gap: 11px;
       padding: 4px 6px 10px;
-      border-bottom: 1px solid var(--border);
     }
 
     .pokeball-logo {
       width: 38px;
       height: 38px;
       flex-shrink: 0;
-      filter: drop-shadow(0 4px 10px rgba(244, 63, 94, 0.28));
-      transition: transform 0.25s ease;
+      filter: drop-shadow(0 4px 12px rgba(244, 63, 94, 0.35));
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .pokeball-logo:hover { transform: rotate(-14deg) scale(1.06); }
+    .pokeball-logo:hover { transform: rotate(-18deg) scale(1.08); }
 
-    .sidebar-title { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; }
-    .sidebar-sub { font-size: 11px; color: var(--muted); }
+    .sidebar-title { font-size: 16.5px; font-weight: 800; letter-spacing: -0.3px; }
+    .sidebar-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
 
     .sidebar-status-box {
-      padding: 10px 11px;
-      border-radius: 12px;
+      padding: 6px 10px;
+      border-radius: 6px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin-top: 10px;
+      gap: 0;
+      margin-top: 2px;
+    }
+    .status-kv-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 0;
+    }
+    .status-kv-row + .status-kv-row {
+      border-top: 1px solid var(--border);
+    }
+    .status-kv-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    #modeBadgeSide,
+    #llmBadgeSide {
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      font-size: 11.5px;
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .sidebar-nav {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
       margin-top: 12px;
     }
 
@@ -262,33 +398,83 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 12px;
-      border-radius: 11px;
+      padding: 8px 10px;
+      border-radius: 5px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.16s ease;
       text-align: left;
+      position: relative;
     }
     .side-nav-btn:hover { background: var(--pill-hover); color: var(--text); }
     .side-nav-btn.active {
-      background: linear-gradient(135deg, var(--poke-gold-bg), transparent);
-      border-color: var(--poke-accent);
+      background: linear-gradient(90deg, var(--poke-gold-bg), transparent 90%);
+      border-color: var(--border-strong);
       color: var(--text);
+    }
+    .side-nav-btn.active::before {
+      content: "";
+      position: absolute;
+      left: -14px;
+      top: 5px;
+      bottom: 5px;
+      width: 3px;
+      border-radius: 0 2px 2px 0;
+      background: var(--poke-accent);
+      box-shadow: 0 0 8px var(--accent-glow);
     }
     .side-nav-left {
       display: inline-flex;
       align-items: center;
       gap: 9px;
+      min-width: 0;
+    }
+    .nav-ico-box {
+      width: 18px;
+      height: 18px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      transition: color 0.16s ease;
+      flex-shrink: 0;
+    }
+    .side-nav-btn.active .nav-ico-box {
+      color: var(--poke-accent);
+    }
+    .side-nav-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-count-plain {
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .kbd-hint {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      opacity: 0.7;
     }
 
     .theme-section {
-      padding: 10px;
-      border-radius: 12px;
+      padding: 9px 10px;
+      border-radius: 6px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
     }
@@ -302,24 +488,26 @@
       gap: 5px;
     }
     .theme-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
     }
     .theme-pill {
-      padding: 4px 8px;
-      border-radius: 999px;
+      padding: 5px 2px;
+      border-radius: 4px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--muted);
       font-family: inherit;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
-      display: inline-flex;
+      display: flex;
+      flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 4px;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
     }
     .theme-pill:hover { color: var(--text); border-color: var(--border-strong); }
     .theme-pill.active {
@@ -328,9 +516,9 @@
       background: var(--poke-gold-bg);
     }
     .theme-swatch {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
+      width: 14px;
+      height: 3px;
+      border-radius: 1px;
       display: inline-block;
     }
 
@@ -341,13 +529,38 @@
       padding-top: 10px;
       border-top: 1px solid var(--border);
     }
+    .telemetry-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 2px 5px;
+      background: transparent;
+      border: none;
+      font-size: 10.5px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .heartbeat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--poke-grass);
+      box-shadow: 0 0 8px var(--poke-grass);
+      animation: pulseDot 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
 
     .main-workspace {
       flex: 1;
       min-width: 0;
-      max-width: 1220px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 18px 22px 96px;
+      padding: 20px 24px 96px;
     }
 
     /* Compact Header (< 1080px viewports like Antigravity 900px pane) */
@@ -357,7 +570,7 @@
     @media (max-width: 1079px) {
       .pokedex-shell { display: block; }
       .pokedex-sidebar { display: none; }
-      .main-workspace { padding: 14px 18px 94px; max-width: 100%; }
+      .main-workspace { padding: 14px 16px 96px; max-width: 100%; }
       .compact-header {
         display: flex;
         flex-wrap: wrap;
@@ -365,48 +578,52 @@
         justify-content: space-between;
         gap: 10px;
         padding: 12px 16px;
-        background: var(--surface);
+        background: var(--surface-glass);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
         border: 1px solid var(--border);
-        border-radius: 16px;
+        border-radius: 8px;
         box-shadow: var(--shadow-card);
-        margin-bottom: 12px;
+        margin-bottom: 10px;
       }
       .compact-nav {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 6px;
-        padding: 5px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        box-shadow: var(--shadow-card);
+        gap: 18px;
+        padding: 0 2px;
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid var(--border);
+        border-radius: 0;
+        box-shadow: none;
         margin-bottom: 14px;
       }
     }
 
     .nav-tab {
-      flex: 1;
-      min-width: 120px;
+      flex: 0 0 auto;
+      min-width: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid transparent;
+      padding: 10px 4px;
+      border-radius: 0;
+      border: none;
+      border-bottom: 2px solid transparent;
       background: transparent;
       color: var(--muted);
       font-family: inherit;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: color 0.16s ease, border-color 0.16s ease;
     }
-    .nav-tab:hover { color: var(--text); background: var(--pill-hover); }
+    .nav-tab:hover { color: var(--text); background: transparent; }
     .nav-tab.active {
-      background: linear-gradient(135deg, var(--poke-gold-bg), transparent);
-      border-color: var(--poke-accent);
+      background: transparent;
+      border-bottom-color: var(--poke-accent);
       color: var(--text);
     }
 
@@ -419,10 +636,13 @@
     }
     .has-alert .nav-dot { display: inline-block; }
 
-    .tab-panel { display: none; animation: fadeIn 0.18s ease; }
-    .tab-panel.active { display: block; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+    .tab-panel { display: none; }
+    .tab-panel.active {
+      display: block;
+      animation: cardEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -434,27 +654,51 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-size: 11px;
       font-weight: 700;
+      letter-spacing: 0.02em;
       border: 1px solid transparent;
       white-space: nowrap;
+      line-height: 1.3;
     }
     .badge-paper { background: var(--poke-gold-bg); color: var(--poke-gold); border-color: rgba(250,204,21,0.38); }
     .badge-demo { background: var(--poke-water-bg); color: var(--poke-water); border-color: rgba(56,189,248,0.38); }
     .badge-live { background: var(--poke-red-bg); color: var(--poke-red); border-color: rgba(244,63,94,0.45); }
-    .badge-psychic { background: var(--poke-psychic-bg); color: var(--poke-psychic); border-color: rgba(167,139,250,0.35); }
-    .badge-grass { background: var(--poke-grass-bg); color: var(--poke-grass); border-color: rgba(52,211,153,0.35); }
-    .badge-fire { background: var(--poke-red-bg); color: var(--poke-red); border-color: rgba(244,63,94,0.35); }
-    .badge-neutral { background: rgba(148,163,184,0.14); color: var(--muted); border-color: var(--border); }
+    .badge-psychic { background: var(--poke-psychic-bg); color: var(--poke-psychic); border-color: rgba(167,139,250,0.38); }
+    .badge-grass { background: var(--poke-grass-bg); color: var(--poke-grass); border-color: rgba(52,211,153,0.38); }
+    .badge-fire { background: var(--poke-red-bg); color: var(--poke-red); border-color: rgba(244,63,94,0.38); }
+    .badge-neutral { background: rgba(148,163,184,0.11); color: var(--muted); border-color: var(--border); }
 
-    .type-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .type-dot { width: 5px; height: 5px; border-radius: 1px; background: currentColor; }
+
+    .trend-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding-left: 7px;
+      border-left: 2px solid currentColor;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .trend-tag.sideways { color: var(--poke-gold); }
+
+    .terminal-tag {
+      padding: 1px 6px !important;
+      border-radius: 3px !important;
+      background: var(--surface-soft) !important;
+      border: 1px solid var(--border) !important;
+      color: var(--text-secondary) !important;
+      font-size: 11px !important;
+    }
 
     .tab-count-pill {
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 10.5px;
       font-weight: 800;
       font-family: var(--mono);
     }
@@ -469,8 +713,8 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 14px;
-      border-radius: 10px;
+      padding: 7px 13px;
+      border-radius: 5px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--text);
@@ -478,44 +722,55 @@
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
       white-space: nowrap;
+      box-shadow: inset 0 1px 0 var(--surface-inset-hi);
     }
     .btn:hover:not(:disabled) { border-color: var(--border-strong); transform: translateY(-1px); }
-    .btn:disabled { opacity: 0.52; cursor: not-allowed; transform: none; }
+    .btn:active:not(:disabled) { transform: translateY(0) scale(0.985); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
     .btn-gold {
       background: linear-gradient(135deg, var(--poke-accent), var(--poke-accent-2));
       border-color: var(--poke-accent);
       color: var(--poke-accent-ink);
-      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.24);
+      box-shadow: 0 4px 14px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
-    .btn-gold:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-gold:hover:not(:disabled) { filter: brightness(1.07); }
 
     .btn-water {
       background: linear-gradient(135deg, #0ea5e9, #38bdf8);
       border-color: #38bdf8;
       color: #082f49;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
     }
     .btn-grass {
       background: linear-gradient(135deg, #10b981, #34d399);
       border-color: #34d399;
       color: #052e16;
+      box-shadow: 0 4px 12px rgba(52, 211, 153, 0.25);
     }
     .btn-kill {
-      background: var(--poke-red-bg);
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.16), rgba(225, 29, 72, 0.08));
       border: 1px solid rgba(244, 63, 94, 0.55);
       color: var(--poke-red);
+      position: relative;
+      overflow: hidden;
     }
-    .btn-kill:hover { background: rgba(244, 63, 94, 0.25); }
+    .btn-kill:hover { background: rgba(244, 63, 94, 0.26); }
     .btn-kill.active {
       background: linear-gradient(135deg, #e11d48, #f43f5e);
-      border-color: #fb7185;
+      border-color: #fda4af;
       color: #fff;
-      box-shadow: 0 0 20px rgba(244, 63, 94, 0.45);
+      box-shadow: 0 0 22px rgba(244, 63, 94, 0.55);
+      animation: killPulse 2s ease-in-out infinite;
     }
-    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
-    .btn-xs { padding: 4px 8px; font-size: 11.5px; border-radius: 7px; }
+    @keyframes killPulse {
+      0%, 100% { box-shadow: 0 0 14px rgba(244, 63, 94, 0.45); }
+      50% { box-shadow: 0 0 26px rgba(244, 63, 94, 0.8); }
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 4px; }
+    .btn-xs { padding: 4px 8px; font-size: 11.5px; border-radius: 4px; }
 
     /* ================= Banners ================= */
     .kill-banner,
@@ -524,17 +779,19 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 16px;
-      border-radius: 13px;
+      padding: 11px 15px;
+      border-radius: 6px;
       margin-bottom: 14px;
       font-size: 12.5px;
+      backdrop-filter: blur(12px);
     }
     .kill-banner {
-      background: var(--poke-red-bg);
+      background: linear-gradient(135deg, var(--poke-red-bg), var(--surface-glass));
       border: 1px solid rgba(244, 63, 94, 0.55);
+      box-shadow: 0 8px 24px rgba(244, 63, 94, 0.18);
     }
     .readonly-banner {
-      background: var(--poke-water-bg);
+      background: linear-gradient(135deg, var(--poke-water-bg), var(--surface-glass));
       border: 1px solid rgba(56, 189, 248, 0.45);
     }
     .kill-banner.show, .readonly-banner.show { display: flex; }
@@ -542,52 +799,128 @@
     /* ================= Overview Hero Split ================= */
     .overview-hero {
       display: grid;
-      grid-template-columns: 1.48fr 1fr;
+      grid-template-columns: 1.52fr 1fr;
       gap: 16px;
       margin-bottom: 16px;
       align-items: stretch;
     }
 
+    /* Flagship Trainer Command Deck */
     .companion-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px 18px;
+      background:
+        radial-gradient(360px circle at 92% 10%, var(--poke-gold-bg), transparent 65%),
+        linear-gradient(135deg, var(--surface-glass) 0%, var(--surface-elevated) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 12px;
+    }
+    .companion-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 25%, rgba(255, 255, 255, 0.04) 45%, transparent 65%);
+      pointer-events: none;
+    }
+    .companion-watermark {
+      position: absolute;
+      right: -18px;
+      top: -22px;
+      width: 148px;
+      height: 148px;
+      opacity: 0.045;
+      pointer-events: none;
+      transform: rotate(14deg);
+    }
+    .companion-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      padding: 14px 18px;
-      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-elevated) 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: var(--shadow-card);
-      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
     }
     .companion-left { display: flex; align-items: center; gap: 13px; flex: 1; min-width: 240px; }
     .mascot-wrap {
       width: 52px;
       height: 52px;
-      border-radius: 14px;
-      background: var(--poke-gold-bg);
-      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 8px;
+      background: radial-gradient(circle at 35% 30%, rgba(250, 204, 21, 0.28), var(--poke-gold-bg) 72%);
+      border: 1px solid rgba(250, 204, 21, 0.42);
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      position: relative;
     }
-    .companion-title { font-size: 15px; font-weight: 800; margin-bottom: 2px; }
-    .companion-desc { font-size: 12px; color: var(--muted); }
-    .companion-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mascot-svg {
+      width: 42px;
+      height: 42px;
+      animation: buddyFloat 3.4s ease-in-out infinite;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.22));
+    }
+    @keyframes buddyFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+    .companion-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.2px; margin-bottom: 2px; }
+    .companion-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .companion-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 
+    /* Architectural Inline Telemetry Strip (zero pill soup) */
+    .hero-pulse-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      position: relative;
+      z-index: 1;
+    }
+    .pulse-cell {
+      padding: 2px 12px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .pulse-cell:first-child { padding-left: 0; }
+    .pulse-cell:last-child { border-right: none; padding-right: 0; }
+    .pulse-k { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+    .pulse-v { font-family: var(--mono); font-size: 13px; font-weight: 800; color: var(--text); }
+    @media (max-width: 640px) {
+      .hero-pulse-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; }
+      .pulse-cell:nth-child(2n) { border-right: none; }
+      .pulse-cell:nth-child(odd) { padding-left: 0; }
+    }
+
+    /* Unified 2x2 Architectural KPI Ledger */
     .kpi-grid-2x2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
     }
     .kpi-card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 13px 15px;
-      box-shadow: var(--shadow-card);
+      border: none;
+      border-radius: 0;
+      padding: 14px 16px;
+      box-shadow: none;
       position: relative;
       overflow: hidden;
     }
@@ -595,9 +928,26 @@
       content: "";
       position: absolute;
       top: 0; left: 0; right: 0;
-      height: 3px;
-      background: var(--accent, var(--poke-gold));
-      opacity: 0.88;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent, var(--poke-gold)), transparent 80%);
+      opacity: 0.9;
+    }
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-icon-badge {
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      border: none;
+      color: var(--accent, var(--poke-gold));
+      opacity: 0.85;
+      flex-shrink: 0;
     }
     .kpi-label {
       font-size: 11.5px;
@@ -612,44 +962,58 @@
       font-family: var(--mono);
       font-size: 22px;
       font-weight: 800;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.6px;
       font-variant-numeric: tabular-nums;
+      position: relative;
+      z-index: 1;
     }
-    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; font-family: var(--mono); }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 5px; font-family: var(--mono); }
 
     .mini-bar {
+      position: relative;
       height: 5px;
-      border-radius: 999px;
+      border-radius: 2px;
       background: var(--border);
-      overflow: hidden;
-      margin-top: 6px;
+      overflow: visible;
+      margin-top: 8px;
     }
     .mini-bar-fill {
       height: 100%;
-      border-radius: 999px;
+      border-radius: 2px;
       background: linear-gradient(90deg, var(--poke-water), var(--poke-grass));
-      transition: width 0.35s ease;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reserve-marker {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 2px;
+      background: var(--poke-gold);
+      border-radius: 1px;
+      box-shadow: 0 0 6px var(--poke-gold);
+      pointer-events: none;
     }
 
-    /* Smart Equity Capsule (compact when <= 1 snapshot, expands when >= 2) */
+    /* Minimalist Equity Standby Row */
     .equity-capsule {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 11px 15px;
-      background: var(--surface);
+      padding: 9px 14px;
+      background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      box-shadow: var(--shadow-card);
+      border-radius: 6px;
     }
 
-    /* Donut Allocation Card */
+    /* Precision Donut Allocation Card */
     .donut-card {
-      background: var(--surface);
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 8px;
       box-shadow: var(--shadow-card);
       padding: 16px 18px;
       display: flex;
@@ -667,34 +1031,50 @@
     }
     .donut-legend {
       flex: 1;
-      min-width: 145px;
+      min-width: 155px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 9px;
     }
     .donut-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+    }
+    .donut-row-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12px;
     }
     .donut-row-left { display: flex; align-items: center; gap: 7px; font-weight: 700; }
-    .donut-swatch { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+    .donut-swatch { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+    .donut-mini-track {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .donut-mini-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
 
     @media (max-width: 960px) {
       .overview-hero { grid-template-columns: 1fr; }
     }
 
-    /* ================= Cards & Tables ================= */
+    /* ================= Glass Cards & Tables ================= */
     .card {
-      background: var(--surface);
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 8px;
       box-shadow: var(--shadow-card);
       margin-bottom: 16px;
       overflow: hidden;
+      transition: border-color 0.2s ease;
     }
+    .card:hover { border-color: var(--border-strong); }
     .card-header {
       display: flex;
       flex-wrap: wrap;
@@ -703,13 +1083,14 @@
       gap: 10px;
       padding: 14px 18px;
       border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.015);
     }
     .card-title {
       font-size: 14.5px;
       font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       flex-wrap: wrap;
     }
     .card-sub { font-size: 11.5px; color: var(--muted); font-weight: 500; margin-top: 2px; }
@@ -722,24 +1103,137 @@
       font-size: 11px;
       font-weight: 700;
       color: var(--muted);
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       padding: 10px 10px;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
+      text-transform: uppercase;
     }
     td {
-      padding: 10px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      padding: 11px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.11);
       white-space: nowrap;
       vertical-align: middle;
     }
     .markets-table th:first-child,
-    .markets-table td:first-child { padding-left: 14px; }
+    .markets-table td:first-child { padding-left: 16px; }
     .markets-table th:last-child,
-    .markets-table td:last-child { padding-right: 14px; text-align: right; }
-    .markets-table tbody tr { cursor: pointer; transition: background 0.14s ease; }
-    tbody tr:hover { background: rgba(148, 163, 184, 0.06); }
+    .markets-table td:last-child { padding-right: 16px; text-align: right; }
+    .markets-table tbody tr { cursor: pointer; transition: background 0.15s ease; }
+    tbody tr:hover { background: rgba(148, 163, 184, 0.07); }
     tr:last-child td { border-bottom: none; }
+
+    /* Coin Emblem & 24h Range Bar */
+    .coin-cell { display: flex; align-items: center; gap: 10px; }
+    .coin-avatar { width: 28px; height: 28px; flex-shrink: 0; border-radius: 5px; display: grid; place-items: center; }
+    .coin-base { font-weight: 800; font-size: 13.5px; letter-spacing: -0.2px; }
+    .coin-quote { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+    .range-24h {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .range-24h-track {
+      position: relative;
+      width: 58px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border);
+    }
+    .range-24h-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--poke-red), var(--poke-gold), var(--poke-grass));
+      opacity: 0.65;
+    }
+    .range-24h-dot {
+      position: absolute;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 1.5px solid var(--bg);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+    }
+
+    /* Segmented View Switcher & Pokédex Trading Cards */
+    .segmented-switch {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 5px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .seg-btn {
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--poke-gold-bg);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--poke-accent);
+    }
+
+    .markets-card-grid {
+      display: none;
+      padding: 16px 18px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .markets-view-cards .table-wrap { display: none; }
+    .markets-view-cards .markets-card-grid { display: grid; }
+
+    .poke-market-card {
+      position: relative;
+      overflow: hidden;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: linear-gradient(155deg, var(--surface-elevated), var(--surface-soft));
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .poke-market-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--poke-accent);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.25);
+    }
+    .poke-market-card.aura-grass { border-top: 2px solid var(--poke-grass); }
+    .poke-market-card.aura-fire { border-top: 2px solid var(--poke-red); }
+    .poke-market-card.aura-electric { border-top: 2px solid var(--poke-gold); }
+    .poke-card-spark {
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 1040px) {
+      .markets-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .markets-card-grid { grid-template-columns: 1fr; }
+    }
 
     .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
     .up { color: var(--poke-grass); }
@@ -747,18 +1241,30 @@
 
     .rsi-cell { display: inline-flex; align-items: center; gap: 7px; }
     .rsi-track {
-      width: 46px;
+      position: relative;
+      width: 52px;
       height: 6px;
-      border-radius: 999px;
+      border-radius: 2px;
       background: var(--border);
       overflow: hidden;
     }
-    .rsi-fill { height: 100%; border-radius: 999px; }
+    .rsi-track::before,
+    .rsi-track::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.25);
+      z-index: 2;
+    }
+    .rsi-track::before { left: 30%; }
+    .rsi-track::after { left: 70%; }
+    .rsi-fill { height: 100%; border-radius: 2px; }
 
     /* ================= Grids & Split Layouts ================= */
     .split-2 {
       display: grid;
-      grid-template-columns: 1.55fr 1fr;
+      grid-template-columns: 1.52fr 1fr;
       gap: 16px;
       align-items: start;
     }
@@ -769,10 +1275,11 @@
     /* ================= Pending Approvals ================= */
     .approvals-card {
       display: none;
-      background: linear-gradient(135deg, var(--poke-gold-bg), var(--surface) 45%);
+      background: linear-gradient(135deg, var(--poke-gold-bg), var(--surface-glass) 48%);
+      backdrop-filter: blur(14px);
       border: 1.5px solid var(--poke-gold);
-      border-radius: 16px;
-      box-shadow: var(--shadow-card);
+      border-radius: 8px;
+      box-shadow: 0 12px 32px var(--accent-glow);
       margin-bottom: 16px;
       overflow: hidden;
     }
@@ -789,7 +1296,7 @@
     .approval-item {
       padding: 14px 16px;
       border: 1px solid var(--border-strong);
-      border-radius: 13px;
+      border-radius: 6px;
       background: var(--surface);
       margin-bottom: 10px;
     }
@@ -813,7 +1320,7 @@
     .approval-reject-input {
       flex: 1;
       padding: 7px 10px;
-      border-radius: 9px;
+      border-radius: 5px;
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text);
@@ -821,7 +1328,24 @@
     }
 
     /* ================= Equity Chart ================= */
+    .equity-chart-box { position: relative; }
     .equity-svg { width: 100%; height: auto; display: block; }
+    .equity-tooltip {
+      position: absolute;
+      top: 6px;
+      right: 10px;
+      padding: 5px 10px;
+      border-radius: 5px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      font-family: var(--mono);
+      font-size: 11px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+    .equity-tooltip.show { opacity: 1; }
     .equity-legend {
       display: flex;
       flex-wrap: wrap;
@@ -834,40 +1358,90 @@
       display: inline-block;
       width: 9px;
       height: 9px;
-      border-radius: 50%;
+      border-radius: 2px;
       margin-right: 5px;
       vertical-align: middle;
     }
 
-    /* ================= Decisions Timeline ================= */
-    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    /* ================= Decisions Timeline & Order Ticket ================= */
+    .filter-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      padding: 2px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
     .pill-btn {
-      padding: 5px 11px;
-      border-radius: 999px;
+      padding: 4px 9px;
+      border-radius: 4px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--muted);
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s ease;
     }
+    .filter-pills .pill-btn {
+      background: transparent;
+      border-color: transparent;
+    }
     .pill-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .filter-pills .pill-btn:hover { border-color: transparent; background: var(--pill-hover); }
     .pill-btn.active {
       background: var(--poke-gold-bg);
       border-color: var(--poke-accent);
       color: var(--text);
     }
+    .filter-pills .pill-btn.active {
+      background: var(--surface-elevated);
+      border-color: var(--poke-accent);
+      color: var(--text);
+    }
 
+    .timeline-list {
+      position: relative;
+      padding-left: 22px;
+    }
+    .timeline-list::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--border-strong), transparent);
+      border-radius: 2px;
+    }
     .decision-item {
+      position: relative;
       padding: 14px 16px;
       border: 1px solid var(--border);
-      border-radius: 13px;
+      border-radius: 6px;
       background: var(--surface-soft);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      transition: border-color 0.16s ease;
     }
+    .decision-item:hover { border-color: var(--border-strong); }
     .decision-item:last-child { margin-bottom: 0; }
+    .decision-node {
+      position: absolute;
+      left: -20px;
+      top: 18px;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      border: 2px solid var(--surface);
+      background: var(--poke-grass);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
+    }
+    .decision-node.blocked {
+      background: var(--poke-red);
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.55);
+    }
     .decision-top {
       display: flex;
       flex-wrap: wrap;
@@ -876,19 +1450,68 @@
       gap: 8px;
       margin-bottom: 8px;
     }
-    .decision-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .decision-reason { font-size: 13px; color: var(--text-secondary); margin-bottom: 9px; line-height: 1.55; }
+    .decision-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .decision-reason { font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; line-height: 1.6; }
+    .conf-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .conf-track { width: 38px; height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
+    .conf-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--poke-water), var(--poke-grass)); }
     .risk-list { display: flex; flex-wrap: wrap; gap: 5px; }
     .risk-chip {
       font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 7px;
+      padding: 2px 7px;
+      border-radius: 3px;
       border: 1px solid var(--border);
     }
     .risk-chip.pass { background: var(--poke-grass-bg); color: var(--poke-grass); border-color: rgba(52,211,153,0.3); }
     .risk-chip.fail { background: var(--poke-red-bg); color: var(--poke-red); border-color: rgba(244,63,94,0.38); }
 
-    /* ================= Risk Gate, Presets, Sliders & Guards ================= */
+    /* Order Ticket Segmented Controls */
+    .ticket-action-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .ticket-act-btn {
+      padding: 8px 8px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ticket-act-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .ticket-act-btn.active[data-act="BUY"] {
+      background: var(--poke-grass-bg);
+      border-color: var(--poke-grass);
+      color: var(--poke-grass);
+    }
+    .ticket-act-btn.active[data-act="SELL"] {
+      background: var(--poke-red-bg);
+      border-color: var(--poke-red);
+      color: var(--poke-red);
+    }
+    .ticket-act-btn.active[data-act="HOLD"] {
+      background: var(--poke-gold-bg);
+      border-color: var(--poke-gold);
+      color: var(--poke-gold);
+    }
+
+    /* ================= Risk Gate, Elemental Presets, Sliders & Guards ================= */
     .gate-card {
       display: flex;
       flex-wrap: wrap;
@@ -896,15 +1519,16 @@
       justify-content: space-between;
       gap: 14px;
       padding: 16px 18px;
-      border-radius: 16px;
+      border-radius: 8px;
       border: 1.5px solid var(--border-strong);
-      background: linear-gradient(135deg, var(--surface-elevated), var(--surface));
+      background: linear-gradient(135deg, var(--surface-elevated), var(--surface-glass));
+      backdrop-filter: blur(14px);
       margin-bottom: 16px;
       box-shadow: var(--shadow-card);
     }
     .gate-card.live-locked {
       border-color: rgba(52, 211, 153, 0.55);
-      background: linear-gradient(135deg, var(--poke-grass-bg), var(--surface) 55%);
+      background: linear-gradient(135deg, var(--poke-grass-bg), var(--surface-glass) 55%);
     }
     .gate-title { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .gate-desc { font-size: 12.5px; color: var(--muted); margin-top: 4px; max-width: 720px; }
@@ -919,9 +1543,9 @@
     }
     .toggle-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
     .toggle-track {
-      width: 50px;
-      height: 27px;
-      border-radius: 999px;
+      width: 46px;
+      height: 24px;
+      border-radius: 4px;
       background: var(--border-strong);
       position: relative;
       transition: background 0.2s ease;
@@ -930,57 +1554,83 @@
       content: "";
       position: absolute;
       top: 3px; left: 3px;
-      width: 21px; height: 21px;
-      border-radius: 50%;
+      width: 18px; height: 18px;
+      border-radius: 3px;
       background: #fff;
-      transition: transform 0.2s ease;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .toggle-switch input:checked + .toggle-track { background: var(--poke-grass); }
-    .toggle-switch input:checked + .toggle-track::after { transform: translateX(23px); }
+    .toggle-switch input:checked + .toggle-track::after { transform: translateX(22px); }
     .toggle-switch input:disabled + .toggle-track { opacity: 0.72; cursor: not-allowed; }
 
     .preset-card {
       padding: 15px;
-      border-radius: 14px;
+      border-radius: 8px;
       border: 1.5px solid var(--border);
-      background: var(--surface-elevated);
+      background: linear-gradient(145deg, var(--surface-elevated), var(--surface-soft));
       color: var(--text);
       font-family: inherit;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: all 0.18s ease;
       text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .preset-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
     .preset-card.selected {
       border-color: var(--poke-accent);
-      background: linear-gradient(135deg, var(--poke-gold-bg), var(--surface-elevated));
+      background: linear-gradient(145deg, var(--poke-gold-bg), var(--surface-elevated));
+      box-shadow: 0 8px 22px var(--accent-glow);
+    }
+    .preset-top { display: flex; align-items: center; gap: 11px; }
+    .preset-crest {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
     }
     .preset-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 6px;
       font-weight: 800;
-      font-size: 14.5px;
+      font-size: 14px;
       color: var(--text);
+      flex: 1;
+      flex-wrap: wrap;
     }
     .preset-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .preset-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      padding-top: 9px;
+      gap: 8px;
+    }
+    .preset-stat-cell { display: flex; flex-direction: column; gap: 1px; }
+    .preset-stat-k { font-size: 10px; color: var(--muted); font-weight: 700; }
+    .preset-stat-v { font-family: var(--mono); font-size: 12px; font-weight: 800; color: var(--text); }
 
     .slider-item {
       padding: 13px 15px;
       border: 1px solid var(--border);
-      border-radius: 13px;
+      border-radius: 6px;
       background: var(--surface-soft);
     }
-    .slider-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
+    .slider-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
     .slider-label { font-size: 12.5px; font-weight: 700; }
-    .slider-hint { font-size: 11px; color: var(--muted); margin-top: 5px; }
+    .slider-hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
     .slider-input-group { display: flex; align-items: center; gap: 6px; }
     .slider-num {
       width: 84px;
       padding: 5px 8px;
-      border-radius: 8px;
+      border-radius: 5px;
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text);
@@ -989,18 +1639,52 @@
       font-weight: 700;
       text-align: right;
     }
-    input[type="range"] { width: 100%; accent-color: var(--poke-accent); cursor: pointer; height: 6px; }
 
-    /* ================= Settings & Profiles ================= */
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 2px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--poke-accent);
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 10px var(--accent-glow);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.16); }
+    input[type="range"]::-moz-range-thumb {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--poke-accent);
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 10px var(--accent-glow);
+      cursor: pointer;
+    }
+
+    /* ================= Settings & Trainer Keycards ================= */
     .shield-tile {
-      padding: 12px 13px;
-      border-radius: 12px;
+      padding: 13px 14px;
+      border-radius: 6px;
       border: 1px solid var(--border);
       background: var(--surface-soft);
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
+    .shield-tile-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .shield-tile-label { font-size: 11.5px; color: var(--muted); font-weight: 700; }
     .shield-tile-val { font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .shield-tile-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); }
@@ -1008,36 +1692,51 @@
     .pin-setup-box, .profile-form-box {
       margin-top: 14px;
       padding: 16px;
-      border-radius: 14px;
+      border-radius: 6px;
       border: 1px solid var(--border);
       background: var(--surface-soft);
     }
 
     .profile-card {
+      position: relative;
+      overflow: hidden;
       padding: 15px;
-      border-radius: 14px;
+      border-radius: 8px;
       border: 1.5px solid var(--border);
-      background: var(--surface-elevated);
+      background: linear-gradient(150deg, var(--surface-elevated), var(--surface-soft));
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
     }
+    .profile-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--border-strong);
+    }
+    .profile-card.tier-paper::before { background: linear-gradient(90deg, var(--poke-gold), transparent); }
+    .profile-card.tier-demo::before,
+    .profile-card.tier-read_only::before { background: linear-gradient(90deg, var(--poke-water), transparent); }
+    .profile-card.tier-live_trade::before { background: linear-gradient(90deg, var(--poke-red), transparent); }
+    .profile-card:hover { transform: translateY(-2px); }
     .profile-card.active {
       border-color: var(--poke-accent);
-      box-shadow: 0 0 0 3px var(--poke-gold-bg);
+      box-shadow: 0 0 0 2px var(--poke-gold-bg), var(--shadow-card);
     }
     .profile-card.active.tier-demo,
     .profile-card.active.tier-read_only {
       border-color: var(--poke-water);
-      box-shadow: 0 0 0 3px var(--poke-water-bg);
+      box-shadow: 0 0 0 2px var(--poke-water-bg), var(--shadow-card);
     }
     .profile-card.active.tier-live_trade {
       border-color: var(--poke-red);
-      box-shadow: 0 0 0 3px var(--poke-red-bg);
+      box-shadow: 0 0 0 2px var(--poke-red-bg), var(--shadow-card);
     }
     .profile-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
-    .profile-name { font-size: 14.5px; font-weight: 800; margin-top: 5px; }
+    .profile-name { font-size: 14.5px; font-weight: 800; margin-top: 6px; }
     .profile-meta { display: flex; flex-wrap: wrap; gap: 5px; font-size: 11.5px; color: var(--muted); }
     .profile-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 9px; border-top: 1px solid var(--border); }
 
@@ -1058,18 +1757,20 @@
     .field select,
     .field textarea {
       width: 100%;
-      padding: 9px 11px;
-      border-radius: 9px;
+      padding: 8px 10px;
+      border-radius: 5px;
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text);
       font-size: 12.5px;
       font-family: var(--mono);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .field textarea { font-family: var(--sans); resize: vertical; min-height: 60px; }
     .field input:focus, .field select:focus, .field textarea:focus {
       outline: none;
       border-color: var(--poke-accent);
+      box-shadow: 0 0 0 2px var(--poke-gold-bg);
     }
 
     .secret-wrap { position: relative; display: flex; align-items: center; }
@@ -1090,9 +1791,9 @@
     .chip-box {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
-      padding: 9px;
-      border-radius: 11px;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 6px;
       border: 1px solid var(--border);
       background: var(--input-bg);
       margin-bottom: 9px;
@@ -1101,12 +1802,13 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--poke-gold-bg);
-      border: 1px solid rgba(250, 204, 21, 0.4);
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-left: 2px solid var(--poke-accent);
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
     }
     .sym-chip button {
@@ -1121,7 +1823,7 @@
       display: none;
       margin-top: 12px;
       padding: 13px 15px;
-      border-radius: 12px;
+      border-radius: 6px;
       background: var(--poke-red-bg);
       border: 1px solid rgba(244, 63, 94, 0.5);
     }
@@ -1130,7 +1832,7 @@
     .guide-details {
       margin-top: 13px;
       padding: 11px 13px;
-      border-radius: 11px;
+      border-radius: 6px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       font-size: 12px;
@@ -1151,11 +1853,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 11px 16px;
-      border-radius: 14px;
-      background: var(--surface);
+      padding: 12px 18px;
+      border-radius: 8px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1.5px solid var(--poke-accent);
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.5);
       z-index: 90;
     }
     .sticky-save.show { display: flex; }
@@ -1165,24 +1869,25 @@
       position: fixed;
       inset: 0;
       background: var(--modal-backdrop);
-      backdrop-filter: blur(5px);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
       display: none;
       justify-content: flex-end;
       z-index: 1100;
     }
     .drawer-backdrop.show { display: flex; }
     .kline-drawer {
-      width: min(860px, 100vw);
+      width: min(880px, 100vw);
       height: 100vh;
       background: var(--surface);
       border-left: 1px solid var(--border-strong);
       display: flex;
       flex-direction: column;
-      box-shadow: -18px 0 50px rgba(0, 0, 0, 0.5);
-      animation: slideLeft 0.2s ease;
+      box-shadow: -22px 0 60px rgba(0, 0, 0, 0.55);
+      animation: slideLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes slideLeft {
-      from { transform: translateX(30px); opacity: 0; }
+      from { transform: translateX(36px); opacity: 0; }
       to { transform: translateX(0); opacity: 1; }
     }
     .drawer-head {
@@ -1193,6 +1898,7 @@
       gap: 10px;
       padding: 14px 18px;
       border-bottom: 1px solid var(--border);
+      background: var(--surface-elevated);
     }
     .drawer-body {
       flex: 1;
@@ -1210,8 +1916,8 @@
       gap: 8px;
     }
     .chart-ohlc-bar {
-      padding: 7px 11px;
-      border-radius: 9px;
+      padding: 8px 12px;
+      border-radius: 6px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       font-family: var(--mono);
@@ -1224,10 +1930,11 @@
     .kline-canvas-wrap {
       position: relative;
       width: 100%;
-      height: 360px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
+      height: 390px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
       background: var(--input-bg);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.32);
       overflow: hidden;
     }
     #klineCanvas {
@@ -1238,17 +1945,46 @@
     }
     .drawer-guard-box {
       padding: 14px 16px;
-      border-radius: 14px;
+      border-radius: 6px;
       border: 1px solid var(--border);
       background: var(--surface-soft);
     }
 
-    /* ================= Modals & Toast ================= */
+    /* ================= Illustrated Empty States & Skeleton Shimmer ================= */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .empty-title { font-size: 13.5px; font-weight: 700; color: var(--text-secondary); }
+    .empty-sub { font-size: 12px; color: var(--muted); max-width: 380px; }
+
+    .skeleton-stack { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; }
+    .skeleton-line {
+      height: 18px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, var(--surface-soft) 25%, var(--pill-hover) 50%, var(--surface-soft) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ================= Modals & Enhanced Toast ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       background: var(--modal-backdrop);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1260,19 +1996,19 @@
       width: min(430px, 100%);
       background: var(--surface);
       border: 1.5px solid var(--border-strong);
-      border-radius: 20px;
+      border-radius: 10px;
       padding: 24px 22px 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.6), inset 0 1px 0 var(--surface-inset-hi);
       text-align: center;
-      animation: fadeIn 0.18s ease;
+      animation: cardEnter 0.2s ease;
     }
-    .modal-pokeball { width: 58px; height: 58px; margin: 0 auto 10px; }
+    .modal-pokeball { width: 58px; height: 58px; margin: 0 auto 10px; filter: drop-shadow(0 6px 14px rgba(244, 63, 94, 0.3)); }
     .modal-title { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
     .modal-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
     .modal-error {
       display: none;
       padding: 8px 11px;
-      border-radius: 9px;
+      border-radius: 5px;
       background: var(--poke-red-bg);
       border: 1px solid rgba(244, 63, 94, 0.45);
       color: var(--poke-red);
@@ -1283,29 +2019,49 @@
     }
     .modal-error.show { display: block; }
 
-    .empty-state { text-align: center; padding: 26px 14px; color: var(--muted); font-size: 13px; }
-
     .toast {
       position: fixed;
       right: 20px;
       top: 20px;
-      max-width: 420px;
-      padding: 12px 16px;
-      border-radius: 12px;
-      background: var(--surface);
+      max-width: 430px;
+      padding: 12px 15px 14px;
+      border-radius: 8px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1.5px solid var(--border-strong);
       color: var(--text);
       font-size: 12.5px;
       font-weight: 600;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-      transform: translateY(-130%);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
+      transform: translateY(-140%);
       opacity: 0;
-      transition: all 0.22s ease;
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 1500;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      overflow: hidden;
     }
     .toast.show { transform: translateY(0); opacity: 1; }
     .toast.success { border-color: var(--poke-grass); }
     .toast.error { border-color: var(--poke-red); }
+    .toast-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: var(--poke-accent);
+      transform-origin: left;
+    }
+    .toast.success .toast-bar { background: var(--poke-grass); }
+    .toast.error .toast-bar { background: var(--poke-red); }
+    .toast.show .toast-bar { animation: toastDrain 4.5s linear forwards; }
+    @keyframes toastDrain {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
 
     @media (max-width: 1040px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1322,6 +2078,18 @@
     <!-- ==================== DESKTOP LEFT POKÉDEX SIDEBAR (>= 1080px) ==================== -->
     <aside class="pokedex-sidebar">
       <div>
+        <div class="pokedex-bezel">
+          <div class="bezel-leds">
+            <span id="pokedexLens" class="pokedex-lens" aria-hidden="true"></span>
+            <div class="mini-leds" aria-hidden="true">
+              <span class="mini-led red"></span>
+              <span class="mini-led amber"></span>
+              <span class="mini-led green"></span>
+            </div>
+          </div>
+          <span class="bezel-code">DEX-v2</span>
+        </div>
+
         <div class="sidebar-brand">
           <svg class="pokeball-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
             <circle cx="32" cy="32" r="29" fill="#f8fafc" stroke="#1e293b" stroke-width="4"/>
@@ -1337,41 +2105,67 @@
         </div>
 
         <div class="sidebar-status-box">
-          <span id="modeBadgeSide" class="badge badge-paper">載入中...</span>
-          <span id="llmBadgeSide" class="badge badge-psychic">Antigravity 主腦</span>
+          <div class="status-kv-row">
+            <span class="status-kv-label">MODE</span>
+            <span id="modeBadgeSide" class="badge badge-paper">載入中...</span>
+          </div>
+          <div class="status-kv-row">
+            <span class="status-kv-label">CORE</span>
+            <span id="llmBadgeSide" class="badge badge-psychic">Antigravity 主腦</span>
+          </div>
         </div>
 
         <nav class="sidebar-nav" role="tablist">
           <button class="side-nav-btn active" data-tab="overview" onclick="switchTab('overview')">
             <span class="side-nav-left">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+              <span class="nav-ico-box">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+              </span>
               訓練家總覽
             </span>
-            <span id="sidePendingCount" class="tab-count-pill pending" style="display: none;">0</span>
+            <span class="side-nav-right">
+              <span id="sidePendingCount" class="tab-count-pill pending" style="display: none;">0</span>
+              <span class="kbd-hint">1</span>
+            </span>
           </button>
 
           <button class="side-nav-btn" data-tab="decisions" onclick="switchTab('decisions')">
             <span class="side-nav-left">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span class="nav-ico-box">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              </span>
               AI 決策圖鑑
             </span>
-            <span id="sideDecCount" class="badge badge-neutral" style="padding: 1px 7px; font-size: 11px;">0</span>
+            <span class="side-nav-right">
+              <span id="sideDecCount" class="nav-count-plain">0</span>
+              <span class="kbd-hint">2</span>
+            </span>
           </button>
 
           <button class="side-nav-btn" data-tab="risk" onclick="switchTab('risk')">
             <span class="side-nav-left">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span class="nav-ico-box">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
               防護盾與守衛
             </span>
-            <span id="sideGuardCount" class="badge badge-neutral" style="padding: 1px 7px; font-size: 11px;">0</span>
+            <span class="side-nav-right">
+              <span id="sideGuardCount" class="nav-count-plain">0</span>
+              <span class="kbd-hint">3</span>
+            </span>
           </button>
 
           <button class="side-nav-btn" data-tab="settings" onclick="switchTab('settings')">
             <span class="side-nav-left">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span class="nav-ico-box">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </span>
               裝備與 API 設定
             </span>
-            <span class="nav-dot"></span>
+            <span class="side-nav-right">
+              <span class="nav-dot"></span>
+              <span class="kbd-hint">4</span>
+            </span>
           </button>
         </nav>
       </div>
@@ -1384,14 +2178,18 @@
           </div>
           <div class="theme-pills" id="sidebarThemePills">
             <button type="button" class="theme-pill" data-theme="moonlight" onclick="applyTheme('moonlight')"><span class="theme-swatch" style="background:#38bdf8;"></span>月光</button>
-            <button type="button" class="theme-pill" data-theme="rotom-light" onclick="applyTheme('rotom-light')"><span class="theme-swatch" style="background:#f5f1e6;border:1px solid #94a3b8;"></span>洛托姆</button>
-            <button type="button" class="theme-pill" data-theme="pokeball" onclick="applyTheme('pokeball')"><span class="theme-swatch" style="background:#ef4444;"></span>精靈球</button>
-            <button type="button" class="theme-pill" data-theme="masterball" onclick="applyTheme('masterball')"><span class="theme-swatch" style="background:#a855f7;"></span>大師球</button>
-            <button type="button" class="theme-pill" data-theme="pikachu-gold" onclick="applyTheme('pikachu-gold')"><span class="theme-swatch" style="background:#facc15;"></span>皮卡金</button>
+            <button type="button" class="theme-pill" data-theme="rotom-light" onclick="applyTheme('rotom-light')"><span class="theme-swatch" style="background:#f5f1e6;border:1px solid #94a3b8;"></span>洛托</button>
+            <button type="button" class="theme-pill" data-theme="pokeball" onclick="applyTheme('pokeball')"><span class="theme-swatch" style="background:#ef4444;"></span>精靈</button>
+            <button type="button" class="theme-pill" data-theme="masterball" onclick="applyTheme('masterball')"><span class="theme-swatch" style="background:#a855f7;"></span>大師</button>
+            <button type="button" class="theme-pill" data-theme="pikachu-gold" onclick="applyTheme('pikachu-gold')"><span class="theme-swatch" style="background:#facc15;"></span>皮卡</button>
           </div>
         </div>
 
         <div class="sidebar-footer">
+          <div class="telemetry-pill">
+            <span style="display:inline-flex;align-items:center;gap:6px;"><span class="heartbeat-dot"></span>127.0.0.1 加密連線</span>
+            <span id="lastSyncClock">--:--:--</span>
+          </div>
           <div style="display: flex; gap: 6px;">
             <button id="pinLockBtnSide" class="btn btn-sm" style="flex: 1;" onclick="handleTopbarLockClick()">設 PIN</button>
             <button class="btn btn-sm" style="flex: 1;" onclick="refreshAll()">刷新</button>
@@ -1425,11 +2223,11 @@
           <span id="llmBadge" class="badge badge-psychic">Antigravity 主腦</span>
           <button id="pinLockBtn" class="btn btn-sm" onclick="handleTopbarLockClick()">設 PIN</button>
           <select id="compactThemeSelect" class="btn btn-sm" onchange="applyTheme(this.value)" aria-label="主題切換" style="padding: 5px 8px;">
-            <option value="moonlight">🌙 月光道館</option>
-            <option value="rotom-light">☀️ 洛托姆白</option>
-            <option value="pokeball">🔴 精靈球</option>
-            <option value="masterball">🟣 大師球</option>
-            <option value="pikachu-gold">⚡ 皮卡暖金</option>
+            <option value="moonlight">月光道館</option>
+            <option value="rotom-light">洛托姆白</option>
+            <option value="pokeball">精靈球</option>
+            <option value="masterball">大師球</option>
+            <option value="pikachu-gold">皮卡暖金</option>
           </select>
           <button class="btn btn-sm" onclick="refreshAll()">刷新</button>
           <button id="killSwitchBtn" class="btn btn-kill btn-sm" onclick="toggleKillSwitch()">緊急停機</button>
@@ -1443,7 +2241,7 @@
         </button>
         <button class="nav-tab" data-tab="decisions" onclick="switchTab('decisions')">
           AI 決策圖鑑
-          <span id="tabDecCount" class="badge badge-neutral" style="padding: 1px 7px; font-size: 11px;">0</span>
+          <span id="tabDecCount" class="nav-count-plain">0</span>
         </button>
         <button class="nav-tab" data-tab="risk" onclick="switchTab('risk')">
           防護盾與守衛
@@ -1489,59 +2287,114 @@
           <div class="card-body" id="pendingApprovalsList"></div>
         </section>
 
-        <!-- Hero Split: Companion + 2x2 KPIs + Equity Strip | Portfolio Donut Chart -->
+        <!-- Hero Split: Command Deck + 2x2 KPIs + Equity | Precision Donut -->
         <div class="overview-hero">
           <div>
             <div class="companion-card">
-              <div class="companion-left">
-                <div class="mascot-wrap">
-                  <svg viewBox="0 0 72 72" width="44" height="44" fill="none" aria-hidden="true">
-                    <path d="M18 26L11 7L27 18Z" fill="#facc15" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
-                    <path d="M11 7L17.5 11.8L14 16.5Z" fill="#1e293b"/>
-                    <path d="M54 26L61 7L45 18Z" fill="#facc15" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
-                    <path d="M61 7L54.5 11.8L58 16.5Z" fill="#1e293b"/>
-                    <circle cx="36" cy="39" r="22" fill="#fde047" stroke="#1e293b" stroke-width="2.6"/>
-                    <circle cx="27.5" cy="36" r="3.4" fill="#1e293b"/>
-                    <circle cx="26.4" cy="34.9" r="1.2" fill="#ffffff"/>
-                    <circle cx="44.5" cy="36" r="3.4" fill="#1e293b"/>
-                    <circle cx="43.4" cy="34.9" r="1.2" fill="#ffffff"/>
-                    <circle cx="21" cy="43.5" r="4.2" fill="#fb7185"/>
-                    <circle cx="51" cy="43.5" r="4.2" fill="#fb7185"/>
-                    <path d="M35 39.5L36 40.8L37 39.5" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
-                    <path d="M31.5 44C33 46.5 35 46.5 36 44.5C37 46.5 39 46.5 40.5 44" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
+              <svg class="companion-watermark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="4"/>
+                <path d="M4 32H60" stroke="currentColor" stroke-width="4"/>
+                <circle cx="32" cy="32" r="9" stroke="currentColor" stroke-width="4"/>
+              </svg>
+              <div class="companion-top">
+                <div class="companion-left">
+                  <div class="mascot-wrap">
+                    <svg class="mascot-svg" viewBox="0 0 76 76" width="54" height="54" fill="none" aria-hidden="true">
+                      <!-- Electric Sparks -->
+                      <path d="M12 18L7 13M64 18L69 13M10 40H5M71 40H66" stroke="#facc15" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+                      <!-- Ears -->
+                      <path d="M20 27L11 7L29 19Z" fill="#facc15" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+                      <path d="M11 7L18 11.8L14.5 17Z" fill="#1e293b"/>
+                      <path d="M56 27L65 7L47 19Z" fill="#facc15" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+                      <path d="M65 7L58 11.8L61.5 17Z" fill="#1e293b"/>
+                      <!-- Head -->
+                      <circle cx="38" cy="40" r="22" fill="#fde047" stroke="#1e293b" stroke-width="2.6"/>
+                      <ellipse cx="32" cy="24" rx="8" ry="3.5" fill="#fef9c3" opacity="0.7"/>
+                      <!-- Eyes -->
+                      <circle cx="29.5" cy="37" r="3.6" fill="#1e293b"/>
+                      <circle cx="28.3" cy="35.7" r="1.3" fill="#ffffff"/>
+                      <circle cx="46.5" cy="37" r="3.6" fill="#1e293b"/>
+                      <circle cx="45.3" cy="35.7" r="1.3" fill="#ffffff"/>
+                      <!-- Cheeks -->
+                      <circle cx="22.5" cy="44.5" r="4.5" fill="#fb7185"/>
+                      <circle cx="53.5" cy="44.5" r="4.5" fill="#fb7185"/>
+                      <!-- Nose & Smile -->
+                      <path d="M37 40.5L38 41.8L39 40.5" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+                      <path d="M33.5 45C35 47.6 37 47.6 38 45.5C39 47.6 41 47.6 42.5 45" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div id="buddyHeadline" class="companion-title">皮卡分析師就緒！正在監控 OKX 即時盤面</div>
+                    <div id="buddySub" class="companion-desc">點擊下方任一幣種即可展開互動式 K 線圖、EMA200 結構與止盈止損守衛。</div>
+                  </div>
                 </div>
-                <div>
-                  <div id="buddyHeadline" class="companion-title">皮卡分析師就緒！正在監控 OKX 即時盤面</div>
-                  <div id="buddySub" class="companion-desc">點擊下方任一幣種即可展開互動式 K 線圖、EMA200 結構與止盈止損守衛。</div>
+                <div class="companion-actions">
+                  <button id="runCloudBtn" class="btn btn-gold btn-sm" onclick="runCloudCycle()">
+                    <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    用自有 API 分析
+                  </button>
+                  <button class="btn btn-sm" onclick="switchTab('settings')">金鑰設定</button>
                 </div>
               </div>
-              <div class="companion-actions">
-                <button id="runCloudBtn" class="btn btn-gold btn-sm" onclick="runCloudCycle()">用自有 API 分析</button>
-                <button class="btn btn-sm" onclick="switchTab('settings')">金鑰設定</button>
+              <div id="heroPulseStrip" class="hero-pulse-strip">
+                <span class="badge badge-neutral mono">雷達掃描中...</span>
               </div>
             </div>
 
             <div class="kpi-grid-2x2">
-              <div class="kpi-card" style="--accent: var(--poke-gold);">
-                <div class="kpi-label">總資產淨值 (Total Equity)</div>
-                <div id="kpiEquity" class="kpi-value">--</div>
+              <div class="kpi-card" style="--accent: var(--poke-gold); --accent-soft: var(--poke-gold-bg);">
+                <div class="kpi-head">
+                  <div>
+                    <div class="kpi-label">總資產淨值 (Total Equity)</div>
+                    <div id="kpiEquity" class="kpi-value">--</div>
+                  </div>
+                  <div class="kpi-icon-badge" aria-hidden="true">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+                  </div>
+                </div>
                 <div id="kpiEquitySub" class="kpi-sub">USDT ・ SPOT 現貨</div>
               </div>
-              <div class="kpi-card" style="--accent: var(--poke-water);">
-                <div class="kpi-label">可用現金儲備 (Available)</div>
-                <div id="kpiCash" class="kpi-value">--</div>
+
+              <div class="kpi-card" style="--accent: var(--poke-water); --accent-soft: var(--poke-water-bg);">
+                <div class="kpi-head">
+                  <div>
+                    <div class="kpi-label">可用現金儲備 (Available)</div>
+                    <div id="kpiCash" class="kpi-value">--</div>
+                  </div>
+                  <div class="kpi-icon-badge" aria-hidden="true">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.8 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.2 0-2.2-.5-2.7-1.5"/><path d="M12 6v2m0 8v2"/></svg>
+                  </div>
+                </div>
                 <div id="kpiCashSub" class="kpi-sub">現金佔比 --%</div>
-                <div class="mini-bar"><div id="cashBarFill" class="mini-bar-fill" style="width: 100%;"></div></div>
+                <div class="mini-bar" title="黃線標記為硬風控最低現金緩衝門檻">
+                  <div id="cashBarFill" class="mini-bar-fill" style="width: 100%;"></div>
+                  <div id="cashReserveMarker" class="reserve-marker" style="left: 25%;"></div>
+                </div>
               </div>
-              <div class="kpi-card" style="--accent: var(--poke-grass);">
-                <div class="kpi-label">今日損益 (Daily PnL)</div>
-                <div id="kpiPnl" class="kpi-value">--</div>
+
+              <div class="kpi-card" style="--accent: var(--poke-grass); --accent-soft: var(--poke-grass-bg);">
+                <div class="kpi-head">
+                  <div>
+                    <div class="kpi-label">今日損益 (Daily PnL)</div>
+                    <div id="kpiPnl" class="kpi-value">--</div>
+                  </div>
+                  <div class="kpi-icon-badge" aria-hidden="true">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                  </div>
+                </div>
                 <div id="kpiPnlSub" class="kpi-sub">起始淨值 --</div>
               </div>
-              <div class="kpi-card" style="--accent: var(--poke-psychic);">
-                <div class="kpi-label">自動巡檢與守衛排程</div>
-                <div id="kpiEngine" class="kpi-value" style="font-size: 16px; padding-top: 3px;">--</div>
+
+              <div class="kpi-card" style="--accent: var(--poke-psychic); --accent-soft: var(--poke-psychic-bg);">
+                <div class="kpi-head">
+                  <div>
+                    <div class="kpi-label">自動巡檢與守衛排程</div>
+                    <div id="kpiEngine" class="kpi-value" style="font-size: 16.5px; padding-top: 3px;">--</div>
+                  </div>
+                  <div class="kpi-icon-badge" aria-hidden="true">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-4"/><circle cx="12" cy="12" r="2"/></svg>
+                  </div>
+                </div>
                 <div id="kpiEngineSub" class="kpi-sub">--</div>
               </div>
             </div>
@@ -1563,31 +2416,49 @@
               <span id="donutPosBadge" class="badge badge-neutral mono">100% 現金</span>
             </div>
             <div class="donut-wrap" id="donutChartWrap">
-              <div class="empty-state">載入資產配置中...</div>
+              <div class="skeleton-stack" style="width:100%;">
+                <div class="skeleton-line" style="width:72%;"></div>
+                <div class="skeleton-line" style="width:90%;"></div>
+                <div class="skeleton-line" style="width:60%;"></div>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Live OKX Watchlist (Compact 7-Column Table, zero overflow at 900px) -->
-        <section class="card">
+        <!-- Live OKX Watchlist (Dual View: Table + Pokédex Cards) -->
+        <section id="marketsCardSection" class="card">
           <div class="card-header">
             <div>
               <div class="card-title">
                 <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                 OKX 中長線雙週期行情與結構指標
-                <span id="barBadge" class="badge badge-paper mono">主: 1D</span>
-                <span id="swingBarBadge" class="badge badge-demo mono">副: 4H</span>
+                <span id="barBadge" class="badge terminal-tag mono">主: 1D</span>
+                <span id="swingBarBadge" class="badge terminal-tag mono">副: 4H</span>
               </div>
-              <div class="card-sub">點擊任一幣種列或「K 線」按鈕，即可開啟互動式 K 線抽屜與設定止盈止損守衛</div>
+              <div class="card-sub">點擊任一幣種列／卡牌或「K 線」，即可展開高解析互動 K 線抽屜與止盈止損守衛</div>
             </div>
-            <button class="btn btn-sm" onclick="loadMarkets()">更新行情</button>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+              <div class="segmented-switch" role="group" aria-label="行情視圖切換">
+                <button type="button" id="viewModeTableBtn" class="seg-btn active" onclick="setMarketViewMode('table')">
+                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                  列表模式
+                </button>
+                <button type="button" id="viewModeCardsBtn" class="seg-btn" onclick="setMarketViewMode('cards')">
+                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                  圖鑑卡牌
+                </button>
+              </div>
+              <button class="btn btn-sm" onclick="loadMarkets()">更新行情</button>
+            </div>
           </div>
+
           <div class="table-wrap">
             <table class="markets-table">
               <thead>
                 <tr>
                   <th>交易對</th>
                   <th>現價 / 24H</th>
+                  <th>30期走勢</th>
                   <th>主週期 / EMA200</th>
                   <th>副週期共振</th>
                   <th>主週期 RSI(14)</th>
@@ -1596,10 +2467,19 @@
                 </tr>
               </thead>
               <tbody id="marketsBody">
-                <tr><td colspan="7" class="empty-state">正在從 OKX 掃描中長線雙週期結構與 EMA200 指標...</td></tr>
+                <tr>
+                  <td colspan="8">
+                    <div class="skeleton-stack">
+                      <div class="skeleton-line" style="width:94%;"></div>
+                      <div class="skeleton-line" style="width:86%;"></div>
+                      <div class="skeleton-line" style="width:91%;"></div>
+                    </div>
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
+          <div id="marketsCardGrid" class="markets-card-grid"></div>
         </section>
 
         <!-- Open Spot Positions & Active TP/SL Guards -->
@@ -1632,7 +2512,19 @@
                 </tr>
               </thead>
               <tbody id="positionsBody">
-                <tr><td colspan="7" class="empty-state">目前全是 USDT 現金，尚無現貨持倉。可透過 K 線抽屜或沙盒進場。</td></tr>
+                <tr>
+                  <td colspan="7">
+                    <div class="empty-state">
+                      <svg width="46" height="46" viewBox="0 0 64 64" fill="none" opacity="0.65">
+                        <circle cx="32" cy="32" r="27" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4"/>
+                        <path d="M5 32H59" stroke="currentColor" stroke-width="2.5"/>
+                        <circle cx="32" cy="32" r="8" fill="var(--surface)" stroke="currentColor" stroke-width="2.5"/>
+                      </svg>
+                      <div class="empty-title">目前全是 USDT 現金，尚無現貨持倉</div>
+                      <div class="empty-sub">點擊上方幣種進入 K 線圖鑑分析結構，或使用訓練場沙盒進行模擬建倉。</div>
+                    </div>
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -1640,13 +2532,16 @@
       </section>
 
       <!-- ==================================================================
-           TAB 2: AI 決策圖鑑 (DECISIONS & SANDBOX)
+           TAB 2: AI 決策圖鑑 (DECISIONS & ORDER TICKET SANDBOX)
            ================================================================== -->
       <section id="tab-decisions" class="tab-panel">
         <div class="split-2">
           <section class="card">
             <div class="card-header">
-              <div class="card-title">AI 決策與硬風控審計圖鑑</div>
+              <div class="card-title">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                AI 決策與硬風控審計圖鑑
+              </div>
               <div class="filter-pills">
                 <button class="pill-btn active" onclick="setDecisionFilter('all', this)">全部</button>
                 <button class="pill-btn" onclick="setDecisionFilter('approved', this)">通過</button>
@@ -1664,11 +2559,20 @@
           <section class="card" style="position: sticky; top: 18px;">
             <div class="card-header">
               <div>
-                <div class="card-title">訓練場沙盒（測試風控與模擬下單）</div>
+                <div class="card-title">
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+                  訓練場沙盒委託單（Order Ticket）
+                </div>
                 <div class="card-sub">送出每筆決策都會 100% 經過硬風控檢查（含唯讀阻擋與人工審批閘門）</div>
               </div>
             </div>
             <div class="card-body">
+              <div class="ticket-action-group" role="group" aria-label="快捷交易動作">
+                <button type="button" class="ticket-act-btn active" data-act="BUY" onclick="setTicketAction('BUY')">BUY 買入</button>
+                <button type="button" class="ticket-act-btn" data-act="SELL" onclick="setTicketAction('SELL')">SELL 賣出</button>
+                <button type="button" class="ticket-act-btn" data-act="HOLD" onclick="setTicketAction('HOLD')">HOLD 觀望</button>
+              </div>
+
               <div class="grid-2">
                 <div class="field">
                   <label>交易對</label>
@@ -1680,7 +2584,7 @@
                 </div>
                 <div class="field">
                   <label>交易動作</label>
-                  <select id="test_action">
+                  <select id="test_action" onchange="syncTicketButtons()">
                     <option value="BUY">BUY 買入</option>
                     <option value="SELL">SELL 賣出</option>
                     <option value="HOLD">HOLD 觀望</option>
@@ -1695,6 +2599,15 @@
                   <input id="test_conf" type="number" value="0.78" step="0.05" min="0" max="1" />
                 </div>
               </div>
+
+              <div class="quick-add-row" style="margin-top: 8px;">
+                <span style="font-size: 11px; color: var(--muted); font-weight: 700;">快捷金額：</span>
+                <button type="button" class="pill-btn mono" onclick="setTicketAmount(50)">$50</button>
+                <button type="button" class="pill-btn mono" onclick="setTicketAmount(100)">$100</button>
+                <button type="button" class="pill-btn mono" onclick="setTicketAmount(200)">$200</button>
+                <button type="button" class="pill-btn mono" onclick="setTicketAmount(300)">$300</button>
+              </div>
+
               <div class="field" style="margin-top: 10px;">
                 <label>分析理由（將記錄至決策圖鑑）</label>
                 <textarea id="test_reason">訓練場沙盒測試：確認硬風控護欄與人工審批／下單流程。</textarea>
@@ -1798,7 +2711,7 @@
           </div>
         </section>
 
-        <!-- 3 Pokémon Risk Personality Presets -->
+        <!-- 3 Pokémon Elemental Risk Personality Presets -->
         <section class="card">
           <div class="card-header">
             <div>
@@ -1810,27 +2723,57 @@
           <div class="card-body">
             <div class="grid-3">
               <button type="button" class="preset-card" onclick="applyRiskPreset('conservative', this)">
-                <div class="preset-head">
-                  <span>傑尼龜・長線價值定投派</span>
-                  <span class="badge badge-demo">數週～數月</span>
+                <div class="preset-top">
+                  <div class="preset-crest" style="background: var(--poke-water-bg); color: var(--poke-water);">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                  </div>
+                  <div class="preset-head">
+                    <span>傑尼龜・價值定投派</span>
+                    <span class="badge badge-demo">數週～數月</span>
+                  </div>
                 </div>
-                <div class="preset-desc">單筆 200 USDT・單幣上限 25%・現金緩衝 40%・每日最多 2 筆・冷卻 12 小時・信心 ≥ 0.78</div>
+                <div class="preset-desc">穩健龜殼防禦：保留高比例現金緩衝，專注極低換手率的日線左側價值區分批建倉。</div>
+                <div class="preset-stats">
+                  <div class="preset-stat-cell"><span class="preset-stat-k">單筆上限</span><span class="preset-stat-v">200U</span></div>
+                  <div class="preset-stat-cell"><span class="preset-stat-k">現金緩衝</span><span class="preset-stat-v">≥ 40%</span></div>
+                  <div class="preset-stat-cell"><span class="preset-stat-k">信心門檻</span><span class="preset-stat-v">0.78</span></div>
+                </div>
               </button>
 
               <button type="button" class="preset-card" onclick="applyRiskPreset('balanced', this)">
-                <div class="preset-head">
-                  <span>皮卡丘・中長線波段平衡派</span>
-                  <span class="badge badge-paper">數日～數週・推薦</span>
+                <div class="preset-top">
+                  <div class="preset-crest" style="background: var(--poke-gold-bg); color: var(--poke-gold);">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  </div>
+                  <div class="preset-head">
+                    <span>皮卡丘・波段平衡派</span>
+                    <span class="badge badge-paper">推薦均衡</span>
+                  </div>
                 </div>
-                <div class="preset-desc">單筆 300 USDT・單幣上限 35%・現金緩衝 25%・每日最多 3 筆・冷卻 4 小時・信心 ≥ 0.72</div>
+                <div class="preset-desc">電光攻守平衡：1D EMA200 定多空方向＋4H 回踩出手，兼具資金安全與波段效率。</div>
+                <div class="preset-stats">
+                  <div class="preset-stat-cell"><span class="preset-stat-k">單筆上限</span><span class="preset-stat-v">300U</span></div>
+                  <div class="preset-stat-cell"><span class="preset-stat-k">現金緩衝</span><span class="preset-stat-v">≥ 25%</span></div>
+                  <div class="preset-stat-cell"><span class="preset-stat-k">信心門檻</span><span class="preset-stat-v">0.72</span></div>
+                </div>
               </button>
 
               <button type="button" class="preset-card" onclick="applyRiskPreset('aggressive', this)">
-                <div class="preset-head">
-                  <span>噴火龍・強趨勢集中波段派</span>
-                  <span class="badge badge-fire">主升段進攻</span>
+                <div class="preset-top">
+                  <div class="preset-crest" style="background: var(--poke-red-bg); color: var(--poke-red);">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c.5 3.5-2 5.5-2 8.5 0 1.8 1.2 3 2.5 3.5-.3-2.5 1.5-4.5 3.5-6.5 2 2.5 3 5 3 7.5a7 7 0 1 1-14 0c0-4 3-7.5 7-13z"/></svg>
+                  </div>
+                  <div class="preset-head">
+                    <span>噴火龍・強趨勢進攻</span>
+                    <span class="badge badge-fire">主升段進攻</span>
+                  </div>
                 </div>
-                <div class="preset-desc">單筆 500 USDT・單幣上限 50%・現金緩衝 15%・每日最多 5 筆・冷卻 2 小時・信心 ≥ 0.68</div>
+                <div class="preset-desc">烈焰趨勢集中：允許較高單幣倉位與單筆額度，適合明確牛市突破主升段操作。</div>
+                <div class="preset-stats">
+                  <div class="preset-stat-cell"><span class="preset-stat-k">單筆上限</span><span class="preset-stat-v">500U</span></div>
+                  <div class="preset-stat-cell"><span class="preset-stat-k">現金緩衝</span><span class="preset-stat-v">≥ 15%</span></div>
+                  <div class="preset-stat-cell"><span class="preset-stat-k">信心門檻</span><span class="preset-stat-v">0.68</span></div>
+                </div>
               </button>
             </div>
           </div>
@@ -1968,29 +2911,41 @@
           <div class="card-header">
             <div>
               <div class="card-title">1. 本機安全護盾總覽（Local Security Shield）</div>
-              <div class="card-sub">即時監控本機迴路防護、CSRF 驗證、macOS Keychain 金鑰保險庫與本機 PIN 鎖狀態</div>
+              <div class="card-sub">即時監控本機迴路防護、CSRF 驗證、系統金鑰保險庫與本機 PIN 鎖狀態</div>
             </div>
             <button type="button" id="secLockNowBtn" class="btn btn-sm" style="display: none;" onclick="lockConsole()">立即鎖定面板</button>
           </div>
           <div class="card-body">
             <div class="grid-4">
               <div class="shield-tile">
-                <div class="shield-tile-label">127.0.0.1 + CSRF</div>
+                <div class="shield-tile-head">
+                  <div class="shield-tile-label">127.0.0.1 + CSRF</div>
+                  <svg class="ico" style="color:var(--poke-grass);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
                 <div id="secLocalCsrfBadge" class="shield-tile-val"><span class="badge badge-neutral">檢查中...</span></div>
                 <div id="secLocalCsrfSub" class="shield-tile-sub">Origin 驗證 ＋ X-CSRF-Token</div>
               </div>
               <div class="shield-tile">
-                <div class="shield-tile-label">macOS Keychain 狀態</div>
+                <div class="shield-tile-head">
+                  <div class="shield-tile-label">系統金鑰保險庫</div>
+                  <svg class="ico" style="color:var(--poke-gold);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                </div>
                 <div id="secKeychainBadge" class="shield-tile-val"><span class="badge badge-neutral">檢查中...</span></div>
                 <div id="secKeychainSub" class="shield-tile-sub">偵測中...</div>
               </div>
               <div class="shield-tile">
-                <div class="shield-tile-label">本機 PIN 鎖</div>
+                <div class="shield-tile-head">
+                  <div class="shield-tile-label">本機 PIN 鎖</div>
+                  <svg class="ico" style="color:var(--poke-water);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
                 <div id="secPinBadge" class="shield-tile-val"><span class="badge badge-neutral">檢查中...</span></div>
                 <div id="secPinSub" class="shield-tile-sub">PBKDF2-HMAC-SHA256 雜湊保護</div>
               </div>
               <div class="shield-tile">
-                <div class="shield-tile-label">實盤人工審批閘門</div>
+                <div class="shield-tile-head">
+                  <div class="shield-tile-label">實盤人工審批閘門</div>
+                  <svg class="ico" style="color:var(--poke-psychic);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                </div>
                 <div id="secApprovalBadge" class="shield-tile-val"><span class="badge badge-neutral">檢查中...</span></div>
                 <div id="secApprovalSub" class="shield-tile-sub">實盤強制 AI 起草 → 人工確認</div>
               </div>
@@ -2045,7 +3000,7 @@
                 2. OKX 多組金鑰槽位管理器（Key Profiles）
                 <span id="profileCountBadge" class="badge badge-neutral">0 個槽位</span>
               </div>
-              <div class="card-sub">安全並存 2 組以上 OKX 金鑰（「實盤唯讀看盤」＋「模擬道館」＋「實盤子帳戶」），明文機密僅存於系統 Keychain</div>
+              <div class="card-sub">安全並存 2 組以上 OKX 金鑰（「實盤唯讀看盤」＋「模擬道館」＋「實盤子帳戶」），明文機密僅存於系統金鑰保險庫</div>
             </div>
             <button type="button" class="btn btn-sm" onclick="loadProfiles()">重新整理槽位</button>
           </div>
@@ -2058,7 +3013,7 @@
               <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;">
                 <div>
                   <strong id="profileFormTitle" style="font-size: 14px;">新增／更新 OKX 金鑰槽位</strong>
-                  <div id="profileFormSub" style="font-size: 12px; color: var(--muted);">API Key / Secret / Passphrase 皆直接寫入本機 Keychain，不落盤明文；編輯時留空即保留原金鑰。</div>
+                  <div id="profileFormSub" style="font-size: 12px; color: var(--muted);">API Key / Secret / Passphrase 皆直接寫入本機保險庫，不落盤明文；編輯時留空即保留原金鑰。</div>
                 </div>
                 <button type="button" id="cancelEditProfileBtn" class="btn btn-sm" style="display: none;" onclick="resetProfileForm()">取消編輯</button>
               </div>
@@ -2138,7 +3093,7 @@
               </div>
 
               <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
-                <button type="button" id="saveProfileBtn" class="btn btn-gold" onclick="saveProfile()">存入 Keychain 槽位</button>
+                <button type="button" id="saveProfileBtn" class="btn btn-gold" onclick="saveProfile()">存入金鑰保險庫槽位</button>
                 <button type="button" class="btn" onclick="resetProfileForm()">清空表單</button>
               </div>
             </div>
@@ -2148,7 +3103,7 @@
               <ol>
                 <li><strong>建立獨立交易子帳戶（資金隔離）：</strong>登入 OKX → 帳戶 → 子帳戶 → 建立專用中長線交易子帳戶，只劃轉願意承擔波段風險的 USDT，主帳戶大額資產完全隔離。</li>
                 <li><strong>拆分兩組 API Key（最小權限原則）：</strong>第 1 組申請<strong>「唯讀（Read Only）」</strong>金鑰存入本頁 <code>read_only</code> 槽位用於日常看盤與 AI 分析；第 2 組僅針對交易子帳戶勾選<strong>「讀取＋交易（Trade）」</strong>，<strong>嚴禁勾選提幣（Withdraw）</strong>並建議綁定固定 IP 白名單。</li>
-                <li><strong>啟用本機 PIN 鎖 ＋ 人工審批閘門：</strong>所有金鑰皆存放於系統 Keychain（不留明文於 <code>.env</code>）；在 <code>okx_live</code> 模式下系統會自動鎖定人工審批，每筆買賣皆須由你在總覽頁親自點擊確認後才會送往 OKX。</li>
+                <li><strong>啟用本機 PIN 鎖 ＋ 人工審批閘門：</strong>所有金鑰皆存放於系統金鑰保險庫（不留明文於 <code>.env</code>）；在 <code>okx_live</code> 模式下系統會自動鎖定人工審批，每筆買賣皆須由你在總覽頁親自點擊確認後才會送往 OKX。</li>
               </ol>
             </details>
           </div>
@@ -2336,6 +3291,7 @@
     <aside class="kline-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerSymbolTitle">
       <div class="drawer-head">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span id="drawerCoinAvatar"></span>
           <strong id="drawerSymbolTitle" style="font-size: 18px; letter-spacing: -0.3px;">BTC-USDT</strong>
           <span id="drawerLivePrice" class="mono" style="font-size: 16px; font-weight: 800;">--</span>
           <span id="drawerChangeBadge" class="badge badge-neutral mono">--</span>
@@ -2480,9 +3436,11 @@
 
     let activeTab = "overview";
     let decisionFilter = "all";
+    let marketViewMode = localStorage.getItem("poketrade_market_view") || "table";
     let riskFormDirty = false;
     let settingsDirty = false;
     let draftWatchlist = ["BTC-USDT", "ETH-USDT", "SOL-USDT"];
+    let equityChartCache = [];
 
     /* K-Line Drawer State */
     let drawerSymbol = "";
@@ -2516,7 +3474,7 @@
       }
     }
 
-    /* ================= Tab Navigation ================= */
+    /* ================= Tab Navigation & Keyboard Shortcuts ================= */
     function switchTab(tab) {
       activeTab = tab;
       document.querySelectorAll(".side-nav-btn, .nav-tab").forEach(btn => {
@@ -2533,13 +3491,36 @@
       }
     }
 
-    /* ================= Helpers ================= */
+    document.addEventListener("keydown", e => {
+      const klineOpen = document.getElementById("klineDrawerBackdrop")?.classList.contains("show");
+      if (e.key === "Escape" && klineOpen) {
+        closeChartDrawer();
+        return;
+      }
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (klineOpen) return;
+      if (document.getElementById("pinModal")?.classList.contains("show")) return;
+      if (document.getElementById("liveActivateModal")?.classList.contains("show")) return;
+
+      const map = { "1": "overview", "2": "decisions", "3": "risk", "4": "settings" };
+      if (map[e.key]) switchTab(map[e.key]);
+    });
+
+    /* ================= Helpers & Custom Visual Renderers ================= */
     function showToast(msg, type = "info") {
       const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.className = "toast show " + type;
+      const ico = type === "success"
+        ? `<svg class="ico" style="color:var(--poke-grass);margin-top:2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>`
+        : (type === "error"
+          ? `<svg class="ico" style="color:var(--poke-red);margin-top:2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`
+          : `<svg class="ico" style="color:var(--poke-water);margin-top:2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`);
+      el.className = "toast " + type;
+      el.innerHTML = `${ico}<div style="flex:1;">${escapeHtml(msg)}</div><div class="toast-bar"></div>`;
+      void el.offsetWidth;
+      el.classList.add("show");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { el.className = "toast"; }, 4500);
+      window.__toastTimer = setTimeout(() => { el.classList.remove("show"); }, 4500);
     }
 
     function fmtNum(n, d = 2) {
@@ -2606,6 +3587,72 @@
       if (t === "live_trade" || mode === "okx_live") return { label: "實盤子帳戶", badgeClass: "badge-live" };
       if (t === "demo" || mode === "okx_demo") return { label: "模擬道館", badgeClass: "badge-demo" };
       return { label: "紙上訓練場", badgeClass: "badge-paper" };
+    }
+
+    /* Custom Inline Vector Coin Avatars */
+    function renderCoinAvatar(symbol) {
+      const base = String(symbol || "BTC").split("-")[0].toUpperCase();
+      const styles = {
+        BTC: { bg: "linear-gradient(135deg,#f7931a,#fbbf24)", fg: "#fff", glyph: "₿" },
+        ETH: { bg: "linear-gradient(135deg,#6366f1,#38bdf8)", fg: "#fff", glyph: "Ξ" },
+        SOL: { bg: "linear-gradient(135deg,#9945ff,#14f195)", fg: "#090e1a", glyph: "◎" },
+        OKB: { bg: "linear-gradient(135deg,#1e293b,#475569)", fg: "#f8fafc", glyph: "❖" },
+        BNB: { bg: "linear-gradient(135deg,#f3ba2f,#eab308)", fg: "#1c1917", glyph: "◆" },
+        XRP: { bg: "linear-gradient(135deg,#0284c7,#38bdf8)", fg: "#fff", glyph: "✕" },
+        DOGE: { bg: "linear-gradient(135deg,#d97706,#fde047)", fg: "#1c1917", glyph: "Ð" },
+      };
+      const st = styles[base] || {
+        bg: "linear-gradient(135deg,var(--poke-psychic),var(--poke-water))",
+        fg: "#fff",
+        glyph: base.slice(0, 2),
+      };
+      const fontSize = st.glyph.length > 1 ? "11px" : "15px";
+      return `<span class="coin-avatar mono" style="background:${st.bg};color:${st.fg};font-weight:900;font-size:${fontSize};box-shadow:0 4px 12px rgba(0,0,0,0.22);">${escapeHtml(st.glyph)}</span>`;
+    }
+
+    /* Smooth 30-Bar Sparkline SVG */
+    function renderSparklineSvg(points, isUp, width = 94, height = 30) {
+      const pts = (points || []).map(Number).filter(Number.isFinite);
+      if (pts.length < 2) {
+        return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><line x1="2" y1="${height / 2}" x2="${width - 2}" y2="${height / 2}" stroke="var(--border-strong)" stroke-dasharray="3 3" stroke-width="1.5"/></svg>`;
+      }
+      const min = Math.min(...pts);
+      const max = Math.max(...pts);
+      const span = Math.max(max - min, Math.abs(max) * 0.0005, 1e-9);
+      const padX = 3, padY = 4;
+      const w = width - padX * 2;
+      const h = height - padY * 2;
+      const coords = pts.map((v, i) => [
+        padX + (i / (pts.length - 1)) * w,
+        padY + h - ((v - min) / span) * h,
+      ]);
+      const dLine = coords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+      const last = coords[coords.length - 1];
+      const dArea = `${dLine} L${last[0].toFixed(1)},${(height - 1).toFixed(1)} L${coords[0][0].toFixed(1)},${(height - 1).toFixed(1)} Z`;
+      const stroke = isUp ? "var(--poke-grass)" : "var(--poke-red)";
+      const uid = `sp_${Math.random().toString(36).slice(2, 8)}`;
+      return `
+        <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="display:block;overflow:visible;" aria-hidden="true">
+          <defs>
+            <linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${stroke}" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="${stroke}" stop-opacity="0.01"/>
+            </linearGradient>
+          </defs>
+          <path d="${dArea}" fill="url(#${uid})"/>
+          <path d="${dLine}" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.6" fill="${stroke}"/>
+        </svg>
+      `;
+    }
+
+    function setMarketViewMode(mode) {
+      marketViewMode = mode === "cards" ? "cards" : "table";
+      localStorage.setItem("poketrade_market_view", marketViewMode);
+      const sec = document.getElementById("marketsCardSection");
+      if (sec) sec.classList.toggle("markets-view-cards", marketViewMode === "cards");
+      document.getElementById("viewModeTableBtn")?.classList.toggle("active", marketViewMode === "table");
+      document.getElementById("viewModeCardsBtn")?.classList.toggle("active", marketViewMode === "cards");
     }
 
     /* ================= API Client (CSRF + 401 Lock Handling) ================= */
@@ -2698,7 +3745,7 @@
       const kcEl = document.getElementById("secKeychainBadge");
       const kcSub = document.getElementById("secKeychainSub");
       kcEl.innerHTML = sec.keychain_available
-        ? `<span class="badge badge-grass">Keychain 就緒</span>`
+        ? `<span class="badge badge-grass">系統金鑰庫就緒</span>`
         : `<span class="badge badge-paper">本地加密金庫</span>`;
       kcSub.textContent = sec.keychain_backend || "系統金鑰保險庫";
 
@@ -2846,7 +3893,10 @@
       try {
         const data = await api("/api/status");
         currentStatus = data;
+        const clock = document.getElementById("lastSyncClock");
+        if (clock) clock.textContent = new Date().toLocaleTimeString("zh-TW", { hour12: false });
         renderStatus(data);
+        renderHeroPulseStrip();
       } catch (err) {
         if (err.status !== 401) showToast("讀取狀態失敗：" + err.message, "error");
       }
@@ -2858,10 +3908,11 @@
         const data = await api("/api/markets");
         currentMarkets = data.markets || [];
         renderMarkets(currentMarkets);
+        renderHeroPulseStrip();
       } catch (err) {
         if (err.status !== 401) {
           document.getElementById("marketsBody").innerHTML =
-            `<tr><td colspan="7" class="empty-state down">行情載入失敗：${escapeHtml(err.message)}</td></tr>`;
+            `<tr><td colspan="8" class="empty-state down">行情載入失敗：${escapeHtml(err.message)}</td></tr>`;
         }
       }
     }
@@ -2889,6 +3940,37 @@
       }
     }
 
+    function renderHeroPulseStrip() {
+      const strip = document.getElementById("heroPulseStrip");
+      if (!strip) return;
+      const total = currentMarkets.length;
+      const bullCount = currentMarkets.filter(m => m.indicators?.trend_label === "BULLISH").length;
+      const avgRsi = total
+        ? currentMarkets.reduce((acc, m) => acc + Number(m.indicators?.rsi_14 || 50), 0) / total
+        : 0;
+      const guardsActive = (currentStatus?.position_guards || []).filter(g => g.enabled).length;
+      const syncStr = document.getElementById("lastSyncClock")?.textContent || "--:--:--";
+
+      strip.innerHTML = `
+        <div class="pulse-cell">
+          <span class="pulse-k">多頭共振</span>
+          <span class="pulse-v ${bullCount > 0 ? "up" : ""}">${bullCount} / ${total || "-"} 檔</span>
+        </div>
+        <div class="pulse-cell">
+          <span class="pulse-k">市場平均 RSI</span>
+          <span class="pulse-v">${total ? fmtNum(avgRsi, 1) : "--"}</span>
+        </div>
+        <div class="pulse-cell">
+          <span class="pulse-k">啟用中守衛</span>
+          <span class="pulse-v">${guardsActive} 組</span>
+        </div>
+        <div class="pulse-cell">
+          <span class="pulse-k">最後同步</span>
+          <span class="pulse-v">${escapeHtml(syncStr)}</span>
+        </div>
+      `;
+    }
+
     /* ================= Render Status, Donut Chart, Smart Equity, Positions & Guards ================= */
     function renderStatus(s) {
       const roMode = Boolean(s.risk?.read_only_mode);
@@ -2897,6 +3979,8 @@
         const el = document.getElementById(id);
         if (el) el.setAttribute("fill", coreColor);
       });
+      const lens = document.getElementById("pokedexLens");
+      if (lens) lens.classList.toggle("alert", Boolean(s.kill_switch));
 
       const ap = s.active_profile || null;
       const tierInfo = getTierPresentation(
@@ -2985,6 +4069,9 @@
       document.getElementById("kpiCash").textContent = fmtNum(acc.available_usdt, 2);
       document.getElementById("kpiCashSub").textContent = `現金佔比 ${fmtNum(cashPct, 1)}%`;
       document.getElementById("cashBarFill").style.width = `${Math.max(0, Math.min(100, cashPct))}%`;
+      const reservePct = Math.round(Number(s.risk?.min_cash_reserve_pct ?? 0.25) * 100);
+      const reserveMarker = document.getElementById("cashReserveMarker");
+      if (reserveMarker) reserveMarker.style.left = `${Math.max(0, Math.min(100, reservePct))}%`;
 
       const pnlEl = document.getElementById("kpiPnl");
       const sign = acc.daily_pnl_usdt >= 0 ? "+" : "";
@@ -3052,7 +4139,7 @@
       const positions = (acc?.positions || []).filter(p => Number(p.market_value_usdt) > 0.01);
       const cashPct = Math.min(100, (cash / total) * 100);
 
-      badge.textContent = `${fmtNum(cashPct, 0)}% 現金`;
+      badge.textContent = `${fmtNum(cashPct, 0)}% CASH`;
       badge.className = cashPct >= minCashPct ? "badge badge-demo mono" : "badge badge-fire mono";
 
       const palette = ["#facc15", "#a78bfa", "#34d399", "#fb7185", "#f97316"];
@@ -3066,35 +4153,60 @@
         })),
       ];
 
-      const R = 50, C = 2 * Math.PI * R;
+      const R = 60, C = 2 * Math.PI * R;
       let offset = 0;
       const rings = slices.map(sl => {
-        const dash = (sl.pct / 100) * C;
+        const dashRaw = (sl.pct / 100) * C;
+        const dash = slices.length > 1 ? Math.max(0, dashRaw - 2.5) : dashRaw;
         const gap = Math.max(0, C - dash);
-        const seg = `<circle cx="66" cy="66" r="${R}" fill="none" stroke="${sl.color}" stroke-width="16" stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 66 66)"><title>${escapeHtml(sl.label)}: ${fmtNum(sl.value, 2)} USDT (${fmtNum(sl.pct, 1)}%)</title></circle>`;
-        offset += dash;
+        const seg = `<circle cx="82" cy="82" r="${R}" fill="none" stroke="${sl.color}" stroke-width="15" stroke-linecap="butt" stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 82 82)" filter="url(#donutGlow)"><title>${escapeHtml(sl.label)}: ${fmtNum(sl.value, 2)} USDT (${fmtNum(sl.pct, 1)}%)</title></circle>`;
+        offset += dashRaw;
         return seg;
       }).join("");
 
       const legendHtml = slices.map(sl => `
         <div class="donut-row">
-          <span class="donut-row-left">
-            <span class="donut-swatch" style="background:${sl.color};"></span>
-            ${escapeHtml(sl.label)}
-          </span>
-          <span class="mono" style="color: var(--text-secondary);">${fmtNum(sl.pct, 1)}%</span>
+          <div class="donut-row-top">
+            <span class="donut-row-left">
+              <span class="donut-swatch" style="background:${sl.color};box-shadow:0 0 8px ${sl.color};"></span>
+              ${escapeHtml(sl.label)}
+            </span>
+            <span class="mono" style="color: var(--text-secondary); font-weight:700;">${fmtNum(sl.value, 0)}U · ${fmtNum(sl.pct, 1)}%</span>
+          </div>
+          <div class="donut-mini-track">
+            <div class="donut-mini-fill" style="width:${Math.max(2, Math.min(100, sl.pct))}%;background:${sl.color};"></div>
+          </div>
         </div>
       `).join("");
 
       wrap.innerHTML = `
-        <svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="資產配置圓環圖">
-          <circle cx="66" cy="66" r="${R}" fill="none" stroke="var(--border)" stroke-width="16"/>
+        <svg width="164" height="164" viewBox="0 0 164 164" role="img" aria-label="資產配置圓環圖">
+          <defs>
+            <filter id="donutGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-opacity="0.32"/>
+            </filter>
+          </defs>
+          <circle cx="82" cy="82" r="${R}" fill="none" stroke="var(--border)" stroke-width="15" opacity="0.45"/>
+          <circle cx="82" cy="82" r="46" fill="none" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 4" opacity="0.55"/>
           ${rings}
-          <text x="66" y="62" text-anchor="middle" fill="var(--muted)" font-size="10" font-weight="700">總淨值</text>
-          <text x="66" y="77" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="800" font-family="var(--mono)">${fmtNum(acc?.total_equity_usdt || 0, 0)}</text>
+          <text x="82" y="72" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="700">總淨值 USDT</text>
+          <text x="82" y="90" text-anchor="middle" fill="var(--text)" font-size="15" font-weight="800" font-family="var(--mono)">${fmtNum(acc?.total_equity_usdt || 0, 0)}</text>
+          <text x="82" y="106" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="var(--mono)">${positions.length} 檔持倉</text>
         </svg>
         <div class="donut-legend">${legendHtml}</div>
       `;
+    }
+
+    function buildSmoothPath(coords) {
+      if (coords.length < 2) return "";
+      let d = `M${coords[0][0].toFixed(1)},${coords[0][1].toFixed(1)}`;
+      for (let i = 0; i < coords.length - 1; i++) {
+        const [x0, y0] = coords[i];
+        const [x1, y1] = coords[i + 1];
+        const cx = ((x0 + x1) / 2).toFixed(1);
+        d += ` C${cx},${y0.toFixed(1)} ${cx},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
+      }
+      return d;
     }
 
     function renderEquitySmart(history, currentAccount) {
@@ -3103,38 +4215,47 @@
         .filter(p => Number.isFinite(Number(p.total_equity_usdt)))
         .sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
 
-      // Compact 1-line capsule when <= 1 snapshot (zero wasted empty box!)
       if (pts.length <= 1) {
         const eq = pts.length === 1 ? Number(pts[0].total_equity_usdt) : Number(currentAccount?.total_equity_usdt || 0);
         container.innerHTML = `
           <div class="equity-capsule">
-            <div style="display: flex; align-items: center; gap: 8px; font-size: 12.5px;">
-              <span class="badge badge-neutral mono">淨值曲線待展開</span>
-              <span style="color: var(--muted);">目前紀錄 <strong class="mono">${pts.length}</strong> 筆快照（${fmtNum(eq, 2)} USDT），下輪巡檢或成交後自動繪製走勢圖。</span>
+            <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 240px;">
+              <svg width="26" height="16" viewBox="0 0 26 16" fill="none" aria-hidden="true">
+                <path d="M1 12L7 7L12 10L19 4L25 2" stroke="var(--poke-water)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="25" cy="2" r="2" fill="var(--poke-grass)"/>
+              </svg>
+              <div style="font-size: 12px; color: var(--muted);">
+                <strong style="color: var(--text);">淨值快照 <span class="mono">${pts.length}</span> 筆</strong>
+                <span class="mono" style="margin: 0 4px;">·</span>
+                基準 <strong class="mono" style="color: var(--poke-water);">${fmtNum(eq, 2)} USDT</strong>
+                <span style="margin-left: 6px;">— 下輪巡檢或成交後自動展開曲線</span>
+              </div>
             </div>
+            <button type="button" class="btn btn-xs" onclick="refreshAll()">同步</button>
           </div>
         `;
         return;
       }
 
+      equityChartCache = pts;
       const eqVals = pts.map(p => Number(p.total_equity_usdt));
       const cashVals = pts.map(p => Number(p.available_usdt ?? p.total_equity_usdt));
       const delta = eqVals[eqVals.length - 1] - eqVals[0];
       const deltaPct = eqVals[0] > 0 ? (delta / eqVals[0] * 100) : 0;
       const isUp = delta >= 0;
-      const gradColor = isUp ? "#34d399" : "#f43f5e";
+      const gradColor = isUp ? "#34d399" : "#fb7185";
 
       const allVals = [...eqVals, ...cashVals];
       let yMin = Math.min(...allVals);
       let yMax = Math.max(...allVals);
       const span = yMax - yMin;
-      const pad = span > 0 ? span * 0.14 : Math.max(Math.abs(yMax) * 0.02, 10);
+      const pad = span > 0 ? span * 0.16 : Math.max(Math.abs(yMax) * 0.02, 10);
       yMin = Math.max(0, yMin - pad);
       yMax = yMax + pad;
       const yRange = Math.max(yMax - yMin, 1);
 
-      const W = 720, H = 155;
-      const padL = 62, padR = 14, padT = 12, padB = 24;
+      const W = 720, H = 164;
+      const padL = 62, padR = 16, padT = 14, padB = 24;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
       const xFor = i => padL + (i / (pts.length - 1)) * plotW;
@@ -3142,9 +4263,10 @@
 
       const eqCoords = pts.map((p, i) => [xFor(i), yFor(Number(p.total_equity_usdt))]);
       const cashCoords = pts.map((p, i) => [xFor(i), yFor(Number(p.available_usdt ?? p.total_equity_usdt))]);
-      const eqLine = eqCoords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+      const eqLine = buildSmoothPath(eqCoords);
       const eqArea = `${eqLine} L${eqCoords[eqCoords.length - 1][0].toFixed(1)},${(padT + plotH).toFixed(1)} L${eqCoords[0][0].toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
-      const cashLine = cashCoords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+      const cashLine = buildSmoothPath(cashCoords);
+      const lastPt = eqCoords[eqCoords.length - 1];
 
       const gridLines = [0, 0.5, 1].map(frac => {
         const y = padT + plotH * frac;
@@ -3176,23 +4298,56 @@
               <span><span class="legend-dot" style="background:var(--poke-water);"></span>可用現金</span>
             </div>
           </div>
-          <div class="card-body" style="padding: 10px 14px;">
+          <div class="card-body equity-chart-box" style="padding: 10px 14px;" onmousemove="onEquityMouseMove(event, ${W}, ${padL}, ${padR})" onmouseleave="onEquityMouseLeave()">
+            <div id="equityTooltip" class="equity-tooltip"></div>
             <svg class="equity-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
               <defs>
                 <linearGradient id="eqAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="${gradColor}" stop-opacity="0.32"/>
+                  <stop offset="0%" stop-color="${gradColor}" stop-opacity="0.34"/>
                   <stop offset="100%" stop-color="${gradColor}" stop-opacity="0.02"/>
                 </linearGradient>
               </defs>
               ${gridLines}
               <path d="${eqArea}" fill="url(#eqAreaGrad)"/>
               <path d="${cashLine}" fill="none" stroke="var(--poke-water)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.78"/>
-              <path d="${eqLine}" fill="none" stroke="${gradColor}" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="${eqLine}" fill="none" stroke="${gradColor}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+              <line id="eqHoverLine" x1="-10" y1="${padT}" x2="-10" y2="${padT + plotH}" stroke="var(--text)" stroke-dasharray="3 3" stroke-opacity="0.45" style="display:none;"/>
+              <circle cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="4" fill="${gradColor}" stroke="var(--surface)" stroke-width="1.5"/>
               ${xLabels}
             </svg>
           </div>
         </section>
       `;
+    }
+
+    function onEquityMouseMove(e, W, padL, padR) {
+      if (!equityChartCache.length) return;
+      const box = e.currentTarget;
+      const rect = box.getBoundingClientRect();
+      const relX = ((e.clientX - rect.left) / rect.width) * W;
+      const plotW = W - padL - padR;
+      const t = Math.max(0, Math.min(1, (relX - padL) / plotW));
+      const idx = Math.round(t * (equityChartCache.length - 1));
+      const pt = equityChartCache[idx];
+      if (!pt) return;
+      const hx = padL + (idx / Math.max(1, equityChartCache.length - 1)) * plotW;
+      const line = document.getElementById("eqHoverLine");
+      if (line) {
+        line.setAttribute("x1", hx.toFixed(1));
+        line.setAttribute("x2", hx.toFixed(1));
+        line.style.display = "block";
+      }
+      const tip = document.getElementById("equityTooltip");
+      if (tip) {
+        tip.textContent = `${fmtShortTime(pt.created_at)} · 淨值 ${fmtNum(pt.total_equity_usdt, 2)}U`;
+        tip.classList.add("show");
+      }
+    }
+
+    function onEquityMouseLeave() {
+      const line = document.getElementById("eqHoverLine");
+      if (line) line.style.display = "none";
+      document.getElementById("equityTooltip")?.classList.remove("show");
     }
 
     function renderPendingApprovals(list) {
@@ -3284,15 +4439,21 @@
     }
 
     function renderTrendPill(label) {
-      if (label === "BULLISH") return `<span class="badge badge-grass"><span class="type-dot"></span>草系多頭</span>`;
-      if (label === "BEARISH") return `<span class="badge badge-fire"><span class="type-dot"></span>火系空頭</span>`;
-      return `<span class="badge badge-paper"><span class="type-dot"></span>電系盤整</span>`;
+      if (label === "BULLISH") {
+        return `<span class="trend-tag up"><svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>草系多頭</span>`;
+      }
+      if (label === "BEARISH") {
+        return `<span class="trend-tag down"><svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>火系空頭</span>`;
+      }
+      return `<span class="trend-tag sideways"><svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>電系盤整</span>`;
     }
 
     function renderMarkets(markets) {
       const tbody = document.getElementById("marketsBody");
+      const cardGrid = document.getElementById("marketsCardGrid");
       if (!markets.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">白名單目前沒有行情資料</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">白名單目前沒有行情資料</div></td></tr>`;
+        if (cardGrid) cardGrid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">白名單目前沒有行情資料</div>`;
         return;
       }
       if (markets[0]?.indicators?.bar) document.getElementById("barBadge").textContent = "主: " + markets[0].indicators.bar;
@@ -3308,6 +4469,7 @@
         const t = m.ticker;
         const ind = m.indicators;
         const sw = m.swing_indicators;
+        const [baseCcy, quoteCcy = "USDT"] = String(m.symbol).split("-");
         const chgCls = t.change_24h_pct >= 0 ? "up" : "down";
         const sign = t.change_24h_pct >= 0 ? "+" : "";
         const dist200 = Number(ind.dist_ema200_pct || 0);
@@ -3320,13 +4482,31 @@
           ? `<div>${renderTrendPill(sw.trend_label)}</div><div class="mono" style="font-size:11px;color:var(--muted);margin-top:3px;">${escapeHtml(sw.bar)} RSI ${fmtNum(sw.rsi_14, 0)}</div>`
           : `<span style="color:var(--muted);">—</span>`;
 
+        const hi = Number(t.high_24h || 0), lo = Number(t.low_24h || 0);
+        const rangePos = hi > lo ? Math.max(0, Math.min(100, ((Number(t.last) - lo) / (hi - lo)) * 100)) : 50;
+        const sparkUp = (m.sparkline?.length >= 2)
+          ? (m.sparkline[m.sparkline.length - 1] >= m.sparkline[0])
+          : (t.change_24h_pct >= 0);
+
         return `
           <tr onclick="openChartDrawer('${escapeHtml(m.symbol)}')">
-            <td><strong>${escapeHtml(m.symbol)}</strong></td>
-            <td class="mono">
-              <div style="font-weight: 800; font-size: 13px;">${fmtPrice(t.last)}</div>
-              <div class="${chgCls}" style="font-size: 11px; font-weight: 700;">${sign}${fmtNum(t.change_24h_pct, 2)}%</div>
+            <td>
+              <div class="coin-cell">
+                ${renderCoinAvatar(m.symbol)}
+                <div>
+                  <div class="coin-base">${escapeHtml(baseCcy)}</div>
+                  <div class="coin-quote">/ ${escapeHtml(quoteCcy)}</div>
+                </div>
+              </div>
             </td>
+            <td class="mono">
+              <div style="font-weight: 800; font-size: 13.5px;">${fmtPrice(t.last)}</div>
+              <div class="${chgCls}" style="font-size: 11px; font-weight: 700;">${sign}${fmtNum(t.change_24h_pct, 2)}%</div>
+              <div class="range-24h" title="24H 低 ${fmtPrice(lo)} — 高 ${fmtPrice(hi)}">
+                <div class="range-24h-track"><div class="range-24h-fill" style="width:${rangePos.toFixed(0)}%;"></div><div class="range-24h-dot" style="left:${rangePos.toFixed(0)}%;"></div></div>
+              </div>
+            </td>
+            <td>${renderSparklineSvg(m.sparkline, sparkUp, 92, 30)}</td>
             <td title="EMA200: ${fmtPrice(ind.ema_200)}">
               <div>${renderTrendPill(ind.trend_label)}</div>
               <div class="mono ${distCls}" style="font-size: 11px; margin-top: 3px;">EMA200 ${distSign}${fmtNum(dist200, 1)}%</div>
@@ -3335,7 +4515,7 @@
             <td>
               <div class="rsi-cell">
                 <span class="mono" style="min-width: 32px; font-weight: 700;">${fmtNum(ind.rsi_14, 1)}</span>
-                <div class="rsi-track"><div class="rsi-fill" style="width:${Math.min(100, Math.max(0, ind.rsi_14))}%; background:${rsiColor};"></div></div>
+                <div class="rsi-track" title="30 / 70 強弱區間"><div class="rsi-fill" style="width:${Math.min(100, Math.max(0, ind.rsi_14))}%; background:${rsiColor};"></div></div>
               </div>
             </td>
             <td class="mono" title="90期高點 ${fmtPrice(ind.high_lookback)} / 低點 ${fmtPrice(ind.low_lookback)}">
@@ -3349,6 +4529,63 @@
           </tr>
         `;
       }).join("");
+
+      if (cardGrid) {
+        cardGrid.innerHTML = markets.map(m => {
+          const t = m.ticker;
+          const ind = m.indicators;
+          const sw = m.swing_indicators;
+          const [baseCcy, quoteCcy = "USDT"] = String(m.symbol).split("-");
+          const chgCls = t.change_24h_pct >= 0 ? "up" : "down";
+          const sign = t.change_24h_pct >= 0 ? "+" : "";
+          const dist200 = Number(ind.dist_ema200_pct || 0);
+          const dd = Number(ind.drawdown_from_high_pct || 0);
+          const auraCls = ind.trend_label === "BULLISH" ? "aura-grass" : (ind.trend_label === "BEARISH" ? "aura-fire" : "aura-electric");
+          const sparkUp = (m.sparkline?.length >= 2)
+            ? (m.sparkline[m.sparkline.length - 1] >= m.sparkline[0])
+            : (t.change_24h_pct >= 0);
+
+          return `
+            <div class="poke-market-card ${auraCls}" onclick="openChartDrawer('${escapeHtml(m.symbol)}')">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div class="coin-cell">
+                  ${renderCoinAvatar(m.symbol)}
+                  <div>
+                    <div class="coin-base">${escapeHtml(baseCcy)}</div>
+                    <div class="coin-quote">/ ${escapeHtml(quoteCcy)}</div>
+                  </div>
+                </div>
+                <span class="badge ${t.change_24h_pct >= 0 ? "badge-grass" : "badge-fire"} mono">${sign}${fmtNum(t.change_24h_pct, 2)}%</span>
+              </div>
+
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+                <div class="mono" style="font-size:20px;font-weight:800;letter-spacing:-0.4px;">${fmtPrice(t.last)}</div>
+                <div class="mono" style="font-size:11px;color:var(--muted);">RSI ${fmtNum(ind.rsi_14, 1)}</div>
+              </div>
+
+              <div class="poke-card-spark">
+                ${renderSparklineSvg(m.sparkline, sparkUp, 240, 42)}
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                ${renderTrendPill(ind.trend_label)}
+                ${sw ? `<span class="badge badge-neutral mono">${escapeHtml(sw.bar)}: ${sw.trend_label}</span>` : ""}
+              </div>
+
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);" class="mono">
+                <span>EMA200 ${dist200 >= 0 ? "+" : ""}${fmtNum(dist200, 1)}%</span>
+                <span>90D回撤 ${fmtNum(dd, 1)}%</span>
+              </div>
+
+              <div style="display:flex;gap:7px;padding-top:6px;border-top:1px solid var(--border);" onclick="event.stopPropagation()">
+                <button type="button" class="btn btn-xs btn-gold" style="flex:1;" onclick="openChartDrawer('${escapeHtml(m.symbol)}')">K 線圖鑑</button>
+                <button type="button" class="btn btn-xs" style="flex:1;" onclick="quickSandbox('${escapeHtml(m.symbol)}')">沙盒試單</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+      setMarketViewMode(marketViewMode);
     }
 
     function formatGuardPills(g) {
@@ -3365,7 +4602,22 @@
       document.getElementById("posCount").textContent = `${positions.length} 檔`;
       const tbody = document.getElementById("positionsBody");
       if (!positions.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">目前全是 USDT 現金，尚無現貨持倉。可透過 K 線抽屜或沙盒進場。</td></tr>`;
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7">
+              <div class="empty-state">
+                <svg width="46" height="46" viewBox="0 0 64 64" fill="none" opacity="0.65">
+                  <circle cx="32" cy="32" r="27" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4"/>
+                  <path d="M5 32H59" stroke="currentColor" stroke-width="2.5"/>
+                  <circle cx="32" cy="32" r="8" fill="var(--surface)" stroke="currentColor" stroke-width="2.5"/>
+                </svg>
+                <div class="empty-title">目前全是 USDT 現金，尚無現貨持倉</div>
+                <div class="empty-sub">可點擊行情列開啟互動 K 線圖，或到訓練場沙盒模擬建倉。</div>
+                <button type="button" class="btn btn-xs btn-gold" onclick="switchTab('decisions')">前往訓練場沙盒</button>
+              </div>
+            </td>
+          </tr>
+        `;
         return;
       }
       const guardBySym = Object.fromEntries((guards || []).map(g => [String(g.symbol).toUpperCase(), g]));
@@ -3375,7 +4627,12 @@
         const g = guardBySym[String(p.symbol).toUpperCase()];
         return `
           <tr>
-            <td><strong>${escapeHtml(p.symbol)}</strong></td>
+            <td>
+              <div class="coin-cell">
+                ${renderCoinAvatar(p.symbol)}
+                <strong>${escapeHtml(p.symbol)}</strong>
+              </div>
+            </td>
             <td class="mono">${fmtNum(p.quantity, 6)}</td>
             <td class="mono">
               <div>${fmtPrice(p.avg_entry_price)}</div>
@@ -3400,7 +4657,13 @@
       badge.textContent = `${(guards || []).filter(g => g.enabled).length} 啟用 / ${(guards || []).length} 總計`;
 
       if (!guards || !guards.length) {
-        box.innerHTML = `<div class="empty-state" style="padding: 16px;">尚未設定任何持倉守衛。在下方新增或點任意幣種 K 線設定。</div>`;
+        box.innerHTML = `
+          <div class="empty-state" style="padding: 18px;">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.65"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <div class="empty-title">尚未設定任何持倉守衛</div>
+            <div class="empty-sub">可在下方表單快速帶入百分比預設，或直接在 K 線圖抽屜對照支撐壓力線設定。</div>
+          </div>
+        `;
         return;
       }
       const posMap = Object.fromEntries((positions || []).map(p => [String(p.symbol).toUpperCase(), p]));
@@ -3412,9 +4675,12 @@
         return `
           <div class="slider-item">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-              <div>
-                <strong style="font-size: 14px;">${escapeHtml(sym)}</strong>
-                <span class="badge ${statusCls}" style="margin-left:6px;">${statusTxt}</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                ${renderCoinAvatar(sym)}
+                <div>
+                  <strong style="font-size: 14px;">${escapeHtml(sym)}</strong>
+                  <span class="badge ${statusCls}" style="margin-left:4px;">${statusTxt}</span>
+                </div>
               </div>
               <div style="display:flex;gap:5px;">
                 <button type="button" class="btn btn-xs" onclick="openChartDrawer('${escapeHtml(sym)}')">K 線</button>
@@ -3528,6 +4794,8 @@
         : "1D";
       drawerHoverIdx = -1;
       document.getElementById("drawerSymbolTitle").textContent = drawerSymbol;
+      const av = document.getElementById("drawerCoinAvatar");
+      if (av) av.innerHTML = renderCoinAvatar(drawerSymbol);
       document.getElementById("klineDrawerBackdrop").classList.add("show");
       syncDrawerBarButtons();
       await fetchAndDrawKline();
@@ -3629,12 +4897,22 @@
       `;
     }
 
+    function fillPillRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(x, y, w, h, r);
+      } else {
+        ctx.rect(x, y, w, h);
+      }
+      ctx.fill();
+    }
+
     function drawKlineChart() {
       const canvas = document.getElementById("klineCanvas");
       if (!canvas || !drawerData?.series?.candles?.length) return;
       const wrap = canvas.parentElement;
       const W = Math.max(wrap.clientWidth, 320);
-      const H = Math.max(wrap.clientHeight, 260);
+      const H = Math.max(wrap.clientHeight, 280);
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
@@ -3647,17 +4925,19 @@
       const colGrid = cs.getPropertyValue("--border").trim() || "#233252";
       const colMuted = cs.getPropertyValue("--muted").trim() || "#8da0be";
       const colText = cs.getPropertyValue("--text").trim() || "#f1f5f9";
+      const colSurface = cs.getPropertyValue("--surface").trim() || "#0f172a";
+      const colAccent = cs.getPropertyValue("--poke-accent").trim() || "#facc15";
       const colUp = cs.getPropertyValue("--poke-grass").trim() || "#34d399";
-      const colDown = cs.getPropertyValue("--poke-red").trim() || "#f43f5e";
+      const colDown = cs.getPropertyValue("--poke-red").trim() || "#fb7185";
 
       const candles = drawerData.series.candles;
       const n = candles.length;
-      const padL = 12, padR = 74, padT = 14, padB = 24;
+      const padL = 12, padR = 80, padT = 16, padB = 26;
       const chartW = W - padL - padR;
       const totalPlotH = H - padT - padB;
-      const priceH = totalPlotH * 0.76;
-      const volTop = padT + priceH + 10;
-      const volH = totalPlotH * 0.21;
+      const priceH = totalPlotH * 0.75;
+      const volTop = padT + priceH + 12;
+      const volH = totalPlotH * 0.20;
 
       const s = drawerData.series;
       let pMin = Infinity, pMax = -Infinity, vMax = 0;
@@ -3686,17 +4966,22 @@
       const pSpan = pMax - pMin;
 
       const slotW = chartW / n;
-      const bodyW = Math.max(2, Math.min(9, slotW * 0.65));
+      const bodyW = Math.max(2.2, Math.min(9.5, slotW * 0.65));
       const xCenter = i => padL + (i + 0.5) * slotW;
       const yPrice = v => padT + priceH - ((v - pMin) / pSpan) * priceH;
 
-      // Grid & Price Axis
-      ctx.font = "10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+      const livePx = Number(drawerData.ticker?.last || candles[n - 1]?.c || 0);
+      const hasLivePx = livePx > pMin && livePx < pMax;
+      const ly = hasLivePx ? yPrice(livePx) : -999;
+
+      // Vertical & Horizontal Grid + Price Axis
+      ctx.font = "10.5px 'JetBrains Mono', ui-monospace, monospace";
       ctx.textAlign = "left";
       for (let step = 0; step <= 4; step++) {
         const y = padT + (priceH * step) / 4;
         const val = pMax - (pSpan * step) / 4;
         ctx.strokeStyle = colGrid;
+        ctx.globalAlpha = 0.55;
         ctx.lineWidth = 1;
         ctx.setLineDash([3, 4]);
         ctx.beginPath();
@@ -3704,13 +4989,37 @@
         ctx.lineTo(W - padR, y);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = colMuted;
-        ctx.fillText(fmtPrice(val), W - padR + 6, y + 3.5);
+        ctx.globalAlpha = 1.0;
+        if (!hasLivePx || Math.abs(y - ly) >= 14) {
+          ctx.fillStyle = colMuted;
+          ctx.fillText(fmtPrice(val), W - padR + 7, y + 3.5);
+        }
       }
+
+      [0.25, 0.5, 0.75].forEach(frac => {
+        const vx = padL + chartW * frac;
+        ctx.strokeStyle = colGrid;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(vx, padT);
+        ctx.lineTo(vx, volTop + volH);
+        ctx.stroke();
+        ctx.globalAlpha = 1.0;
+      });
+
+      // Volume Divider
+      ctx.strokeStyle = colGrid;
+      ctx.globalAlpha = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(padL, volTop - 4);
+      ctx.lineTo(W - padR, volTop - 4);
+      ctx.stroke();
+      ctx.globalAlpha = 1.0;
 
       // Bollinger Bands fill
       if (chartOverlays.bb && s.bb_upper?.length === n && s.bb_lower?.length === n) {
-        ctx.fillStyle = "rgba(56, 189, 248, 0.07)";
+        ctx.fillStyle = "rgba(56, 189, 248, 0.08)";
         ctx.beginPath();
         for (let i = 0; i < n; i++) {
           const x = xCenter(i), y = yPrice(s.bb_upper[i]);
@@ -3730,25 +5039,29 @@
         const col = isUp ? colUp : colDown;
         const yH = yPrice(c.h), yL = yPrice(c.l), yO = yPrice(c.o), yC = yPrice(c.c);
 
-        // Wick
         ctx.strokeStyle = col;
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
         ctx.moveTo(x, yH);
         ctx.lineTo(x, yL);
         ctx.stroke();
 
-        // Body
         const top = Math.min(yO, yC);
-        const h = Math.max(1.5, Math.abs(yC - yO));
+        const h = Math.max(1.8, Math.abs(yC - yO));
+        ctx.save();
+        if (i === n - 1) {
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 10;
+        }
         ctx.fillStyle = col;
-        ctx.fillRect(x - bodyW / 2, top, bodyW, h);
+        fillPillRect(ctx, x - bodyW / 2, top, bodyW, h, Math.min(2, bodyW / 3));
+        ctx.restore();
 
-        // Volume Bar
         if (vMax > 0) {
-          const vh = Math.max(1, (c.v / vMax) * volH);
-          ctx.globalAlpha = 0.42;
-          ctx.fillRect(x - bodyW / 2, volTop + volH - vh, bodyW, vh);
+          const vh = Math.max(1.5, (c.v / vMax) * volH);
+          ctx.globalAlpha = 0.36;
+          ctx.fillStyle = col;
+          fillPillRect(ctx, x - bodyW / 2, volTop + volH - vh, bodyW, vh, 1.5);
           ctx.globalAlpha = 1.0;
         }
       });
@@ -3765,9 +5078,31 @@
         });
         ctx.stroke();
       };
-      if (chartOverlays.ema20) drawLine(s.ema_20, "#f59e0b", 1.4);
-      if (chartOverlays.ema50) drawLine(s.ema_50, "#38bdf8", 1.6);
-      if (chartOverlays.ema200) drawLine(s.ema_200, "#a78bfa", 2.0);
+      if (chartOverlays.ema20) drawLine(s.ema_20, "#f59e0b", 1.45);
+      if (chartOverlays.ema50) drawLine(s.ema_50, "#38bdf8", 1.65);
+      if (chartOverlays.ema200) drawLine(s.ema_200, "#a78bfa", 2.05);
+
+      // Live Price Line + Right-Axis Badge
+      if (hasLivePx) {
+        const lastUp = candles[n - 1].c >= candles[n - 1].o;
+        const liveCol = lastUp ? colUp : colDown;
+        ctx.strokeStyle = liveCol;
+        ctx.globalAlpha = 0.7;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        ctx.moveTo(padL, ly);
+        ctx.lineTo(W - padR, ly);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1.0;
+
+        ctx.fillStyle = liveCol;
+        fillPillRect(ctx, W - padR + 3, ly - 9, padR - 6, 18, 3);
+        ctx.fillStyle = "#090e1a";
+        ctx.font = "bold 10px 'JetBrains Mono', monospace";
+        ctx.fillText(fmtPrice(livePx), W - padR + 7, ly + 3.5);
+      }
 
       // Horizontal Reference Lines (Entry, SL, TP, Trailing)
       const drawLevel = (price, label, color) => {
@@ -3781,16 +5116,16 @@
         ctx.lineTo(W - padR, y);
         ctx.stroke();
         ctx.setLineDash([]);
+        ctx.font = "bold 10px 'JetBrains Mono', monospace";
+        const tw = ctx.measureText(label).width;
         ctx.fillStyle = color;
-        ctx.fillRect(padL + 4, y - 14, ctx.measureText(label).width + 10, 14);
+        fillPillRect(ctx, padL + 5, y - 16, tw + 12, 15, 3);
         ctx.fillStyle = "#090e1a";
-        ctx.font = "bold 10px ui-monospace, monospace";
-        ctx.fillText(label, padL + 9, y - 3.5);
-        ctx.font = "10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillText(label, padL + 11, y - 5);
       };
 
       if (pos?.avg_entry_price) drawLevel(pos.avg_entry_price, `成本 ${fmtPrice(pos.avg_entry_price)}`, "#94a3b8");
-      if (g?.enabled && g?.stop_loss_price) drawLevel(g.stop_loss_price, `止損 SL ${fmtPrice(g.stop_loss_price)}`, "#f43f5e");
+      if (g?.enabled && g?.stop_loss_price) drawLevel(g.stop_loss_price, `止損 SL ${fmtPrice(g.stop_loss_price)}`, "#fb7185");
       if (g?.enabled && g?.take_profit_price) drawLevel(g.take_profit_price, `止盈 TP ${fmtPrice(g.take_profit_price)}`, "#34d399");
       if (g?.enabled && g?.trailing_stop_pct && g?.peak_price > 0) {
         const trPx = g.peak_price * (1 - g.trailing_stop_pct);
@@ -3812,10 +5147,10 @@
           const my = isBuy ? Math.min(padT + priceH - 8, yPrice(candles[bestIdx].l) + 12) : Math.max(padT + 10, yPrice(candles[bestIdx].h) - 12);
           ctx.fillStyle = isBuy ? colUp : colDown;
           ctx.beginPath();
-          ctx.arc(mx, my, 7, 0, Math.PI * 2);
+          ctx.arc(mx, my, 7.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = "#090e1a";
-          ctx.font = "bold 9.5px ui-monospace, monospace";
+          ctx.font = "bold 9.5px 'JetBrains Mono', monospace";
           ctx.textAlign = "center";
           ctx.fillText(isBuy ? "B" : "S", mx, my + 3.5);
           ctx.textAlign = "left";
@@ -3824,14 +5159,15 @@
 
       // Bottom Date Ticks
       ctx.fillStyle = colMuted;
-      ctx.font = "10px ui-monospace, monospace";
+      ctx.font = "10px 'JetBrains Mono', monospace";
       [0, Math.floor(n * 0.25), Math.floor(n * 0.5), Math.floor(n * 0.75), n - 1].forEach((idx, posIdx) => {
         if (idx < 0 || idx >= n) return;
         ctx.textAlign = posIdx === 0 ? "left" : (posIdx === 4 ? "right" : "center");
         ctx.fillText(fmtCandleDate(candles[idx].t, drawerBar), xCenter(idx), H - 7);
       });
+      ctx.textAlign = "left";
 
-      // Interactive Crosshair
+      // Interactive Crosshair with Axis Callouts
       if (drawerHoverIdx >= 0 && drawerHoverIdx < n) {
         const hx = xCenter(drawerHoverIdx);
         const hc = candles[drawerHoverIdx];
@@ -3848,6 +5184,27 @@
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.globalAlpha = 1.0;
+
+        // Right-axis price callout
+        ctx.fillStyle = colAccent;
+        fillPillRect(ctx, W - padR + 3, hy - 9, padR - 6, 18, 3);
+        ctx.fillStyle = "#090e1a";
+        ctx.font = "bold 10px 'JetBrains Mono', monospace";
+        ctx.fillText(fmtPrice(hc.c), W - padR + 7, hy + 3.5);
+
+        // Bottom-axis date callout
+        const dTxt = fmtCandleDate(hc.t, drawerBar);
+        const dw = ctx.measureText(dTxt).width + 14;
+        const bx = Math.max(padL, Math.min(W - padR - dw, hx - dw / 2));
+        ctx.fillStyle = colSurface;
+        ctx.strokeStyle = colAccent;
+        ctx.lineWidth = 1;
+        fillPillRect(ctx, bx, H - 20, dw, 17, 3);
+        ctx.stroke();
+        ctx.fillStyle = colText;
+        ctx.textAlign = "center";
+        ctx.fillText(dTxt, bx + dw / 2, H - 8);
+        ctx.textAlign = "left";
       }
     }
 
@@ -3857,7 +5214,7 @@
       canvas.addEventListener("mousemove", e => {
         if (!drawerData?.series?.candles?.length) return;
         const rect = canvas.getBoundingClientRect();
-        const padL = 12, padR = 74;
+        const padL = 12, padR = 80;
         const chartW = rect.width - padL - padR;
         const relX = e.clientX - rect.left - padL;
         if (relX < 0 || relX > chartW) return;
@@ -3912,7 +5269,25 @@
       }
     }
 
-    /* ================= Decisions, Sandbox, Risk Gate & Presets ================= */
+    /* ================= Decisions Timeline, Order Ticket Sandbox, Risk Gate & Presets ================= */
+    function setTicketAction(act) {
+      const sel = document.getElementById("test_action");
+      if (sel) sel.value = act;
+      syncTicketButtons();
+    }
+
+    function syncTicketButtons() {
+      const act = document.getElementById("test_action")?.value || "BUY";
+      document.querySelectorAll(".ticket-act-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.act === act);
+      });
+    }
+
+    function setTicketAmount(val) {
+      const inp = document.getElementById("test_usdt");
+      if (inp) inp.value = val;
+    }
+
     function setDecisionFilter(filter, btn) {
       decisionFilter = filter;
       document.querySelectorAll("#tab-decisions .filter-pills .pill-btn").forEach(b => b.classList.remove("active"));
@@ -3931,37 +5306,45 @@
         return true;
       });
       if (!filtered.length) {
-        container.innerHTML = `<div class="empty-state">目前篩選條件下沒有決策紀錄。</div>`;
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.65"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            <div class="empty-title">目前篩選條件下沒有 AI 決策紀錄</div>
+            <div class="empty-sub">可在右側訓練場沙盒提交測試提案，或執行雲端 AI 掃描產生結構化決策。</div>
+          </div>
+        `;
         return;
       }
-      container.innerHTML = filtered.map(d => {
+      container.innerHTML = `<div class="timeline-list">${filtered.map(d => {
         const actCls = d.action === "BUY" ? "badge-grass" : (d.action === "SELL" ? "badge-fire" : "badge-neutral");
-        const srcCls = (d.source || "").startsWith("antigravity") ? "badge-psychic" : (d.source === "position_guard" ? "badge-paper" : "badge-demo");
-        const riskBadge = d.risk_approved
-          ? `<span class="badge badge-grass">防護盾通過</span>`
-          : `<span class="badge badge-fire">防護盾攔截</span>`;
-        const orderBadge = d.order_id ? `<span class="badge badge-neutral mono">訂單 ${escapeHtml(d.order_status)}</span>` : "";
+        const riskText = d.risk_approved
+          ? `<span class="up mono" style="font-size:11px;font-weight:700;">✓ 通過</span>`
+          : `<span class="down mono" style="font-size:11px;font-weight:700;">✕ 攔截</span>`;
+        const orderMeta = d.order_id ? ` · ${escapeHtml(d.order_status)}` : "";
+        const confPct = Math.round(Number(d.confidence || 0) * 100);
         const checks = (d.risk_checks || []).map(c =>
           `<span class="risk-chip ${c.passed ? 'pass' : 'fail'}">${c.passed ? '✓' : '✕'} ${escapeHtml(c.rule)}: ${escapeHtml(c.detail)}</span>`
         ).join("");
         return `
           <div class="decision-item">
+            <span class="decision-node ${d.risk_approved ? "" : "blocked"}"></span>
             <div class="decision-top">
               <div class="decision-tags">
                 <strong style="font-size: 14px;">${escapeHtml(d.symbol)}</strong>
                 <span class="badge ${actCls}">${escapeHtml(d.action)}${d.usdt_amount > 0 ? ' ' + fmtNum(d.usdt_amount, 1) + ' USDT' : ''}</span>
-                ${riskBadge}
-                <span class="badge ${srcCls}">${escapeHtml(d.source)}</span>
-                <span class="badge badge-neutral mono">信心 ${Math.round(d.confidence * 100)}%</span>
-                ${orderBadge}
+                ${riskText}
+                <span class="conf-meter">
+                  信心 ${confPct}%
+                  <span class="conf-track"><span class="conf-fill" style="width:${Math.min(100, Math.max(0, confPct))}%;"></span></span>
+                </span>
               </div>
-              <div class="mono" style="font-size: 11px; color: var(--muted);">@${fmtPrice(d.market_price)} ・ ${fmtTime(d.created_at)}</div>
+              <div class="mono" style="font-size: 11px; color: var(--muted);">${escapeHtml(d.source)}${orderMeta} · @${fmtPrice(d.market_price)} · ${fmtTime(d.created_at)}</div>
             </div>
             <div class="decision-reason">${escapeHtml(d.reasoning)}</div>
             <div class="risk-list">${checks}</div>
           </div>
         `;
-      }).join("");
+      }).join("")}</div>`;
     }
 
     function quickSandbox(symbol) {
@@ -4109,7 +5492,7 @@
         const isActive = Boolean(p.is_active || p.id === activeProfileId);
         const isBuiltInPaper = p.id === "paper-default" || p.id === "paper";
         const keyPill = p.has_credentials
-          ? `<span class="badge badge-grass mono">Keychain · ${escapeHtml(p.api_key_masked || "已存金鑰")}</span>`
+          ? `<span class="badge badge-grass mono">保險庫 · ${escapeHtml(p.api_key_masked || "已存金鑰")}</span>`
           : (p.trading_mode === "paper" ? `<span class="badge badge-neutral">免金鑰本地模擬</span>` : `<span class="badge badge-paper">尚未存入金鑰</span>`);
         const labelPill = p.account_label ? `<span class="badge badge-psychic">${escapeHtml(p.account_label)}</span>` : "";
 
@@ -4224,19 +5607,19 @@
 
       const btn = document.getElementById("saveProfileBtn");
       btn.disabled = true;
-      btn.textContent = "寫入 Keychain 中...";
+      btn.textContent = "寫入保險庫中...";
       try {
         const res = await api("/api/profiles", { method: "POST", body: JSON.stringify(payload) });
         profilesList = res.profiles || profilesList;
         renderProfiles(profilesList);
         resetProfileForm();
-        showToast(`已安全存入 Keychain 槽位「${res.profile?.name || name}」！`, "success");
+        showToast(`已安全存入金鑰槽位「${res.profile?.name || name}」！`, "success");
         await loadStatus();
       } catch (err) {
         if (err.status !== 401) showToast("儲存槽位失敗：" + err.message, "error");
       } finally {
         btn.disabled = false;
-        btn.textContent = "存入 Keychain 槽位";
+        btn.textContent = "存入金鑰保險庫槽位";
       }
     }
 
@@ -4309,13 +5692,13 @@
     async function deleteProfile(profileId) {
       const p = profilesList.find(item => item.id === profileId);
       const label = p ? `${p.name} (${p.id})` : profileId;
-      if (!confirm(`確定要刪除 OKX 金鑰槽位「${label}」並從系統 Keychain 徹底清除機密嗎？`)) return;
+      if (!confirm(`確定要刪除 OKX 金鑰槽位「${label}」並從系統金鑰保險庫徹底清除機密嗎？`)) return;
       try {
         const res = await api(`/api/profiles/${encodeURIComponent(profileId)}`, { method: "DELETE" });
         profilesList = res.profiles || [];
         renderProfiles(profilesList);
         if (document.getElementById("prof_id").value === profileId) resetProfileForm();
-        showToast(`已刪除槽位「${label}」並清除 Keychain 憑證。`, "success");
+        showToast(`已刪除槽位「${label}」並清除保險庫憑證。`, "success");
         await loadStatus();
       } catch (err) {
         if (err.status !== 401) showToast("刪除槽位失敗：" + err.message, "error");
@@ -4507,7 +5890,7 @@
         }
       } finally {
         btn.disabled = false;
-        btn.textContent = "用自有 API 分析";
+        btn.innerHTML = `<svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 用自有 API 分析`;
       }
     }
 
@@ -4578,6 +5961,8 @@
 
     /* ================= Boot ================= */
     initTheme();
+    setMarketViewMode(marketViewMode);
+    syncTicketButtons();
     onProfileModeChange();
     refreshAll();
     setInterval(() => { if (!isLocked) loadStatus(); }, 15000);
