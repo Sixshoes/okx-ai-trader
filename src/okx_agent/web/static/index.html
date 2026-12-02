@@ -1,377 +1,340 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="moonlight">
+<html lang="zh-Hant" data-theme="rotom-light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PokéTrade OKX — 寶可夢訓練家 AI 交易圖鑑</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23f8fafc' stroke='%231e293b' stroke-width='4'/%3E%3Cpath d='M3 32C3 15.98 15.98 3 32 3s29 12.98 29 29H3z' fill='%23ef4444' stroke='%231e293b' stroke-width='4'/%3E%3Crect x='3' y='29' width='58' height='6' fill='%231e293b'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23f8fafc' stroke='%231e293b' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%2334d399'/%3E%3C/svg%3E" />
+  <title>PokéTrade OKX — 不對稱社論交易圖鑑</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23FBF9F3' stroke='%2316171A' stroke-width='4'/%3E%3Cpath d='M3 32C3 15.98 15.98 3 32 3s29 12.98 29 29H3z' fill='%23C83A2B' stroke='%2316171A' stroke-width='4'/%3E%3Crect x='3' y='29' width='58' height='6' fill='%2316171A'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23FBF9F3' stroke='%2316171A' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%2315803D'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     /* =====================================================================
-       5 Upgraded Pokémon Glass Theme Skins:
-       moonlight | rotom-light | pokeball | masterball | pikachu-gold
+       5 Matte Editorial Paper & Gallery Ink Skins:
+       rotom-light (default) | moonlight | pokeball | masterball | pikachu-gold
        ===================================================================== */
     :root,
-    [data-theme="moonlight"] {
-      --bg: #070c18;
-      --bg-glow-1: rgba(250, 204, 21, 0.11);
-      --bg-glow-2: rgba(56, 189, 248, 0.13);
-      --surface: #0f172a;
-      --surface-glass: rgba(15, 23, 42, 0.78);
-      --surface-elevated: #17233b;
-      --surface-soft: rgba(11, 18, 34, 0.68);
-      --surface-inset-hi: rgba(255, 255, 255, 0.08);
-      --grid-dot: rgba(148, 163, 184, 0.14);
-      --border: rgba(56, 78, 122, 0.48);
-      --border-strong: rgba(96, 128, 188, 0.62);
-      --text: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --muted: #8ea3c4;
+    [data-theme="rotom-light"] {
+      --bg: #F5F1E7;
+      --surface: #FBF9F3;
+      --surface-glass: rgba(245, 241, 231, 0.94);
+      --surface-elevated: #FFFDF8;
+      --surface-soft: #EDE7D8;
+      --surface-inset-hi: rgba(255, 255, 255, 0.65);
+      --border: #DCD3C1;
+      --border-strong: #16171A;
+      --text: #16171A;
+      --text-secondary: #3A3C42;
+      --muted: #6F6B63;
 
-      --poke-accent: #facc15;
-      --poke-accent-2: #f59e0b;
-      --poke-accent-ink: #1c1917;
-      --accent-glow: rgba(250, 204, 21, 0.28);
-      --poke-gold: #facc15;
-      --poke-gold-bg: rgba(250, 204, 21, 0.14);
-      --poke-red: #fb7185;
-      --poke-red-bg: rgba(244, 63, 94, 0.16);
-      --poke-grass: #34d399;
-      --poke-grass-bg: rgba(52, 211, 153, 0.15);
-      --poke-water: #38bdf8;
-      --poke-water-bg: rgba(56, 189, 248, 0.15);
-      --poke-psychic: #a78bfa;
-      --poke-psychic-bg: rgba(167, 139, 250, 0.16);
+      --poke-accent: #C83A2B;
+      --poke-accent-2: #A62B1E;
+      --poke-accent-ink: #FFFDF8;
+      --accent-glow: rgba(200, 58, 43, 0.14);
+      --poke-gold: #A96B14;
+      --poke-gold-bg: rgba(169, 107, 20, 0.10);
+      --poke-red: #B91C1C;
+      --poke-red-bg: rgba(185, 28, 28, 0.08);
+      --poke-grass: #15803D;
+      --poke-grass-bg: rgba(21, 128, 61, 0.09);
+      --poke-water: #1D4ED8;
+      --poke-water-bg: rgba(29, 78, 216, 0.08);
+      --poke-psychic: #6D28D9;
+      --poke-psychic-bg: rgba(109, 40, 217, 0.08);
 
-      --shadow-card: 0 14px 36px rgba(2, 6, 18, 0.45), inset 0 1px 0 var(--surface-inset-hi);
-      --input-bg: rgba(7, 11, 22, 0.86);
-      --pill-hover: rgba(38, 56, 94, 0.75);
-      --modal-backdrop: rgba(4, 8, 20, 0.8);
-      --scrollbar-thumb: rgba(100, 116, 139, 0.45);
+      --shadow-card: none;
+      --input-bg: #FFFDF9;
+      --pill-hover: #E6DFCE;
+      --modal-backdrop: rgba(22, 23, 26, 0.48);
+      --scrollbar-thumb: rgba(111, 107, 99, 0.35);
+      --canvas-badge-ink: #FFFDF8;
     }
 
-    [data-theme="rotom-light"] {
-      --bg: #f4efe4;
-      --bg-glow-1: rgba(245, 158, 11, 0.18);
-      --bg-glow-2: rgba(14, 165, 233, 0.15);
-      --surface: #ffffff;
-      --surface-glass: rgba(255, 255, 255, 0.88);
-      --surface-elevated: #fbf8f1;
-      --surface-soft: rgba(246, 241, 230, 0.82);
-      --surface-inset-hi: rgba(255, 255, 255, 0.92);
-      --grid-dot: rgba(120, 106, 78, 0.15);
-      --border: rgba(203, 192, 171, 0.72);
-      --border-strong: rgba(168, 154, 128, 0.88);
-      --text: #172033;
-      --text-secondary: #334155;
-      --muted: #64748b;
+    [data-theme="moonlight"] {
+      --bg: #111214;
+      --surface: #17181B;
+      --surface-glass: rgba(17, 18, 20, 0.94);
+      --surface-elevated: #1E2024;
+      --surface-soft: #1A1B1F;
+      --surface-inset-hi: rgba(255, 255, 255, 0.04);
+      --border: rgba(242, 239, 232, 0.13);
+      --border-strong: rgba(242, 239, 232, 0.36);
+      --text: #F2EFE8;
+      --text-secondary: #CFCAC0;
+      --muted: #8E8A80;
 
-      --poke-accent: #f59e0b;
-      --poke-accent-2: #d97706;
-      --poke-accent-ink: #ffffff;
-      --accent-glow: rgba(245, 158, 11, 0.25);
-      --poke-gold: #b45309;
-      --poke-gold-bg: rgba(245, 158, 11, 0.18);
-      --poke-red: #e11d48;
-      --poke-red-bg: rgba(225, 29, 72, 0.11);
-      --poke-grass: #059669;
-      --poke-grass-bg: rgba(5, 150, 105, 0.12);
-      --poke-water: #0284c7;
-      --poke-water-bg: rgba(2, 132, 199, 0.12);
-      --poke-psychic: #7c3aed;
-      --poke-psychic-bg: rgba(124, 58, 237, 0.11);
+      --poke-accent: #D4A243;
+      --poke-accent-2: #B9872C;
+      --poke-accent-ink: #14120D;
+      --accent-glow: rgba(212, 162, 67, 0.18);
+      --poke-gold: #D4A243;
+      --poke-gold-bg: rgba(212, 162, 67, 0.12);
+      --poke-red: #E06C75;
+      --poke-red-bg: rgba(224, 108, 117, 0.12);
+      --poke-grass: #5BB98C;
+      --poke-grass-bg: rgba(91, 185, 140, 0.12);
+      --poke-water: #7AA2D6;
+      --poke-water-bg: rgba(122, 162, 214, 0.12);
+      --poke-psychic: #A894CE;
+      --poke-psychic-bg: rgba(168, 148, 206, 0.12);
 
-      --shadow-card: 0 10px 28px rgba(88, 76, 52, 0.09), inset 0 1px 0 var(--surface-inset-hi);
-      --input-bg: #fdfcf9;
-      --pill-hover: #efe7d6;
-      --modal-backdrop: rgba(15, 23, 42, 0.55);
-      --scrollbar-thumb: rgba(148, 163, 184, 0.55);
+      --shadow-card: none;
+      --input-bg: #131417;
+      --pill-hover: rgba(242, 239, 232, 0.07);
+      --modal-backdrop: rgba(8, 9, 10, 0.78);
+      --scrollbar-thumb: rgba(242, 239, 232, 0.22);
+      --canvas-badge-ink: #111214;
     }
 
     [data-theme="pokeball"] {
-      --bg: #0f0c11;
-      --bg-glow-1: rgba(239, 68, 68, 0.16);
-      --bg-glow-2: rgba(248, 250, 252, 0.07);
-      --surface: #19151d;
-      --surface-glass: rgba(25, 21, 29, 0.82);
-      --surface-elevated: #231e29;
-      --surface-soft: rgba(18, 15, 22, 0.74);
-      --surface-inset-hi: rgba(255, 255, 255, 0.07);
-      --grid-dot: rgba(244, 63, 94, 0.14);
-      --border: rgba(82, 68, 96, 0.55);
-      --border-strong: rgba(126, 105, 148, 0.65);
-      --text: #f8fafc;
-      --text-secondary: #e2e8f0;
-      --muted: #a1a1aa;
+      --bg: #151313;
+      --surface: #1C1919;
+      --surface-glass: rgba(21, 19, 19, 0.94);
+      --surface-elevated: #232020;
+      --surface-soft: #1F1B1B;
+      --surface-inset-hi: rgba(255, 255, 255, 0.04);
+      --border: rgba(245, 241, 234, 0.13);
+      --border-strong: rgba(245, 241, 234, 0.36);
+      --text: #F5F1EA;
+      --text-secondary: #D7D0C7;
+      --muted: #988F88;
 
-      --poke-accent: #ef4444;
-      --poke-accent-2: #dc2626;
-      --poke-accent-ink: #ffffff;
-      --accent-glow: rgba(239, 68, 68, 0.3);
-      --poke-gold: #fbbf24;
-      --poke-gold-bg: rgba(251, 191, 36, 0.15);
-      --poke-red: #fb7185;
-      --poke-red-bg: rgba(251, 113, 133, 0.17);
-      --poke-grass: #34d399;
-      --poke-grass-bg: rgba(52, 211, 153, 0.14);
-      --poke-water: #38bdf8;
-      --poke-water-bg: rgba(56, 189, 248, 0.14);
-      --poke-psychic: #c084fc;
-      --poke-psychic-bg: rgba(192, 132, 252, 0.15);
+      --poke-accent: #D9382E;
+      --poke-accent-2: #B92B22;
+      --poke-accent-ink: #FFFDF8;
+      --accent-glow: rgba(217, 56, 46, 0.20);
+      --poke-gold: #D4A243;
+      --poke-gold-bg: rgba(212, 162, 67, 0.12);
+      --poke-red: #E56B63;
+      --poke-red-bg: rgba(229, 107, 99, 0.12);
+      --poke-grass: #5BB98C;
+      --poke-grass-bg: rgba(91, 185, 140, 0.12);
+      --poke-water: #7AA2D6;
+      --poke-water-bg: rgba(122, 162, 214, 0.12);
+      --poke-psychic: #B39CD0;
+      --poke-psychic-bg: rgba(179, 156, 208, 0.12);
 
-      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 var(--surface-inset-hi);
-      --input-bg: rgba(12, 9, 14, 0.9);
-      --pill-hover: rgba(53, 44, 62, 0.85);
-      --modal-backdrop: rgba(8, 6, 10, 0.82);
-      --scrollbar-thumb: rgba(113, 113, 122, 0.45);
+      --shadow-card: none;
+      --input-bg: #121010;
+      --pill-hover: rgba(245, 241, 234, 0.07);
+      --modal-backdrop: rgba(8, 6, 6, 0.80);
+      --scrollbar-thumb: rgba(245, 241, 234, 0.22);
+      --canvas-badge-ink: #151313;
     }
 
     [data-theme="masterball"] {
-      --bg: #0d091a;
-      --bg-glow-1: rgba(168, 85, 247, 0.18);
-      --bg-glow-2: rgba(236, 72, 153, 0.14);
-      --surface: #17112b;
-      --surface-glass: rgba(23, 17, 43, 0.8);
-      --surface-elevated: #21183d;
-      --surface-soft: rgba(17, 12, 33, 0.74);
-      --surface-inset-hi: rgba(233, 213, 255, 0.09);
-      --grid-dot: rgba(192, 132, 252, 0.15);
-      --border: rgba(78, 59, 133, 0.56);
-      --border-strong: rgba(124, 96, 204, 0.65);
-      --text: #f5f3ff;
-      --text-secondary: #ddd6fe;
-      --muted: #b0a2d8;
+      --bg: #141218;
+      --surface: #1B1821;
+      --surface-glass: rgba(20, 18, 24, 0.94);
+      --surface-elevated: #221E2A;
+      --surface-soft: #1E1A25;
+      --surface-inset-hi: rgba(255, 255, 255, 0.04);
+      --border: rgba(242, 239, 247, 0.13);
+      --border-strong: rgba(242, 239, 247, 0.36);
+      --text: #F2EFF7;
+      --text-secondary: #D4CEE0;
+      --muted: #9A93A8;
 
-      --poke-accent: #c084fc;
-      --poke-accent-2: #a855f7;
-      --poke-accent-ink: #140826;
-      --accent-glow: rgba(192, 132, 252, 0.3);
-      --poke-gold: #f472b6;
-      --poke-gold-bg: rgba(244, 114, 182, 0.16);
-      --poke-red: #fb7185;
-      --poke-red-bg: rgba(251, 113, 133, 0.17);
-      --poke-grass: #34d399;
-      --poke-grass-bg: rgba(52, 211, 153, 0.14);
-      --poke-water: #38bdf8;
-      --poke-water-bg: rgba(56, 189, 248, 0.15);
-      --poke-psychic: #c084fc;
-      --poke-psychic-bg: rgba(192, 132, 252, 0.19);
+      --poke-accent: #9E76D6;
+      --poke-accent-2: #835BBD;
+      --poke-accent-ink: #FFFDF8;
+      --accent-glow: rgba(158, 118, 214, 0.20);
+      --poke-gold: #D49BC2;
+      --poke-gold-bg: rgba(212, 155, 194, 0.12);
+      --poke-red: #E06C75;
+      --poke-red-bg: rgba(224, 108, 117, 0.12);
+      --poke-grass: #5BB98C;
+      --poke-grass-bg: rgba(91, 185, 140, 0.12);
+      --poke-water: #7AA2D6;
+      --poke-water-bg: rgba(122, 162, 214, 0.12);
+      --poke-psychic: #B18CE2;
+      --poke-psychic-bg: rgba(177, 140, 226, 0.12);
 
-      --shadow-card: 0 14px 38px rgba(6, 2, 18, 0.52), inset 0 1px 0 var(--surface-inset-hi);
-      --input-bg: rgba(11, 7, 22, 0.88);
-      --pill-hover: rgba(53, 39, 98, 0.85);
-      --modal-backdrop: rgba(8, 4, 18, 0.84);
-      --scrollbar-thumb: rgba(167, 139, 250, 0.35);
+      --shadow-card: none;
+      --input-bg: #110F15;
+      --pill-hover: rgba(242, 239, 247, 0.07);
+      --modal-backdrop: rgba(8, 6, 12, 0.80);
+      --scrollbar-thumb: rgba(242, 239, 247, 0.22);
+      --canvas-badge-ink: #141218;
     }
 
     [data-theme="pikachu-gold"] {
-      --bg: #100e09;
-      --bg-glow-1: rgba(250, 204, 21, 0.18);
-      --bg-glow-2: rgba(245, 158, 11, 0.12);
-      --surface: #1a160f;
-      --surface-glass: rgba(26, 22, 15, 0.82);
-      --surface-elevated: #241e14;
-      --surface-soft: rgba(19, 16, 11, 0.74);
-      --surface-inset-hi: rgba(254, 240, 138, 0.08);
-      --grid-dot: rgba(250, 204, 21, 0.14);
-      --border: rgba(87, 75, 50, 0.62);
-      --border-strong: rgba(138, 118, 76, 0.7);
-      --text: #fefce8;
-      --text-secondary: #fef08a;
-      --muted: #c2b695;
+      --bg: #15130F;
+      --surface: #1D1A14;
+      --surface-glass: rgba(21, 19, 15, 0.94);
+      --surface-elevated: #252119;
+      --surface-soft: #201C15;
+      --surface-inset-hi: rgba(255, 255, 255, 0.04);
+      --border: rgba(246, 241, 227, 0.13);
+      --border-strong: rgba(246, 241, 227, 0.36);
+      --text: #F6F1E3;
+      --text-secondary: #DAD2BD;
+      --muted: #9E9682;
 
-      --poke-accent: #facc15;
-      --poke-accent-2: #eab308;
-      --poke-accent-ink: #1c1917;
-      --accent-glow: rgba(250, 204, 21, 0.3);
-      --poke-gold: #facc15;
-      --poke-gold-bg: rgba(250, 204, 21, 0.18);
-      --poke-red: #fb7185;
-      --poke-red-bg: rgba(251, 113, 133, 0.17);
-      --poke-grass: #4ade80;
-      --poke-grass-bg: rgba(74, 222, 128, 0.15);
-      --poke-water: #38bdf8;
-      --poke-water-bg: rgba(56, 189, 248, 0.15);
-      --poke-psychic: #c084fc;
-      --poke-psychic-bg: rgba(192, 132, 252, 0.15);
+      --poke-accent: #DFA92C;
+      --poke-accent-2: #C28E1C;
+      --poke-accent-ink: #17140E;
+      --accent-glow: rgba(223, 169, 44, 0.20);
+      --poke-gold: #DFA92C;
+      --poke-gold-bg: rgba(223, 169, 44, 0.13);
+      --poke-red: #E06C75;
+      --poke-red-bg: rgba(224, 108, 117, 0.12);
+      --poke-grass: #63BA83;
+      --poke-grass-bg: rgba(99, 186, 131, 0.12);
+      --poke-water: #7AA2D6;
+      --poke-water-bg: rgba(122, 162, 214, 0.12);
+      --poke-psychic: #A894CE;
+      --poke-psychic-bg: rgba(168, 148, 206, 0.12);
 
-      --shadow-card: 0 14px 36px rgba(8, 6, 1, 0.5), inset 0 1px 0 var(--surface-inset-hi);
-      --input-bg: rgba(12, 10, 6, 0.88);
-      --pill-hover: rgba(58, 49, 32, 0.85);
-      --modal-backdrop: rgba(10, 8, 2, 0.82);
-      --scrollbar-thumb: rgba(250, 204, 21, 0.3);
+      --shadow-card: none;
+      --input-bg: #12100C;
+      --pill-hover: rgba(246, 241, 227, 0.07);
+      --modal-backdrop: rgba(10, 8, 4, 0.80);
+      --scrollbar-thumb: rgba(246, 241, 227, 0.22);
+      --canvas-badge-ink: #15130F;
     }
 
     :root {
+      --serif: "Fraunces", "Noto Serif TC", Georgia, serif;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 2px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
 
     body {
       font-family: var(--sans);
-      background:
-        radial-gradient(760px circle at 12% -5%, var(--bg-glow-1), transparent 58%),
-        radial-gradient(720px circle at 92% 4%, var(--bg-glow-2), transparent 58%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       line-height: 1.55;
       overflow-x: hidden;
-      transition: background 0.3s ease, color 0.25s ease;
+      transition: background 0.25s ease, color 0.2s ease;
       position: relative;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Subtle tactical coordinate dot grid */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
-      background-size: 24px 24px;
-      mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 35%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 35%, transparent 100%);
-      z-index: 0;
-    }
-
-    /* ================= Adaptive Pokédex Glass Control Rail ================= */
+    /* ================= Top Two-Tier Editorial Masthead ================= */
     .pokedex-shell {
-      display: flex;
-      min-height: 100vh;
+      display: block;
       width: 100%;
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 0 clamp(18px, 3vw, 44px) 84px;
+      min-height: 100vh;
       position: relative;
       z-index: 1;
     }
 
     .pokedex-sidebar {
-      width: 264px;
-      flex-shrink: 0;
       position: sticky;
       top: 0;
-      height: 100vh;
-      padding: 16px 14px;
-      background: var(--surface-glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-right: 1px solid var(--border);
-      box-shadow: 6px 0 32px rgba(0, 0, 0, 0.16), inset -1px 0 0 var(--surface-inset-hi);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
       z-index: 40;
-      overflow-y: auto;
+      width: 100%;
+      background: var(--surface-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding-top: 12px;
+      margin-bottom: 18px;
     }
 
-    /* Classic Pokédex Sensor Bezel */
-    .pokedex-bezel {
+    .masthead-colophon {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 8px 10px;
-      margin-bottom: 6px;
+      gap: 12px 20px;
+      padding-bottom: 11px;
       border-bottom: 1px solid var(--border);
     }
-    .bezel-leds { display: flex; align-items: center; gap: 8px; }
-    .pokedex-lens {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 32%, #e0f2fe 0%, #38bdf8 38%, #0284c7 82%, #0c4a6e 100%);
-      border: 2.5px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.65);
-      position: relative;
-      animation: lensPulse 3.6s ease-in-out infinite;
-    }
-    .pokedex-lens.alert {
-      background: radial-gradient(circle at 35% 32%, #ffe4e6 0%, #fb7185 40%, #e11d48 84%, #881337 100%);
-      box-shadow: 0 0 18px rgba(244, 63, 94, 0.75), inset 0 2px 4px rgba(255, 255, 255, 0.5);
-    }
-    .pokedex-lens::after {
-      content: "";
-      position: absolute;
-      top: 4px; left: 5px;
-      width: 7px; height: 5px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.8);
-      transform: rotate(-28deg);
-    }
-    @keyframes lensPulse {
-      0%, 100% { box-shadow: 0 0 12px rgba(56, 189, 248, 0.45); }
-      50% { box-shadow: 0 0 20px rgba(56, 189, 248, 0.8); }
-    }
-    .mini-leds { display: flex; align-items: center; gap: 5px; }
-    .mini-led {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      border: 1px solid rgba(0, 0, 0, 0.3);
-      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.55);
-    }
-    .mini-led.red { background: #fb7185; box-shadow: 0 0 6px rgba(251, 113, 133, 0.6); }
-    .mini-led.amber { background: #facc15; box-shadow: 0 0 6px rgba(250, 204, 21, 0.55); }
-    .mini-led.green { background: #34d399; box-shadow: 0 0 6px rgba(52, 211, 153, 0.65); }
-    .bezel-code {
-      font-family: var(--mono);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      opacity: 0.85;
+
+    .masthead-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
     }
 
     .sidebar-brand {
       display: flex;
       align-items: center;
       gap: 11px;
-      padding: 4px 6px 10px;
+      padding: 0;
     }
 
     .pokeball-logo {
-      width: 38px;
-      height: 38px;
+      width: 28px;
+      height: 28px;
       flex-shrink: 0;
-      filter: drop-shadow(0 4px 12px rgba(244, 63, 94, 0.35));
-      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .pokeball-logo:hover { transform: rotate(-18deg) scale(1.08); }
+    .pokeball-logo:hover { transform: rotate(-16deg) scale(1.06); }
 
-    .sidebar-title { font-size: 16.5px; font-weight: 800; letter-spacing: -0.3px; }
-    .sidebar-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .pokedex-lens {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--poke-grass);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .pokedex-lens.alert {
+      background: var(--poke-red);
+      animation: lensBlink 1.5s ease-in-out infinite;
+    }
+    @keyframes lensBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
 
-    .sidebar-status-box {
-      padding: 6px 10px;
-      border-radius: 6px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 0;
+    .sidebar-title {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .sidebar-title-italic {
+      font-style: italic;
+      font-weight: 500;
+      color: var(--poke-accent);
+      font-size: 18px;
+    }
+    .sidebar-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.03em;
       margin-top: 2px;
     }
-    .status-kv-row {
-      display: flex;
+
+    .masthead-meta-stamps {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 5px 0;
+      gap: 12px;
+      padding-left: 14px;
+      border-left: 1px solid var(--border);
+      flex-wrap: wrap;
     }
-    .status-kv-row + .status-kv-row {
-      border-top: 1px solid var(--border);
+    .status-kv-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .status-kv-label {
       font-family: var(--mono);
       font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       color: var(--muted);
     }
     #modeBadgeSide,
@@ -380,81 +343,127 @@
       border: none !important;
       padding: 0 !important;
       font-size: 11.5px;
-      max-width: 170px;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-weight: 700;
+    }
+
+    .masthead-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 0 8px 0 0;
+      border-right: 1px solid var(--border);
+    }
+    .theme-pill {
+      padding: 4px 6px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+    }
+    .theme-pill:hover { color: var(--text); background: var(--pill-hover); }
+    .theme-pill.active {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: var(--surface-elevated);
+    }
+    .theme-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .telemetry-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+      padding-right: 4px;
+    }
+    .heartbeat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--poke-grass);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .masthead-chapters {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1.5px solid var(--border-strong);
+      overflow-x: auto;
     }
 
     .sidebar-nav {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-top: 12px;
+      align-items: center;
+      gap: 26px;
+      flex-wrap: nowrap;
     }
 
     .side-nav-btn {
-      width: 100%;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
-      padding: 8px 10px;
-      border-radius: 5px;
-      border: 1px solid transparent;
+      padding: 11px 2px 10px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1.5px;
       background: transparent;
       color: var(--muted);
       font-family: inherit;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.16s ease;
-      text-align: left;
-      position: relative;
+      transition: color 0.16s ease, border-color 0.16s ease;
+      white-space: nowrap;
     }
-    .side-nav-btn:hover { background: var(--pill-hover); color: var(--text); }
+    .side-nav-btn:hover { color: var(--text); }
     .side-nav-btn.active {
-      background: linear-gradient(90deg, var(--poke-gold-bg), transparent 90%);
-      border-color: var(--border-strong);
       color: var(--text);
+      border-bottom-color: var(--poke-accent);
     }
-    .side-nav-btn.active::before {
-      content: "";
-      position: absolute;
-      left: -14px;
-      top: 5px;
-      bottom: 5px;
-      width: 3px;
-      border-radius: 0 2px 2px 0;
-      background: var(--poke-accent);
-      box-shadow: 0 0 8px var(--accent-glow);
+    .chapter-idx {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 13.5px;
+      color: var(--muted);
+      font-weight: 600;
     }
+    .side-nav-btn.active .chapter-idx { color: var(--poke-accent); }
     .side-nav-left {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
-    .nav-ico-box {
-      width: 18px;
-      height: 18px;
-      display: grid;
-      place-items: center;
-      color: var(--muted);
-      transition: color 0.16s ease;
-      flex-shrink: 0;
-    }
-    .side-nav-btn.active .nav-ico-box {
-      color: var(--poke-accent);
+      gap: 7px;
     }
     .side-nav-right {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
     .nav-count-plain {
-      background: transparent !important;
-      border: none !important;
-      padding: 0 !important;
       color: var(--muted);
       font-family: var(--mono);
       font-size: 11px;
@@ -463,175 +472,37 @@
     .kbd-hint {
       font-family: var(--mono);
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--muted);
-      padding: 1px 5px;
-      border-radius: 3px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      opacity: 0.7;
-    }
-
-    .theme-section {
-      padding: 9px 10px;
-      border-radius: 6px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-    }
-    .theme-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 7px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .theme-pills {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 3px;
-    }
-    .theme-pill {
-      padding: 5px 2px;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      background: var(--surface-elevated);
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 10.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      transition: all 0.16s ease;
-    }
-    .theme-pill:hover { color: var(--text); border-color: var(--border-strong); }
-    .theme-pill.active {
-      border-color: var(--poke-accent);
-      color: var(--text);
-      background: var(--poke-gold-bg);
-    }
-    .theme-swatch {
-      width: 14px;
-      height: 3px;
-      border-radius: 1px;
-      display: inline-block;
-    }
-
-    .sidebar-footer {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-    .telemetry-pill {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 2px 2px 5px;
-      background: transparent;
-      border: none;
-      font-size: 10.5px;
-      color: var(--muted);
-      font-family: var(--mono);
-    }
-    .heartbeat-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--poke-grass);
-      box-shadow: 0 0 8px var(--poke-grass);
-      animation: pulseDot 2s ease-in-out infinite;
-      flex-shrink: 0;
-    }
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
+      opacity: 0.55;
     }
 
     .main-workspace {
-      flex: 1;
+      width: 100%;
       min-width: 0;
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 20px 24px 96px;
+      padding-top: 4px;
     }
 
-    /* Compact Header (< 1080px viewports like Antigravity 900px pane) */
-    .compact-header { display: none; }
-    .compact-nav { display: none; }
-
-    @media (max-width: 1079px) {
-      .pokedex-shell { display: block; }
-      .pokedex-sidebar { display: none; }
-      .main-workspace { padding: 14px 16px 96px; max-width: 100%; }
-      .compact-header {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 12px 16px;
-        background: var(--surface-glass);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        box-shadow: var(--shadow-card);
-        margin-bottom: 10px;
-      }
-      .compact-nav {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 18px;
-        padding: 0 2px;
-        background: transparent;
-        border: none;
-        border-bottom: 1px solid var(--border);
-        border-radius: 0;
-        box-shadow: none;
-        margin-bottom: 14px;
-      }
+    /* Hidden compat compact elements retained for DOM-ID parity */
+    .compact-header,
+    .compact-nav {
+      display: none !important;
     }
 
     .nav-tab {
-      flex: 0 0 auto;
-      min-width: 0;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 6px;
-      padding: 10px 4px;
-      border-radius: 0;
+      background: transparent;
       border: none;
-      border-bottom: 2px solid transparent;
-      background: transparent;
       color: var(--muted);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: color 0.16s ease, border-color 0.16s ease;
-    }
-    .nav-tab:hover { color: var(--text); background: transparent; }
-    .nav-tab.active {
-      background: transparent;
-      border-bottom-color: var(--poke-accent);
-      color: var(--text);
     }
 
     .nav-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: var(--poke-gold);
+      background: var(--poke-accent);
       display: none;
     }
     .has-alert .nav-dot { display: inline-block; }
@@ -639,73 +510,82 @@
     .tab-panel { display: none; }
     .tab-panel.active {
       display: block;
-      animation: cardEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: cardEnter 0.22s ease both;
     }
     @keyframes cardEnter {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ================= Icons, Badges & Buttons ================= */
+    @media (max-width: 960px) {
+      .masthead-meta-stamps { border-left: none; padding-left: 0; }
+      .theme-pills { border-right: none; padding-right: 0; }
+      .sidebar-nav { gap: 18px; }
+    }
+
+    /* ================= Icons, Editorial Stamps & Buttons ================= */
     .ico { width: 15px; height: 15px; flex-shrink: 0; vertical-align: -2px; }
     .ico-sm { width: 13px; height: 13px; flex-shrink: 0; vertical-align: -2px; }
 
+    /* Architectural 3px stamps replacing rounded rainbow pills */
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
       padding: 2px 7px;
       border-radius: 3px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.02em;
-      border: 1px solid transparent;
+      letter-spacing: 0.03em;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
       white-space: nowrap;
-      line-height: 1.3;
+      line-height: 1.35;
     }
-    .badge-paper { background: var(--poke-gold-bg); color: var(--poke-gold); border-color: rgba(250,204,21,0.38); }
-    .badge-demo { background: var(--poke-water-bg); color: var(--poke-water); border-color: rgba(56,189,248,0.38); }
-    .badge-live { background: var(--poke-red-bg); color: var(--poke-red); border-color: rgba(244,63,94,0.45); }
-    .badge-psychic { background: var(--poke-psychic-bg); color: var(--poke-psychic); border-color: rgba(167,139,250,0.38); }
-    .badge-grass { background: var(--poke-grass-bg); color: var(--poke-grass); border-color: rgba(52,211,153,0.38); }
-    .badge-fire { background: var(--poke-red-bg); color: var(--poke-red); border-color: rgba(244,63,94,0.38); }
-    .badge-neutral { background: rgba(148,163,184,0.11); color: var(--muted); border-color: var(--border); }
+    .badge-paper { background: var(--poke-gold-bg); color: var(--poke-gold); border-color: rgba(169, 107, 20, 0.35); }
+    .badge-demo { background: var(--poke-water-bg); color: var(--poke-water); border-color: rgba(29, 78, 216, 0.32); }
+    .badge-live { background: var(--poke-red-bg); color: var(--poke-red); border-color: rgba(185, 28, 28, 0.38); }
+    .badge-psychic { background: var(--poke-psychic-bg); color: var(--poke-psychic); border-color: rgba(109, 40, 217, 0.30); }
+    .badge-grass { background: var(--poke-grass-bg); color: var(--poke-grass); border-color: rgba(21, 128, 61, 0.32); }
+    .badge-fire { background: var(--poke-red-bg); color: var(--poke-red); border-color: rgba(185, 28, 28, 0.35); }
+    .badge-neutral { background: transparent; color: var(--muted); border-color: var(--border); }
 
-    .type-dot { width: 5px; height: 5px; border-radius: 1px; background: currentColor; }
+    .type-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 
     .trend-tag {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding-left: 7px;
-      border-left: 2px solid currentColor;
+      padding: 2px 7px;
+      border-radius: 2px;
+      border: 1px solid currentColor;
       line-height: 1.25;
       white-space: nowrap;
     }
     .trend-tag.sideways { color: var(--poke-gold); }
 
     .terminal-tag {
-      padding: 1px 6px !important;
-      border-radius: 3px !important;
-      background: var(--surface-soft) !important;
+      padding: 2px 7px !important;
+      border-radius: 2px !important;
+      background: transparent !important;
       border: 1px solid var(--border) !important;
-      color: var(--text-secondary) !important;
-      font-size: 11px !important;
+      color: var(--muted) !important;
+      font-size: 10.5px !important;
     }
 
     .tab-count-pill {
       padding: 1px 5px;
-      border-radius: 3px;
-      font-size: 10.5px;
+      border-radius: 2px;
+      font-size: 10px;
       font-weight: 800;
       font-family: var(--mono);
     }
     .tab-count-pill.pending {
-      background: var(--poke-gold);
-      color: #1c1917;
-      box-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
+      background: var(--poke-accent);
+      color: var(--poke-accent-ink);
     }
 
     .btn {
@@ -714,380 +594,362 @@
       justify-content: center;
       gap: 6px;
       padding: 7px 13px;
-      border-radius: 5px;
+      border-radius: 3px;
       border: 1px solid var(--border);
-      background: var(--surface-elevated);
+      background: var(--surface);
       color: var(--text);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
       white-space: nowrap;
-      box-shadow: inset 0 1px 0 var(--surface-inset-hi);
     }
-    .btn:hover:not(:disabled) { border-color: var(--border-strong); transform: translateY(-1px); }
-    .btn:active:not(:disabled) { transform: translateY(0) scale(0.985); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-elevated); }
+    .btn:active:not(:disabled) { opacity: 0.85; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-gold {
-      background: linear-gradient(135deg, var(--poke-accent), var(--poke-accent-2));
+      background: var(--poke-accent);
       border-color: var(--poke-accent);
       color: var(--poke-accent-ink);
-      box-shadow: 0 4px 14px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
-    .btn-gold:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-gold:hover:not(:disabled) { background: var(--poke-accent-2); border-color: var(--poke-accent-2); }
 
     .btn-water {
-      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
-      border-color: #38bdf8;
-      color: #082f49;
-      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
+      background: var(--poke-water-bg);
+      border-color: var(--poke-water);
+      color: var(--poke-water);
     }
     .btn-grass {
-      background: linear-gradient(135deg, #10b981, #34d399);
-      border-color: #34d399;
-      color: #052e16;
-      box-shadow: 0 4px 12px rgba(52, 211, 153, 0.25);
+      background: var(--poke-grass);
+      border-color: var(--poke-grass);
+      color: var(--canvas-badge-ink);
     }
     .btn-kill {
-      background: linear-gradient(135deg, rgba(244, 63, 94, 0.16), rgba(225, 29, 72, 0.08));
-      border: 1px solid rgba(244, 63, 94, 0.55);
+      background: transparent;
+      border: 1px solid var(--poke-red);
       color: var(--poke-red);
-      position: relative;
-      overflow: hidden;
     }
-    .btn-kill:hover { background: rgba(244, 63, 94, 0.26); }
-    .btn-kill.active {
-      background: linear-gradient(135deg, #e11d48, #f43f5e);
-      border-color: #fda4af;
-      color: #fff;
-      box-shadow: 0 0 22px rgba(244, 63, 94, 0.55);
-      animation: killPulse 2s ease-in-out infinite;
+    .btn-kill:hover:not(:disabled) { background: var(--poke-red-bg); }
+    .btn-kill.active,
+    .btn-kill.active:hover:not(:disabled) {
+      background: var(--poke-red);
+      border-color: var(--poke-red);
+      color: #FFFDF8;
     }
-    @keyframes killPulse {
-      0%, 100% { box-shadow: 0 0 14px rgba(244, 63, 94, 0.45); }
-      50% { box-shadow: 0 0 26px rgba(244, 63, 94, 0.8); }
-    }
-    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 4px; }
-    .btn-xs { padding: 4px 8px; font-size: 11.5px; border-radius: 4px; }
+    .btn-kill.active:hover:not(:disabled) { filter: brightness(0.92); }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+    .btn-xs { padding: 4px 8px; font-size: 11px; }
 
-    /* ================= Banners ================= */
+    /* ================= Editorial Margin Banners ================= */
     .kill-banner,
     .readonly-banner {
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 11px 15px;
-      border-radius: 6px;
-      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 2px;
+      margin-bottom: 18px;
       font-size: 12.5px;
-      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
     .kill-banner {
-      background: linear-gradient(135deg, var(--poke-red-bg), var(--surface-glass));
-      border: 1px solid rgba(244, 63, 94, 0.55);
-      box-shadow: 0 8px 24px rgba(244, 63, 94, 0.18);
+      background: var(--poke-red-bg);
+      border-left: 3px solid var(--poke-red);
     }
     .readonly-banner {
-      background: linear-gradient(135deg, var(--poke-water-bg), var(--surface-glass));
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: var(--poke-water-bg);
+      border-left: 3px solid var(--poke-water);
     }
-    .kill-banner.show, .readonly-banner.show { display: flex; }
+    .kill-banner.show, .readonly-banner.show { display: flex; flex-wrap: wrap; }
 
-    /* ================= Overview Hero Split ================= */
-    .overview-hero {
+    /* ================= Asymmetric Folio Spread (35% Spine | 65% Monograph) ================= */
+    .folio-spread {
       display: grid;
-      grid-template-columns: 1.52fr 1fr;
-      gap: 16px;
-      margin-bottom: 16px;
-      align-items: stretch;
-    }
-
-    /* Flagship Trainer Command Deck */
-    .companion-card {
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 16px 18px;
-      background:
-        radial-gradient(360px circle at 92% 10%, var(--poke-gold-bg), transparent 65%),
-        linear-gradient(135deg, var(--surface-glass) 0%, var(--surface-elevated) 100%);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      box-shadow: var(--shadow-card);
-      margin-bottom: 12px;
-    }
-    .companion-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(120deg, transparent 25%, rgba(255, 255, 255, 0.04) 45%, transparent 65%);
-      pointer-events: none;
-    }
-    .companion-watermark {
-      position: absolute;
-      right: -18px;
-      top: -22px;
-      width: 148px;
-      height: 148px;
-      opacity: 0.045;
-      pointer-events: none;
-      transform: rotate(14deg);
-    }
-    .companion-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      position: relative;
-      z-index: 1;
-    }
-    .companion-left { display: flex; align-items: center; gap: 13px; flex: 1; min-width: 240px; }
-    .mascot-wrap {
-      width: 52px;
-      height: 52px;
-      border-radius: 8px;
-      background: radial-gradient(circle at 35% 30%, rgba(250, 204, 21, 0.28), var(--poke-gold-bg) 72%);
-      border: 1px solid rgba(250, 204, 21, 0.42);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      position: relative;
-    }
-    .mascot-svg {
-      width: 42px;
-      height: 42px;
-      animation: buddyFloat 3.4s ease-in-out infinite;
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.22));
-    }
-    @keyframes buddyFloat {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-2.5px); }
-    }
-    .companion-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.2px; margin-bottom: 2px; }
-    .companion-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
-    .companion-actions { display: flex; flex-wrap: wrap; gap: 7px; }
-
-    /* Architectural Inline Telemetry Strip (zero pill soup) */
-    .hero-pulse-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: minmax(305px, 35%) minmax(0, 65%);
       gap: 0;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      position: relative;
-      z-index: 1;
+      align-items: start;
+      padding-top: 12px;
     }
-    .pulse-cell {
-      padding: 2px 12px;
+
+    .folio-spine {
+      padding-right: 36px;
       border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+      position: sticky;
+      top: 108px;
+      align-self: start;
       min-width: 0;
     }
-    .pulse-cell:first-child { padding-left: 0; }
-    .pulse-cell:last-child { border-right: none; padding-right: 0; }
-    .pulse-k { font-size: 10.5px; font-weight: 700; color: var(--muted); }
-    .pulse-v { font-family: var(--mono); font-size: 13px; font-weight: 800; color: var(--text); }
-    @media (max-width: 640px) {
-      .hero-pulse-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; }
-      .pulse-cell:nth-child(2n) { border-right: none; }
-      .pulse-cell:nth-child(odd) { padding-left: 0; }
+
+    .folio-monograph {
+      padding-left: 40px;
+      min-width: 0;
     }
 
-    /* Unified 2x2 Architectural KPI Ledger */
-    .kpi-grid-2x2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow-card);
+    @media (max-width: 1039px) {
+      .folio-spread { grid-template-columns: 1fr; padding-top: 6px; }
+      .folio-spine {
+        position: static;
+        padding-right: 0;
+        border-right: none;
+        border-bottom: 1.5px solid var(--border-strong);
+        padding-bottom: 26px;
+        margin-bottom: 28px;
+      }
+      .folio-monograph { padding-left: 0; }
     }
-    .kpi-card {
-      background: var(--surface);
-      border: none;
-      border-radius: 0;
-      padding: 14px 16px;
-      box-shadow: none;
-      position: relative;
-      overflow: hidden;
+
+    /* Unboxed Hero Valuation */
+    .valuation-block { padding-bottom: 20px; }
+    .kicker-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
-    .kpi-card::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--accent, var(--poke-gold)), transparent 80%);
-      opacity: 0.9;
+    .hero-valuation-num {
+      font-family: var(--mono);
+      font-size: clamp(2.65rem, 3.9vw, 3.55rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
     }
-    .kpi-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .kpi-icon-badge {
-      width: 20px;
-      height: 20px;
-      display: grid;
-      place-items: center;
-      background: transparent;
-      border: none;
-      color: var(--accent, var(--poke-gold));
-      opacity: 0.85;
-      flex-shrink: 0;
-    }
-    .kpi-label {
+    .hero-valuation-sub {
+      font-family: var(--mono);
       font-size: 11.5px;
       color: var(--muted);
-      font-weight: 700;
-      margin-bottom: 4px;
+      margin-top: 7px;
+      letter-spacing: 0.03em;
+    }
+
+    /* Hairline Ledger Rows (Unboxed KPI replacement) */
+    .hairline-ledger {
+      border-top: 1.5px solid var(--border-strong);
+    }
+    .ledger-row {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .ledger-row-top {
       display: flex;
-      align-items: center;
-      gap: 5px;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .kpi-value {
+    .ledger-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .ledger-val {
       font-family: var(--mono);
-      font-size: 22px;
+      font-size: 17px;
       font-weight: 800;
-      letter-spacing: -0.6px;
+      letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
-      position: relative;
-      z-index: 1;
     }
-    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 5px; font-family: var(--mono); }
+    .ledger-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
 
     .mini-bar {
       position: relative;
-      height: 5px;
-      border-radius: 2px;
+      height: 3px;
       background: var(--border);
       overflow: visible;
       margin-top: 8px;
     }
     .mini-bar-fill {
       height: 100%;
-      border-radius: 2px;
-      background: linear-gradient(90deg, var(--poke-water), var(--poke-grass));
-      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      background: var(--poke-water);
+      transition: width 0.35s ease;
     }
     .reserve-marker {
       position: absolute;
       top: -3px;
       bottom: -3px;
-      width: 2px;
-      background: var(--poke-gold);
-      border-radius: 1px;
-      box-shadow: 0 0 6px var(--poke-gold);
+      width: 1.5px;
+      background: var(--poke-accent);
       pointer-events: none;
     }
 
-    /* Minimalist Equity Standby Row */
+    /* Borderless Equity Capsule */
     .equity-capsule {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 9px 14px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 6px;
+      padding: 12px 0;
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: transparent;
     }
 
-    /* Precision Donut Allocation Card */
+    /* Unboxed Matte Proportion Donut */
     .donut-card {
-      background: var(--surface-glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      box-shadow: var(--shadow-card);
-      padding: 16px 18px;
+      padding: 20px 0 4px;
       display: flex;
       flex-direction: column;
+      gap: 14px;
+    }
+    .donut-head {
+      display: flex;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
     }
     .donut-wrap {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       gap: 18px;
       flex-wrap: wrap;
-      margin: auto 0;
     }
     .donut-legend {
       flex: 1;
-      min-width: 155px;
+      min-width: 145px;
       display: flex;
       flex-direction: column;
       gap: 9px;
     }
-    .donut-row {
+    .donut-row { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+    .donut-row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .donut-row-left { display: flex; align-items: center; gap: 7px; font-weight: 700; }
+    .donut-swatch { width: 8px; height: 8px; border-radius: 1px; flex-shrink: 0; }
+    .donut-mini-track { height: 3px; background: var(--border); overflow: hidden; }
+    .donut-mini-fill { height: 100%; transition: width 0.35s ease; }
+
+    /* Field Companion Margin Note */
+    .companion-card {
+      position: relative;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      font-size: 12px;
+      gap: 11px;
+      padding: 14px 16px;
+      margin-top: 20px;
+      border-left: 2.5px solid var(--poke-accent);
+      background: var(--surface-soft);
+      border-radius: 0 3px 3px 0;
     }
-    .donut-row-top {
+    .companion-top {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      flex-direction: column;
+      gap: 10px;
     }
-    .donut-row-left { display: flex; align-items: center; gap: 7px; font-weight: 700; }
-    .donut-swatch { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
-    .donut-mini-track {
-      height: 4px;
-      border-radius: 2px;
-      background: var(--border);
-      overflow: hidden;
-    }
-    .donut-mini-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
-
-    @media (max-width: 960px) {
-      .overview-hero { grid-template-columns: 1fr; }
-    }
-
-    /* ================= Glass Cards & Tables ================= */
-    .card {
-      background: var(--surface-glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+    .companion-left { display: flex; align-items: flex-start; gap: 11px; }
+    .mascot-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 3px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      box-shadow: var(--shadow-card);
-      margin-bottom: 16px;
-      overflow: hidden;
-      transition: border-color 0.2s ease;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
-    .card:hover { border-color: var(--border-strong); }
+    .mascot-svg { width: 30px; height: 30px; }
+    .companion-title {
+      font-family: var(--serif);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 3px;
+    }
+    .companion-desc { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+    .companion-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    /* Inline Pulse Strip inside Left Spine */
+    .hero-pulse-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .pulse-cell { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .pulse-k { font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; }
+    .pulse-v { font-family: var(--mono); font-size: 12.5px; font-weight: 800; color: var(--text); }
+
+    /* Editorial Chapter Headers (Right Monograph) */
+    .chapter-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--border-strong);
+      margin-bottom: 4px;
+    }
+    .chapter-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chapter-numeral {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--poke-accent);
+    }
+    .chapter-title {
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .chapter-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Compatibility placeholder for any remaining .kpi-value / .overview-hero rules */
+    .kpi-value { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+
+    /* ================= Editorial Panels & Hairline Ledger Tables ================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .monograph-section {
+      margin-bottom: 36px;
+    }
+    .monograph-section:last-child { margin-bottom: 0; }
+
     .card-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 14px 18px;
+      padding: 13px 18px;
       border-bottom: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.015);
+      background: transparent;
     }
     .card-title {
-      font-size: 14.5px;
-      font-weight: 800;
+      font-family: var(--serif);
+      font-size: 16px;
+      font-weight: 700;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -1097,82 +959,90 @@
     .card-body { padding: 16px 18px; }
 
     .table-wrap { overflow-x: auto; width: 100%; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th {
       text-align: left;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--muted);
-      letter-spacing: 0.04em;
-      padding: 10px 10px;
-      border-bottom: 1px solid var(--border);
+      letter-spacing: 0.06em;
+      padding: 10px 7px;
+      border-bottom: 1px solid var(--border-strong);
       white-space: nowrap;
       text-transform: uppercase;
     }
     td {
-      padding: 11px 10px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.11);
+      padding: 12px 7px;
+      border-bottom: 1px solid var(--border);
       white-space: nowrap;
       vertical-align: middle;
     }
+    .markets-table { font-size: 11.5px; }
+    .markets-table th,
+    .markets-table td { padding: 10px 4px; }
     .markets-table th:first-child,
-    .markets-table td:first-child { padding-left: 16px; }
+    .markets-table td:first-child { padding-left: 2px; }
     .markets-table th:last-child,
-    .markets-table td:last-child { padding-right: 16px; text-align: right; }
-    .markets-table tbody tr { cursor: pointer; transition: background 0.15s ease; }
-    tbody tr:hover { background: rgba(148, 163, 184, 0.07); }
+    .markets-table td:last-child { padding-right: 2px; text-align: right; }
+    .markets-table .btn-xs { padding: 3px 6px; font-size: 10.5px; }
+    .markets-table tbody tr { cursor: pointer; transition: background 0.14s ease; }
+    tbody tr:hover { background: var(--surface-soft); }
     tr:last-child td { border-bottom: none; }
 
-    /* Coin Emblem & 24h Range Bar */
-    .coin-cell { display: flex; align-items: center; gap: 10px; }
-    .coin-avatar { width: 28px; height: 28px; flex-shrink: 0; border-radius: 5px; display: grid; place-items: center; }
-    .coin-base { font-weight: 800; font-size: 13.5px; letter-spacing: -0.2px; }
-    .coin-quote { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+    /* Coin Monogram Seal & 24h Range Bar */
+    .coin-cell { display: flex; align-items: center; gap: 8px; }
+    .coin-avatar {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 3px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+    }
+    .coin-base { font-weight: 800; font-size: 13.5px; letter-spacing: -0.02em; }
+    .coin-quote { font-size: 10.5px; color: var(--muted); font-family: var(--mono); }
 
     .range-24h {
       display: flex;
       align-items: center;
       gap: 5px;
-      margin-top: 4px;
+      margin-top: 5px;
     }
     .range-24h-track {
       position: relative;
-      width: 58px;
-      height: 4px;
-      border-radius: 2px;
+      width: 48px;
+      height: 3px;
       background: var(--border);
     }
     .range-24h-fill {
       height: 100%;
-      border-radius: 2px;
-      background: linear-gradient(90deg, var(--poke-red), var(--poke-gold), var(--poke-grass));
-      opacity: 0.65;
+      background: var(--muted);
+      opacity: 0.55;
     }
     .range-24h-dot {
       position: absolute;
       top: 50%;
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: var(--text);
-      border: 1.5px solid var(--bg);
       transform: translate(-50%, -50%);
-      box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
     }
 
-    /* Segmented View Switcher & Pokédex Trading Cards */
+    /* Editorial View Switcher & Full-Width Specimen Plates */
     .segmented-switch {
       display: inline-flex;
-      padding: 2px;
-      border-radius: 5px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      gap: 2px;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid var(--border);
+      padding: 0 2px;
     }
     .seg-btn {
-      padding: 4px 10px;
-      border-radius: 4px;
+      padding: 5px 2px 6px;
       border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
       background: transparent;
       color: var(--muted);
       font-family: inherit;
@@ -1182,69 +1052,127 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: all 0.15s ease;
+      transition: color 0.14s ease, border-color 0.14s ease;
     }
     .seg-btn:hover { color: var(--text); }
     .seg-btn.active {
-      background: var(--poke-gold-bg);
       color: var(--text);
-      box-shadow: inset 0 0 0 1px var(--poke-accent);
+      border-bottom-color: var(--poke-accent);
     }
 
     .markets-card-grid {
       display: none;
-      padding: 16px 18px;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      flex-direction: column;
+      gap: 0;
+      padding: 0;
     }
     .markets-view-cards .table-wrap { display: none; }
-    .markets-view-cards .markets-card-grid { display: grid; }
+    .markets-view-cards .markets-card-grid { display: flex; }
 
     .poke-market-card {
       position: relative;
-      overflow: hidden;
-      padding: 15px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: linear-gradient(155deg, var(--surface-elevated), var(--surface-soft));
+      padding: 20px 10px;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
       cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
+      transition: background 0.16s ease, padding-left 0.16s ease;
+      display: grid;
+      grid-template-columns: minmax(175px, 1.05fr) minmax(150px, 0.95fr) minmax(200px, 1.1fr);
+      gap: 18px;
+      align-items: center;
+    }
+    .poke-market-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 2.5px;
+      background: transparent;
+      transition: background 0.16s ease;
     }
     .poke-market-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--poke-accent);
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.25);
+      background: var(--surface-soft);
+      padding-left: 16px;
     }
-    .poke-market-card.aura-grass { border-top: 2px solid var(--poke-grass); }
-    .poke-market-card.aura-fire { border-top: 2px solid var(--poke-red); }
-    .poke-market-card.aura-electric { border-top: 2px solid var(--poke-gold); }
-    .poke-card-spark {
-      padding: 8px 10px;
-      border-radius: 6px;
-      background: var(--input-bg);
-      border: 1px solid var(--border);
+    .poke-market-card.aura-grass:hover::before { background: var(--poke-grass); }
+    .poke-market-card.aura-fire:hover::before { background: var(--poke-red); }
+    .poke-market-card.aura-electric:hover::before { background: var(--poke-accent); }
+
+    .plate-identity {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .plate-index {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+    .plate-spark-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .plate-metrics-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .plate-price-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      text-align: right;
+    }
+    .plate-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .plate-price {
+      font-family: var(--mono);
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .plate-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    @media (max-width: 1040px) {
-      .markets-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 680px) {
-      .markets-card-grid { grid-template-columns: 1fr; }
+    @media (max-width: 760px) {
+      .poke-market-card {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 18px 6px;
+      }
+      .poke-market-card:hover { padding-left: 12px; }
+      .plate-price-col { align-items: flex-start; text-align: left; }
+      .plate-price-row { justify-content: flex-start; }
     }
 
     .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
     .up { color: var(--poke-grass); }
     .down { color: var(--poke-red); }
 
-    .rsi-cell { display: inline-flex; align-items: center; gap: 7px; }
+    .rsi-cell { display: inline-flex; align-items: center; gap: 6px; }
     .rsi-track {
       position: relative;
-      width: 52px;
-      height: 6px;
-      border-radius: 2px;
+      width: 36px;
+      height: 4px;
       background: var(--border);
       overflow: hidden;
     }
@@ -1254,33 +1182,34 @@
       position: absolute;
       top: 0; bottom: 0;
       width: 1px;
-      background: rgba(255, 255, 255, 0.25);
+      background: var(--muted);
+      opacity: 0.4;
       z-index: 2;
     }
     .rsi-track::before { left: 30%; }
     .rsi-track::after { left: 70%; }
-    .rsi-fill { height: 100%; border-radius: 2px; }
+    .rsi-fill { height: 100%; }
 
     /* ================= Grids & Split Layouts ================= */
     .split-2 {
       display: grid;
       grid-template-columns: 1.52fr 1fr;
-      gap: 16px;
+      gap: 22px;
       align-items: start;
     }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+    .split-2 > section:last-child { top: 120px !important; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 
     /* ================= Pending Approvals ================= */
     .approvals-card {
       display: none;
-      background: linear-gradient(135deg, var(--poke-gold-bg), var(--surface-glass) 48%);
-      backdrop-filter: blur(14px);
-      border: 1.5px solid var(--poke-gold);
-      border-radius: 8px;
-      box-shadow: 0 12px 32px var(--accent-glow);
-      margin-bottom: 16px;
+      background: var(--poke-gold-bg);
+      border: 1px solid var(--poke-accent);
+      border-left: 3px solid var(--poke-accent);
+      border-radius: 3px;
+      margin-bottom: 18px;
       overflow: hidden;
     }
     .approvals-card.show { display: block; }
@@ -1290,13 +1219,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 13px 18px;
-      border-bottom: 1px solid rgba(250, 204, 21, 0.25);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
     }
     .approval-item {
       padding: 14px 16px;
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
       background: var(--surface);
       margin-bottom: 10px;
     }
@@ -1320,11 +1249,11 @@
     .approval-reject-input {
       flex: 1;
       padding: 7px 10px;
-      border-radius: 5px;
+      border-radius: 3px;
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text);
-      font-size: 12.5px;
+      font-size: 12px;
     }
 
     /* ================= Equity Chart ================= */
@@ -1334,8 +1263,8 @@
       position: absolute;
       top: 6px;
       right: 10px;
-      padding: 5px 10px;
-      border-radius: 5px;
+      padding: 4px 8px;
+      border-radius: 2px;
       background: var(--surface-elevated);
       border: 1px solid var(--border-strong);
       font-family: var(--mono);
@@ -1343,22 +1272,21 @@
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.14s ease;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
     }
     .equity-tooltip.show { opacity: 1; }
     .equity-legend {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 14px;
-      font-size: 11.5px;
+      gap: 12px;
+      font-size: 11px;
       color: var(--muted);
     }
     .legend-dot {
       display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 1px;
       margin-right: 5px;
       vertical-align: middle;
     }
@@ -1367,113 +1295,86 @@
     .filter-pills {
       display: inline-flex;
       flex-wrap: wrap;
-      gap: 2px;
-      padding: 2px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 5px;
+      gap: 4px;
     }
     .pill-btn {
       padding: 4px 9px;
-      border-radius: 4px;
+      border-radius: 3px;
       border: 1px solid var(--border);
-      background: var(--surface-elevated);
+      background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
     }
-    .filter-pills .pill-btn {
-      background: transparent;
-      border-color: transparent;
-    }
-    .pill-btn:hover { color: var(--text); border-color: var(--border-strong); }
-    .filter-pills .pill-btn:hover { border-color: transparent; background: var(--pill-hover); }
+    .pill-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--pill-hover); }
     .pill-btn.active {
-      background: var(--poke-gold-bg);
-      border-color: var(--poke-accent);
-      color: var(--text);
-    }
-    .filter-pills .pill-btn.active {
       background: var(--surface-elevated);
-      border-color: var(--poke-accent);
+      border-color: var(--border-strong);
       color: var(--text);
     }
 
     .timeline-list {
       position: relative;
-      padding-left: 22px;
+      padding-left: 18px;
     }
     .timeline-list::before {
       content: "";
       position: absolute;
-      left: 7px;
+      left: 4px;
       top: 10px;
       bottom: 10px;
-      width: 2px;
-      background: linear-gradient(180deg, var(--border-strong), transparent);
-      border-radius: 2px;
+      width: 1px;
+      background: var(--border-strong);
     }
     .decision-item {
       position: relative;
-      padding: 14px 16px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--surface-soft);
-      margin-bottom: 12px;
-      transition: border-color 0.16s ease;
+      padding: 14px 4px;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
     }
-    .decision-item:hover { border-color: var(--border-strong); }
-    .decision-item:last-child { margin-bottom: 0; }
+    .decision-item:last-child { border-bottom: none; }
     .decision-node {
       position: absolute;
-      left: -20px;
-      top: 18px;
-      width: 10px;
-      height: 10px;
-      border-radius: 2px;
-      border: 2px solid var(--surface);
+      left: -17px;
+      top: 20px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
       background: var(--poke-grass);
-      box-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
     }
-    .decision-node.blocked {
-      background: var(--poke-red);
-      box-shadow: 0 0 8px rgba(244, 63, 94, 0.55);
-    }
+    .decision-node.blocked { background: var(--poke-red); }
     .decision-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
     .decision-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
-    .decision-reason { font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; line-height: 1.6; }
+    .decision-reason { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 9px; line-height: 1.6; }
     .conf-meter {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 0;
-      border: none;
-      background: transparent;
       font-size: 11px;
       color: var(--muted);
       font-family: var(--mono);
     }
-    .conf-track { width: 38px; height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
-    .conf-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--poke-water), var(--poke-grass)); }
+    .conf-track { width: 38px; height: 3px; background: var(--border); overflow: hidden; }
+    .conf-fill { height: 100%; background: var(--poke-accent); }
     .risk-list { display: flex; flex-wrap: wrap; gap: 5px; }
     .risk-chip {
-      font-size: 11px;
+      font-size: 10.5px;
       padding: 2px 7px;
-      border-radius: 3px;
+      border-radius: 2px;
       border: 1px solid var(--border);
     }
-    .risk-chip.pass { background: var(--poke-grass-bg); color: var(--poke-grass); border-color: rgba(52,211,153,0.3); }
-    .risk-chip.fail { background: var(--poke-red-bg); color: var(--poke-red); border-color: rgba(244,63,94,0.38); }
+    .risk-chip.pass { background: var(--poke-grass-bg); color: var(--poke-grass); border-color: rgba(21,128,61,0.28); }
+    .risk-chip.fail { background: var(--poke-red-bg); color: var(--poke-red); border-color: rgba(185,28,28,0.32); }
 
     /* Order Ticket Segmented Controls */
     .ticket-action-group {
@@ -1483,16 +1384,16 @@
       margin-bottom: 12px;
     }
     .ticket-act-btn {
-      padding: 8px 8px;
-      border-radius: 5px;
-      border: 1.5px solid var(--border);
-      background: var(--surface-soft);
+      padding: 8px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
     }
     .ticket-act-btn:hover { color: var(--text); border-color: var(--border-strong); }
     .ticket-act-btn.active[data-act="BUY"] {
@@ -1518,20 +1419,19 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      padding: 16px 18px;
-      border-radius: 8px;
-      border: 1.5px solid var(--border-strong);
-      background: linear-gradient(135deg, var(--surface-elevated), var(--surface-glass));
-      backdrop-filter: blur(14px);
-      margin-bottom: 16px;
-      box-shadow: var(--shadow-card);
+      padding: 15px 18px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--border-strong);
+      background: var(--surface);
+      margin-bottom: 18px;
     }
     .gate-card.live-locked {
-      border-color: rgba(52, 211, 153, 0.55);
-      background: linear-gradient(135deg, var(--poke-grass-bg), var(--surface-glass) 55%);
+      border-left-color: var(--poke-grass);
+      background: var(--poke-grass-bg);
     }
-    .gate-title { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .gate-desc { font-size: 12.5px; color: var(--muted); margin-top: 4px; max-width: 720px; }
+    .gate-title { font-family: var(--serif); font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .gate-desc { font-size: 12px; color: var(--muted); margin-top: 4px; max-width: 720px; }
 
     .toggle-switch {
       position: relative;
@@ -1543,52 +1443,50 @@
     }
     .toggle-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
     .toggle-track {
-      width: 46px;
-      height: 24px;
-      border-radius: 4px;
+      width: 44px;
+      height: 22px;
+      border-radius: 3px;
       background: var(--border-strong);
       position: relative;
-      transition: background 0.2s ease;
+      transition: background 0.18s ease;
     }
     .toggle-track::after {
       content: "";
       position: absolute;
       top: 3px; left: 3px;
-      width: 18px; height: 18px;
-      border-radius: 3px;
-      background: #fff;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      width: 16px; height: 16px;
+      border-radius: 2px;
+      background: var(--surface);
+      transition: transform 0.18s ease;
     }
     .toggle-switch input:checked + .toggle-track { background: var(--poke-grass); }
     .toggle-switch input:checked + .toggle-track::after { transform: translateX(22px); }
-    .toggle-switch input:disabled + .toggle-track { opacity: 0.72; cursor: not-allowed; }
+    .toggle-switch input:disabled + .toggle-track { opacity: 0.7; cursor: not-allowed; }
 
     .preset-card {
       padding: 15px;
-      border-radius: 8px;
-      border: 1.5px solid var(--border);
-      background: linear-gradient(145deg, var(--surface-elevated), var(--surface-soft));
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
       color: var(--text);
       font-family: inherit;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: border-color 0.15s ease, background 0.15s ease;
       text-align: left;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-    .preset-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .preset-card:hover { border-color: var(--border-strong); }
     .preset-card.selected {
       border-color: var(--poke-accent);
-      background: linear-gradient(145deg, var(--poke-gold-bg), var(--surface-elevated));
-      box-shadow: 0 8px 22px var(--accent-glow);
+      background: var(--poke-gold-bg);
     }
     .preset-top { display: flex; align-items: center; gap: 11px; }
     .preset-crest {
-      width: 38px;
-      height: 38px;
-      border-radius: 6px;
+      width: 34px;
+      height: 34px;
+      border-radius: 3px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
@@ -1600,7 +1498,7 @@
       justify-content: space-between;
       gap: 6px;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--text);
       flex: 1;
       flex-wrap: wrap;
@@ -1620,7 +1518,7 @@
     .slider-item {
       padding: 13px 15px;
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 3px;
       background: var(--surface-soft);
     }
     .slider-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
@@ -1628,25 +1526,23 @@
     .slider-hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
     .slider-input-group { display: flex; align-items: center; gap: 6px; }
     .slider-num {
-      width: 84px;
+      width: 82px;
       padding: 5px 8px;
-      border-radius: 5px;
+      border-radius: 3px;
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text);
       font-family: var(--mono);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       text-align: right;
     }
 
-    /* Custom Range Sliders */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 5px;
-      border-radius: 2px;
+      height: 4px;
       background: var(--border);
       outline: none;
       cursor: pointer;
@@ -1654,30 +1550,26 @@
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 17px;
-      height: 17px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       background: var(--poke-accent);
       border: 2px solid var(--surface);
-      box-shadow: 0 0 10px var(--accent-glow);
       cursor: pointer;
-      transition: transform 0.14s ease;
     }
-    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.16); }
     input[type="range"]::-moz-range-thumb {
-      width: 17px;
-      height: 17px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       background: var(--poke-accent);
       border: 2px solid var(--surface);
-      box-shadow: 0 0 10px var(--accent-glow);
       cursor: pointer;
     }
 
     /* ================= Settings & Trainer Keycards ================= */
     .shield-tile {
-      padding: 13px 14px;
-      border-radius: 6px;
+      padding: 12px 14px;
+      border-radius: 3px;
       border: 1px solid var(--border);
       background: var(--surface-soft);
       display: flex;
@@ -1685,14 +1577,14 @@
       gap: 6px;
     }
     .shield-tile-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .shield-tile-label { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .shield-tile-label { font-size: 11px; color: var(--muted); font-weight: 700; }
     .shield-tile-val { font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .shield-tile-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); }
 
     .pin-setup-box, .profile-form-box {
       margin-top: 14px;
       padding: 16px;
-      border-radius: 6px;
+      border-radius: 3px;
       border: 1px solid var(--border);
       background: var(--surface-soft);
     }
@@ -1701,43 +1593,26 @@
       position: relative;
       overflow: hidden;
       padding: 15px;
-      border-radius: 8px;
-      border: 1.5px solid var(--border);
-      background: linear-gradient(150deg, var(--surface-elevated), var(--surface-soft));
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      border-top: 2.5px solid var(--border-strong);
+      background: var(--surface-elevated);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
-      transition: transform 0.16s ease, border-color 0.16s ease;
     }
-    .profile-card::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-      background: var(--border-strong);
-    }
-    .profile-card.tier-paper::before { background: linear-gradient(90deg, var(--poke-gold), transparent); }
-    .profile-card.tier-demo::before,
-    .profile-card.tier-read_only::before { background: linear-gradient(90deg, var(--poke-water), transparent); }
-    .profile-card.tier-live_trade::before { background: linear-gradient(90deg, var(--poke-red), transparent); }
-    .profile-card:hover { transform: translateY(-2px); }
+    .profile-card.tier-paper { border-top-color: var(--poke-gold); }
+    .profile-card.tier-demo,
+    .profile-card.tier-read_only { border-top-color: var(--poke-water); }
+    .profile-card.tier-live_trade { border-top-color: var(--poke-red); }
     .profile-card.active {
       border-color: var(--poke-accent);
-      box-shadow: 0 0 0 2px var(--poke-gold-bg), var(--shadow-card);
-    }
-    .profile-card.active.tier-demo,
-    .profile-card.active.tier-read_only {
-      border-color: var(--poke-water);
-      box-shadow: 0 0 0 2px var(--poke-water-bg), var(--shadow-card);
-    }
-    .profile-card.active.tier-live_trade {
-      border-color: var(--poke-red);
-      box-shadow: 0 0 0 2px var(--poke-red-bg), var(--shadow-card);
+      border-top-width: 3px;
     }
     .profile-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
-    .profile-name { font-size: 14.5px; font-weight: 800; margin-top: 6px; }
-    .profile-meta { display: flex; flex-wrap: wrap; gap: 5px; font-size: 11.5px; color: var(--muted); }
+    .profile-name { font-family: var(--serif); font-size: 15px; font-weight: 700; margin-top: 6px; }
+    .profile-meta { display: flex; flex-wrap: wrap; gap: 5px; font-size: 11px; color: var(--muted); }
     .profile-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 9px; border-top: 1px solid var(--border); }
 
     .field { margin-bottom: 11px; }
@@ -1746,7 +1621,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text-secondary);
       margin-bottom: 5px;
@@ -1758,19 +1633,18 @@
     .field textarea {
       width: 100%;
       padding: 8px 10px;
-      border-radius: 5px;
+      border-radius: 3px;
       border: 1px solid var(--border);
       background: var(--input-bg);
       color: var(--text);
       font-size: 12.5px;
       font-family: var(--mono);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.14s ease;
     }
     .field textarea { font-family: var(--sans); resize: vertical; min-height: 60px; }
     .field input:focus, .field select:focus, .field textarea:focus {
       outline: none;
-      border-color: var(--poke-accent);
-      box-shadow: 0 0 0 2px var(--poke-gold-bg);
+      border-color: var(--border-strong);
     }
 
     .secret-wrap { position: relative; display: flex; align-items: center; }
@@ -1793,7 +1667,7 @@
       flex-wrap: wrap;
       gap: 6px;
       padding: 8px;
-      border-radius: 6px;
+      border-radius: 3px;
       border: 1px solid var(--border);
       background: var(--input-bg);
       margin-bottom: 9px;
@@ -1803,17 +1677,17 @@
       align-items: center;
       gap: 6px;
       padding: 3px 8px;
-      border-radius: 4px;
+      border-radius: 2px;
       background: var(--surface-elevated);
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--border);
       border-left: 2px solid var(--poke-accent);
       font-family: var(--mono);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
     }
     .sym-chip button {
       background: none; border: none; color: var(--text);
-      cursor: pointer; font-size: 12px; line-height: 1; opacity: 0.75;
+      cursor: pointer; font-size: 12px; line-height: 1; opacity: 0.7;
     }
     .sym-chip button:hover { opacity: 1; color: var(--poke-red); }
 
@@ -1823,16 +1697,16 @@
       display: none;
       margin-top: 12px;
       padding: 13px 15px;
-      border-radius: 6px;
+      border-radius: 3px;
       background: var(--poke-red-bg);
-      border: 1px solid rgba(244, 63, 94, 0.5);
+      border: 1px solid var(--poke-red);
     }
     .live-lock-box.show { display: block; }
 
     .guide-details {
       margin-top: 13px;
       padding: 11px 13px;
-      border-radius: 6px;
+      border-radius: 3px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       font-size: 12px;
@@ -1854,12 +1728,10 @@
       justify-content: space-between;
       gap: 12px;
       padding: 12px 18px;
-      border-radius: 8px;
-      background: var(--surface-glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1.5px solid var(--poke-accent);
-      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.5);
+      border-radius: 3px;
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
       z-index: 90;
     }
     .sticky-save.show { display: flex; }
@@ -1869,8 +1741,8 @@
       position: fixed;
       inset: 0;
       background: var(--modal-backdrop);
-      backdrop-filter: blur(7px);
-      -webkit-backdrop-filter: blur(7px);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       display: none;
       justify-content: flex-end;
       z-index: 1100;
@@ -1879,15 +1751,15 @@
     .kline-drawer {
       width: min(880px, 100vw);
       height: 100vh;
-      background: var(--surface);
-      border-left: 1px solid var(--border-strong);
+      background: var(--bg);
+      border-left: 1.5px solid var(--border-strong);
       display: flex;
       flex-direction: column;
-      box-shadow: -22px 0 60px rgba(0, 0, 0, 0.55);
-      animation: slideLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: -16px 0 42px rgba(0, 0, 0, 0.25);
+      animation: slideLeft 0.22s ease;
     }
     @keyframes slideLeft {
-      from { transform: translateX(36px); opacity: 0; }
+      from { transform: translateX(32px); opacity: 0; }
       to { transform: translateX(0); opacity: 1; }
     }
     .drawer-head {
@@ -1896,14 +1768,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface-elevated);
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-strong);
+      background: var(--surface);
     }
     .drawer-body {
       flex: 1;
       overflow-y: auto;
-      padding: 14px 18px 24px;
+      padding: 16px 20px 26px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -1917,8 +1789,8 @@
     }
     .chart-ohlc-bar {
       padding: 8px 12px;
-      border-radius: 6px;
-      background: var(--surface-soft);
+      border-radius: 3px;
+      background: var(--surface);
       border: 1px solid var(--border);
       font-family: var(--mono);
       font-size: 11.5px;
@@ -1931,10 +1803,9 @@
       position: relative;
       width: 100%;
       height: 390px;
-      border-radius: 8px;
+      border-radius: 3px;
       border: 1px solid var(--border-strong);
       background: var(--input-bg);
-      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.32);
       overflow: hidden;
     }
     #klineCanvas {
@@ -1945,30 +1816,30 @@
     }
     .drawer-guard-box {
       padding: 14px 16px;
-      border-radius: 6px;
+      border-radius: 3px;
       border: 1px solid var(--border);
-      background: var(--surface-soft);
+      background: var(--surface);
     }
 
     /* ================= Illustrated Empty States & Skeleton Shimmer ================= */
     .empty-state {
       text-align: center;
-      padding: 28px 16px;
+      padding: 32px 16px;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12.5px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 8px;
     }
-    .empty-title { font-size: 13.5px; font-weight: 700; color: var(--text-secondary); }
+    .empty-title { font-family: var(--serif); font-size: 14.5px; font-weight: 700; color: var(--text-secondary); }
     .empty-sub { font-size: 12px; color: var(--muted); max-width: 380px; }
 
-    .skeleton-stack { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; }
+    .skeleton-stack { display: flex; flex-direction: column; gap: 10px; padding: 14px 0; }
     .skeleton-line {
-      height: 18px;
-      border-radius: 8px;
+      height: 16px;
+      border-radius: 2px;
       background: linear-gradient(90deg, var(--surface-soft) 25%, var(--pill-hover) 50%, var(--surface-soft) 75%);
       background-size: 200% 100%;
       animation: shimmer 1.4s infinite linear;
@@ -1978,13 +1849,13 @@
       100% { background-position: -200% 0; }
     }
 
-    /* ================= Modals & Enhanced Toast ================= */
+    /* ================= Modals & Toast ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       background: var(--modal-backdrop);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1993,24 +1864,24 @@
     }
     .modal-backdrop.show { display: flex; }
     .modal-card {
-      width: min(430px, 100%);
+      width: min(420px, 100%);
       background: var(--surface);
       border: 1.5px solid var(--border-strong);
-      border-radius: 10px;
+      border-radius: 4px;
       padding: 24px 22px 20px;
-      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.6), inset 0 1px 0 var(--surface-inset-hi);
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.25);
       text-align: center;
-      animation: cardEnter 0.2s ease;
+      animation: cardEnter 0.18s ease;
     }
-    .modal-pokeball { width: 58px; height: 58px; margin: 0 auto 10px; filter: drop-shadow(0 6px 14px rgba(244, 63, 94, 0.3)); }
-    .modal-title { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
-    .modal-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+    .modal-pokeball { width: 48px; height: 48px; margin: 0 auto 10px; }
+    .modal-title { font-family: var(--serif); font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .modal-desc { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
     .modal-error {
       display: none;
       padding: 8px 11px;
-      border-radius: 5px;
+      border-radius: 3px;
       background: var(--poke-red-bg);
-      border: 1px solid rgba(244, 63, 94, 0.45);
+      border: 1px solid var(--poke-red);
       color: var(--poke-red);
       font-size: 12px;
       font-weight: 700;
@@ -2023,20 +1894,18 @@
       position: fixed;
       right: 20px;
       top: 20px;
-      max-width: 430px;
+      max-width: 420px;
       padding: 12px 15px 14px;
-      border-radius: 8px;
-      background: var(--surface-glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      border-radius: 3px;
+      background: var(--surface-elevated);
       border: 1.5px solid var(--border-strong);
       color: var(--text);
       font-size: 12.5px;
       font-weight: 600;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
       transform: translateY(-140%);
       opacity: 0;
-      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: all 0.22s ease;
       z-index: 1500;
       display: flex;
       align-items: flex-start;
@@ -2051,7 +1920,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: 3px;
+      height: 2.5px;
       background: var(--poke-accent);
       transform-origin: left;
     }
@@ -2063,66 +1932,73 @@
       to { transform: scaleX(0); }
     }
 
-    @media (max-width: 1040px) {
+    @media (max-width: 1039px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .split-2, .grid-3 { grid-template-columns: 1fr; }
     }
     @media (max-width: 680px) {
-      .kpi-grid-2x2, .grid-2, .grid-4 { grid-template-columns: 1fr; }
-      .nav-tab { min-width: 45%; }
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="pokedex-shell">
-    <!-- ==================== DESKTOP LEFT POKÉDEX SIDEBAR (>= 1080px) ==================== -->
+    <!-- ==================== TOP TWO-TIER EDITORIAL MASTHEAD ==================== -->
     <aside class="pokedex-sidebar">
-      <div>
-        <div class="pokedex-bezel">
-          <div class="bezel-leds">
-            <span id="pokedexLens" class="pokedex-lens" aria-hidden="true"></span>
-            <div class="mini-leds" aria-hidden="true">
-              <span class="mini-led red"></span>
-              <span class="mini-led amber"></span>
-              <span class="mini-led green"></span>
+      <div class="masthead-colophon">
+        <div class="masthead-left">
+          <div class="sidebar-brand">
+            <svg class="pokeball-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="32" cy="32" r="29" fill="#FBF9F3" stroke="#16171A" stroke-width="3.6"/>
+              <path d="M3 32C3 15.9837 15.9837 3 32 3C48.0163 3 61 15.9837 61 32H3Z" fill="#C83A2B" stroke="#16171A" stroke-width="3.6"/>
+              <rect x="3" y="29" width="58" height="6" fill="#16171A"/>
+              <circle cx="32" cy="32" r="10" fill="#FBF9F3" stroke="#16171A" stroke-width="3.6"/>
+              <circle id="pokeballCoreSide" cx="32" cy="32" r="4.5" fill="#15803D"/>
+            </svg>
+            <div>
+              <div class="sidebar-title">
+                PokéTrade <span class="sidebar-title-italic">Folio</span>
+                <span id="pokedexLens" class="pokedex-lens" aria-hidden="true" title="系統防護狀態指示燈"></span>
+              </div>
+              <div class="sidebar-sub">1D EMA200 · 4H 中長線圖鑑</div>
             </div>
           </div>
-          <span class="bezel-code">DEX-v2</span>
-        </div>
 
-        <div class="sidebar-brand">
-          <svg class="pokeball-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <circle cx="32" cy="32" r="29" fill="#f8fafc" stroke="#1e293b" stroke-width="4"/>
-            <path d="M3 32C3 15.9837 15.9837 3 32 3C48.0163 3 61 15.9837 61 32H3Z" fill="#ef4444" stroke="#1e293b" stroke-width="4"/>
-            <rect x="3" y="29" width="58" height="6" fill="#1e293b"/>
-            <circle cx="32" cy="32" r="10" fill="#f8fafc" stroke="#1e293b" stroke-width="4"/>
-            <circle id="pokeballCoreSide" cx="32" cy="32" r="4.5" fill="#34d399"/>
-          </svg>
-          <div>
-            <div class="sidebar-title">PokéTrade OKX</div>
-            <div class="sidebar-sub">1D EMA200 + 4H 中長線圖鑑</div>
+          <div class="masthead-meta-stamps">
+            <div class="status-kv-row">
+              <span class="status-kv-label">MODE</span>
+              <span id="modeBadgeSide" class="badge badge-paper">載入中...</span>
+            </div>
+            <div class="status-kv-row">
+              <span class="status-kv-label">CORE</span>
+              <span id="llmBadgeSide" class="badge badge-psychic">Antigravity 主腦</span>
+            </div>
           </div>
         </div>
 
-        <div class="sidebar-status-box">
-          <div class="status-kv-row">
-            <span class="status-kv-label">MODE</span>
-            <span id="modeBadgeSide" class="badge badge-paper">載入中...</span>
+        <div class="masthead-right">
+          <div class="theme-pills" id="sidebarThemePills" role="group" aria-label="圖鑑畫冊主題">
+            <button type="button" class="theme-pill" data-theme="rotom-light" onclick="applyTheme('rotom-light')"><span class="theme-swatch" style="background:#F5F1E7;border:1px solid #706D65;"></span>洛托</button>
+            <button type="button" class="theme-pill" data-theme="moonlight" onclick="applyTheme('moonlight')"><span class="theme-swatch" style="background:#111214;border:1px solid #D4A243;"></span>月光</button>
+            <button type="button" class="theme-pill" data-theme="pokeball" onclick="applyTheme('pokeball')"><span class="theme-swatch" style="background:#D9382E;"></span>精靈</button>
+            <button type="button" class="theme-pill" data-theme="masterball" onclick="applyTheme('masterball')"><span class="theme-swatch" style="background:#9E76D6;"></span>大師</button>
+            <button type="button" class="theme-pill" data-theme="pikachu-gold" onclick="applyTheme('pikachu-gold')"><span class="theme-swatch" style="background:#DFA92C;"></span>皮卡</button>
           </div>
-          <div class="status-kv-row">
-            <span class="status-kv-label">CORE</span>
-            <span id="llmBadgeSide" class="badge badge-psychic">Antigravity 主腦</span>
+          <div class="telemetry-pill">
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span class="heartbeat-dot"></span>127.0.0.1</span>
+            <span id="lastSyncClock">--:--:--</span>
           </div>
+          <button id="pinLockBtnSide" class="btn btn-sm" onclick="handleTopbarLockClick()">設 PIN</button>
+          <button class="btn btn-sm" onclick="refreshAll()">刷新</button>
+          <button id="killSwitchBtnSide" class="btn btn-kill btn-sm" onclick="toggleKillSwitch()">緊急停機 KILL</button>
         </div>
+      </div>
 
+      <div class="masthead-chapters">
         <nav class="sidebar-nav" role="tablist">
           <button class="side-nav-btn active" data-tab="overview" onclick="switchTab('overview')">
-            <span class="side-nav-left">
-              <span class="nav-ico-box">
-                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
-              </span>
-              訓練家總覽
-            </span>
+            <span class="chapter-idx">01</span>
+            <span class="side-nav-left">訓練家總覽</span>
             <span class="side-nav-right">
               <span id="sidePendingCount" class="tab-count-pill pending" style="display: none;">0</span>
               <span class="kbd-hint">1</span>
@@ -2130,12 +2006,8 @@
           </button>
 
           <button class="side-nav-btn" data-tab="decisions" onclick="switchTab('decisions')">
-            <span class="side-nav-left">
-              <span class="nav-ico-box">
-                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-              </span>
-              AI 決策圖鑑
-            </span>
+            <span class="chapter-idx">02</span>
+            <span class="side-nav-left">AI 決策圖鑑</span>
             <span class="side-nav-right">
               <span id="sideDecCount" class="nav-count-plain">0</span>
               <span class="kbd-hint">2</span>
@@ -2143,12 +2015,8 @@
           </button>
 
           <button class="side-nav-btn" data-tab="risk" onclick="switchTab('risk')">
-            <span class="side-nav-left">
-              <span class="nav-ico-box">
-                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              </span>
-              防護盾與守衛
-            </span>
+            <span class="chapter-idx">03</span>
+            <span class="side-nav-left">防護盾與守衛</span>
             <span class="side-nav-right">
               <span id="sideGuardCount" class="nav-count-plain">0</span>
               <span class="kbd-hint">3</span>
@@ -2156,12 +2024,8 @@
           </button>
 
           <button class="side-nav-btn" data-tab="settings" onclick="switchTab('settings')">
-            <span class="side-nav-left">
-              <span class="nav-ico-box">
-                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-              </span>
-              裝備與 API 設定
-            </span>
+            <span class="chapter-idx">04</span>
+            <span class="side-nav-left">裝備與 API 設定</span>
             <span class="side-nav-right">
               <span class="nav-dot"></span>
               <span class="kbd-hint">4</span>
@@ -2169,89 +2033,33 @@
           </button>
         </nav>
       </div>
-
-      <div style="display: flex; flex-direction: column; gap: 10px;">
-        <div class="theme-section">
-          <div class="theme-label">
-            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-            圖鑑皮膚主題
-          </div>
-          <div class="theme-pills" id="sidebarThemePills">
-            <button type="button" class="theme-pill" data-theme="moonlight" onclick="applyTheme('moonlight')"><span class="theme-swatch" style="background:#38bdf8;"></span>月光</button>
-            <button type="button" class="theme-pill" data-theme="rotom-light" onclick="applyTheme('rotom-light')"><span class="theme-swatch" style="background:#f5f1e6;border:1px solid #94a3b8;"></span>洛托</button>
-            <button type="button" class="theme-pill" data-theme="pokeball" onclick="applyTheme('pokeball')"><span class="theme-swatch" style="background:#ef4444;"></span>精靈</button>
-            <button type="button" class="theme-pill" data-theme="masterball" onclick="applyTheme('masterball')"><span class="theme-swatch" style="background:#a855f7;"></span>大師</button>
-            <button type="button" class="theme-pill" data-theme="pikachu-gold" onclick="applyTheme('pikachu-gold')"><span class="theme-swatch" style="background:#facc15;"></span>皮卡</button>
-          </div>
-        </div>
-
-        <div class="sidebar-footer">
-          <div class="telemetry-pill">
-            <span style="display:inline-flex;align-items:center;gap:6px;"><span class="heartbeat-dot"></span>127.0.0.1 加密連線</span>
-            <span id="lastSyncClock">--:--:--</span>
-          </div>
-          <div style="display: flex; gap: 6px;">
-            <button id="pinLockBtnSide" class="btn btn-sm" style="flex: 1;" onclick="handleTopbarLockClick()">設 PIN</button>
-            <button class="btn btn-sm" style="flex: 1;" onclick="refreshAll()">刷新</button>
-          </div>
-          <button id="killSwitchBtnSide" class="btn btn-kill" style="width: 100%;" onclick="toggleKillSwitch()">緊急停機 KILL</button>
-        </div>
-      </div>
     </aside>
 
     <!-- ==================== MAIN WORKSPACE ==================== -->
     <main class="main-workspace">
-      <!-- COMPACT TOPBAR (< 1080px) -->
-      <header class="compact-header">
-        <div style="display: flex; align-items: center; gap: 11px;">
-          <svg class="pokeball-logo" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <circle cx="32" cy="32" r="29" fill="#f8fafc" stroke="#1e293b" stroke-width="4"/>
-            <path d="M3 32C3 15.9837 15.9837 3 32 3C48.0163 3 61 15.9837 61 32H3Z" fill="#ef4444" stroke="#1e293b" stroke-width="4"/>
-            <rect x="3" y="29" width="58" height="6" fill="#1e293b"/>
-            <circle cx="32" cy="32" r="10" fill="#f8fafc" stroke="#1e293b" stroke-width="4"/>
-            <circle id="pokeballCore" cx="32" cy="32" r="4.5" fill="#34d399"/>
-          </svg>
-          <div>
-            <div style="font-size: 16px; font-weight: 800; display: flex; flex-wrap: wrap; align-items: center; gap: 7px;">
-              PokéTrade OKX
-              <span id="modeBadge" class="badge badge-paper">載入中...</span>
-            </div>
-            <div style="font-size: 11.5px; color: var(--muted);">中長線波段 AI 交易圖鑑 ・ 日線 EMA200 ＋ 4H 共振</div>
-          </div>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 7px;">
-          <span id="llmBadge" class="badge badge-psychic">Antigravity 主腦</span>
-          <button id="pinLockBtn" class="btn btn-sm" onclick="handleTopbarLockClick()">設 PIN</button>
-          <select id="compactThemeSelect" class="btn btn-sm" onchange="applyTheme(this.value)" aria-label="主題切換" style="padding: 5px 8px;">
-            <option value="moonlight">月光道館</option>
-            <option value="rotom-light">洛托姆白</option>
-            <option value="pokeball">精靈球</option>
-            <option value="masterball">大師球</option>
-            <option value="pikachu-gold">皮卡暖金</option>
-          </select>
-          <button class="btn btn-sm" onclick="refreshAll()">刷新</button>
-          <button id="killSwitchBtn" class="btn btn-kill btn-sm" onclick="toggleKillSwitch()">緊急停機</button>
-        </div>
+      <!-- Hidden Compat Elements (DOM ID parity only) -->
+      <header class="compact-header" aria-hidden="true">
+        <svg class="pokeball-logo" viewBox="0 0 64 64" fill="none"><circle id="pokeballCore" cx="32" cy="32" r="4.5" fill="#15803D"/></svg>
+        <span id="modeBadge" class="badge badge-paper">載入中...</span>
+        <span id="llmBadge" class="badge badge-psychic">Antigravity 主腦</span>
+        <button id="pinLockBtn" class="btn btn-sm" onclick="handleTopbarLockClick()">設 PIN</button>
+        <select id="compactThemeSelect" onchange="applyTheme(this.value)">
+          <option value="rotom-light">洛托和紙</option>
+          <option value="moonlight">月光黑曜</option>
+          <option value="pokeball">赤紅精裝</option>
+          <option value="masterball">紫檀典藏</option>
+          <option value="pikachu-gold">琥珀手稿</option>
+        </select>
+        <button id="killSwitchBtn" class="btn btn-kill btn-sm" onclick="toggleKillSwitch()">緊急停機</button>
       </header>
-
-      <nav class="compact-nav" role="tablist">
-        <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')">
-          訓練家總覽
-          <span id="tabPendingOverviewCount" class="tab-count-pill pending" style="display: none;">0</span>
-        </button>
-        <button class="nav-tab" data-tab="decisions" onclick="switchTab('decisions')">
-          AI 決策圖鑑
-          <span id="tabDecCount" class="nav-count-plain">0</span>
-        </button>
-        <button class="nav-tab" data-tab="risk" onclick="switchTab('risk')">
-          防護盾與守衛
-        </button>
-        <button class="nav-tab" data-tab="settings" onclick="switchTab('settings')">
-          裝備與 API 設定 <span class="nav-dot"></span>
-        </button>
+      <nav class="compact-nav" aria-hidden="true">
+        <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')"><span id="tabPendingOverviewCount" class="tab-count-pill pending" style="display: none;">0</span></button>
+        <button class="nav-tab" data-tab="decisions" onclick="switchTab('decisions')"><span id="tabDecCount" class="nav-count-plain">0</span></button>
+        <button class="nav-tab" data-tab="risk" onclick="switchTab('risk')"></button>
+        <button class="nav-tab" data-tab="settings" onclick="switchTab('settings')"><span class="nav-dot"></span></button>
       </nav>
 
-      <!-- Global Banners -->
+      <!-- Global Editorial Margin Banners -->
       <div id="killBanner" class="kill-banner">
         <div>
           <strong>緊急防護罩已展開（Kill Switch ON）：</strong>
@@ -2269,10 +2077,10 @@
       </div>
 
       <!-- ==================================================================
-           TAB 1: 訓練家總覽 (OVERVIEW)
+           TAB 1: 訓練家總覽 (EDITORIAL ASYMMETRIC FOLIO SPREAD)
            ================================================================== -->
       <section id="tab-overview" class="tab-panel active">
-        <!-- Pending Approvals Queue -->
+        <!-- Pending Approvals Queue (Full-Width Above Spread When Active) -->
         <section id="pendingApprovalsCard" class="approvals-card">
           <div class="approvals-header">
             <div>
@@ -2287,248 +2095,205 @@
           <div class="card-body" id="pendingApprovalsList"></div>
         </section>
 
-        <!-- Hero Split: Command Deck + 2x2 KPIs + Equity | Precision Donut -->
-        <div class="overview-hero">
-          <div>
+        <!-- Asymmetric 35% Sticky Valuation Spine | 65% Flowing Monograph -->
+        <div class="folio-spread">
+          <!-- LEFT FOLIO SPINE -->
+          <div class="folio-spine">
+            <div class="valuation-block">
+              <div class="kicker-label">PORTFOLIO NET WORTH · 總資產淨值</div>
+              <div id="kpiEquity" class="hero-valuation-num">--</div>
+              <div id="kpiEquitySub" class="hero-valuation-sub">USDT ・ SPOT 現貨</div>
+            </div>
+
+            <div class="hairline-ledger">
+              <div class="ledger-row">
+                <div class="ledger-row-top">
+                  <span class="ledger-label">今日損益 (Daily PnL)</span>
+                  <span id="kpiPnl" class="ledger-val">--</span>
+                </div>
+                <div id="kpiPnlSub" class="ledger-sub">起始淨值 --</div>
+              </div>
+
+              <div class="ledger-row">
+                <div class="ledger-row-top">
+                  <span class="ledger-label">可用現金儲備 (Available)</span>
+                  <span id="kpiCash" class="ledger-val">--</span>
+                </div>
+                <div id="kpiCashSub" class="ledger-sub">現金佔比 --%</div>
+                <div class="mini-bar" title="標記線為硬風控最低現金緩衝門檻">
+                  <div id="cashBarFill" class="mini-bar-fill" style="width: 100%;"></div>
+                  <div id="cashReserveMarker" class="reserve-marker" style="left: 25%;"></div>
+                </div>
+              </div>
+
+              <div class="ledger-row">
+                <div class="ledger-row-top">
+                  <span class="ledger-label">巡檢與守衛排程</span>
+                  <span id="kpiEngine" class="ledger-val" style="font-size: 13.5px;">--</span>
+                </div>
+                <div id="kpiEngineSub" class="ledger-sub">--</div>
+              </div>
+            </div>
+
+            <!-- Matte Architectural Proportion Ring -->
+            <div class="donut-card">
+              <div class="donut-head">
+                <div>
+                  <div class="kicker-label" style="margin-bottom: 2px;">ALLOCATION · 資產配置</div>
+                  <div id="donutReserveHint" style="font-size: 11px; color: var(--muted);">現金緩衝下限：25%</div>
+                </div>
+                <span id="donutPosBadge" class="badge badge-neutral mono">100% CASH</span>
+              </div>
+              <div class="donut-wrap" id="donutChartWrap">
+                <div class="skeleton-stack" style="width:100%;">
+                  <div class="skeleton-line" style="width:72%;"></div>
+                  <div class="skeleton-line" style="width:90%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Field Companion Margin Note -->
             <div class="companion-card">
-              <svg class="companion-watermark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="4"/>
-                <path d="M4 32H60" stroke="currentColor" stroke-width="4"/>
-                <circle cx="32" cy="32" r="9" stroke="currentColor" stroke-width="4"/>
-              </svg>
               <div class="companion-top">
                 <div class="companion-left">
                   <div class="mascot-wrap">
-                    <svg class="mascot-svg" viewBox="0 0 76 76" width="54" height="54" fill="none" aria-hidden="true">
-                      <!-- Electric Sparks -->
-                      <path d="M12 18L7 13M64 18L69 13M10 40H5M71 40H66" stroke="#facc15" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
-                      <!-- Ears -->
-                      <path d="M20 27L11 7L29 19Z" fill="#facc15" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-                      <path d="M11 7L18 11.8L14.5 17Z" fill="#1e293b"/>
-                      <path d="M56 27L65 7L47 19Z" fill="#facc15" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-                      <path d="M65 7L58 11.8L61.5 17Z" fill="#1e293b"/>
-                      <!-- Head -->
-                      <circle cx="38" cy="40" r="22" fill="#fde047" stroke="#1e293b" stroke-width="2.6"/>
-                      <ellipse cx="32" cy="24" rx="8" ry="3.5" fill="#fef9c3" opacity="0.7"/>
-                      <!-- Eyes -->
-                      <circle cx="29.5" cy="37" r="3.6" fill="#1e293b"/>
-                      <circle cx="28.3" cy="35.7" r="1.3" fill="#ffffff"/>
-                      <circle cx="46.5" cy="37" r="3.6" fill="#1e293b"/>
-                      <circle cx="45.3" cy="35.7" r="1.3" fill="#ffffff"/>
-                      <!-- Cheeks -->
-                      <circle cx="22.5" cy="44.5" r="4.5" fill="#fb7185"/>
-                      <circle cx="53.5" cy="44.5" r="4.5" fill="#fb7185"/>
-                      <!-- Nose & Smile -->
-                      <path d="M37 40.5L38 41.8L39 40.5" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
-                      <path d="M33.5 45C35 47.6 37 47.6 38 45.5C39 47.6 41 47.6 42.5 45" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <svg class="mascot-svg" viewBox="0 0 76 76" fill="none" aria-hidden="true">
+                      <path d="M20 27L11 7L29 19Z" fill="#DFA92C" stroke="#16171A" stroke-width="2.4" stroke-linejoin="round"/>
+                      <path d="M11 7L18 11.8L14.5 17Z" fill="#16171A"/>
+                      <path d="M56 27L65 7L47 19Z" fill="#DFA92C" stroke="#16171A" stroke-width="2.4" stroke-linejoin="round"/>
+                      <path d="M65 7L58 11.8L61.5 17Z" fill="#16171A"/>
+                      <circle cx="38" cy="40" r="22" fill="#F4D35E" stroke="#16171A" stroke-width="2.6"/>
+                      <circle cx="29.5" cy="37" r="3.4" fill="#16171A"/>
+                      <circle cx="46.5" cy="37" r="3.4" fill="#16171A"/>
+                      <circle cx="22.5" cy="44.5" r="4.2" fill="#C83A2B" opacity="0.85"/>
+                      <circle cx="53.5" cy="44.5" r="4.2" fill="#C83A2B" opacity="0.85"/>
+                      <path d="M33.5 45C35 47.6 37 47.6 38 45.5C39 47.6 41 47.6 42.5 45" stroke="#16171A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                   </div>
                   <div>
                     <div id="buddyHeadline" class="companion-title">皮卡分析師就緒！正在監控 OKX 即時盤面</div>
-                    <div id="buddySub" class="companion-desc">點擊下方任一幣種即可展開互動式 K 線圖、EMA200 結構與止盈止損守衛。</div>
+                    <div id="buddySub" class="companion-desc">點擊右側任一幣種即可展開互動 K 線圖、EMA200 結構與止盈止損守衛。</div>
                   </div>
                 </div>
                 <div class="companion-actions">
                   <button id="runCloudBtn" class="btn btn-gold btn-sm" onclick="runCloudCycle()">
-                    <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                     用自有 API 分析
                   </button>
                   <button class="btn btn-sm" onclick="switchTab('settings')">金鑰設定</button>
                 </div>
               </div>
               <div id="heroPulseStrip" class="hero-pulse-strip">
-                <span class="badge badge-neutral mono">雷達掃描中...</span>
+                <span class="mono" style="font-size:11px;color:var(--muted);">雷達掃描中...</span>
               </div>
             </div>
 
-            <div class="kpi-grid-2x2">
-              <div class="kpi-card" style="--accent: var(--poke-gold); --accent-soft: var(--poke-gold-bg);">
-                <div class="kpi-head">
-                  <div>
-                    <div class="kpi-label">總資產淨值 (Total Equity)</div>
-                    <div id="kpiEquity" class="kpi-value">--</div>
-                  </div>
-                  <div class="kpi-icon-badge" aria-hidden="true">
-                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
-                  </div>
-                </div>
-                <div id="kpiEquitySub" class="kpi-sub">USDT ・ SPOT 現貨</div>
-              </div>
-
-              <div class="kpi-card" style="--accent: var(--poke-water); --accent-soft: var(--poke-water-bg);">
-                <div class="kpi-head">
-                  <div>
-                    <div class="kpi-label">可用現金儲備 (Available)</div>
-                    <div id="kpiCash" class="kpi-value">--</div>
-                  </div>
-                  <div class="kpi-icon-badge" aria-hidden="true">
-                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.8 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.2 0-2.2-.5-2.7-1.5"/><path d="M12 6v2m0 8v2"/></svg>
-                  </div>
-                </div>
-                <div id="kpiCashSub" class="kpi-sub">現金佔比 --%</div>
-                <div class="mini-bar" title="黃線標記為硬風控最低現金緩衝門檻">
-                  <div id="cashBarFill" class="mini-bar-fill" style="width: 100%;"></div>
-                  <div id="cashReserveMarker" class="reserve-marker" style="left: 25%;"></div>
-                </div>
-              </div>
-
-              <div class="kpi-card" style="--accent: var(--poke-grass); --accent-soft: var(--poke-grass-bg);">
-                <div class="kpi-head">
-                  <div>
-                    <div class="kpi-label">今日損益 (Daily PnL)</div>
-                    <div id="kpiPnl" class="kpi-value">--</div>
-                  </div>
-                  <div class="kpi-icon-badge" aria-hidden="true">
-                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-                  </div>
-                </div>
-                <div id="kpiPnlSub" class="kpi-sub">起始淨值 --</div>
-              </div>
-
-              <div class="kpi-card" style="--accent: var(--poke-psychic); --accent-soft: var(--poke-psychic-bg);">
-                <div class="kpi-head">
-                  <div>
-                    <div class="kpi-label">自動巡檢與守衛排程</div>
-                    <div id="kpiEngine" class="kpi-value" style="font-size: 16.5px; padding-top: 3px;">--</div>
-                  </div>
-                  <div class="kpi-icon-badge" aria-hidden="true">
-                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-4"/><circle cx="12" cy="12" r="2"/></svg>
-                  </div>
-                </div>
-                <div id="kpiEngineSub" class="kpi-sub">--</div>
-              </div>
-            </div>
-
-            <!-- Smart Equity Capsule / Curve Container -->
+            <!-- Borderless Smart Equity Capsule / Curve -->
             <div id="equitySmartContainer"></div>
           </div>
 
-          <!-- Portfolio Allocation Donut Chart -->
-          <div class="donut-card">
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-              <div>
-                <div class="card-title">
-                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
-                  資產配置比例圖
+          <!-- RIGHT FLOWING MONOGRAPH -->
+          <div class="folio-monograph">
+            <!-- CHAPTER I: OKX Watchlist Specimen Plates / Ledger -->
+            <section id="marketsCardSection" class="monograph-section">
+              <div class="chapter-header">
+                <div>
+                  <div class="chapter-title-wrap">
+                    <span class="chapter-numeral">I.</span>
+                    <span class="chapter-title">OKX 中長線雙週期結構圖鑑</span>
+                    <span id="barBadge" class="badge terminal-tag mono">主: 1D</span>
+                    <span id="swingBarBadge" class="badge terminal-tag mono">副: 4H</span>
+                  </div>
+                  <div class="chapter-sub">點擊任一標本橫幅或列表即可展開高解析 K 線抽屜與止盈止損守衛</div>
                 </div>
-                <div class="card-sub" id="donutReserveHint">現金安全緩衝上限：25%</div>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+                  <div class="segmented-switch" role="group" aria-label="行情視圖切換">
+                    <button type="button" id="viewModeCardsBtn" class="seg-btn active" onclick="setMarketViewMode('cards')">圖鑑專欄</button>
+                    <button type="button" id="viewModeTableBtn" class="seg-btn" onclick="setMarketViewMode('table')">列表帳表</button>
+                  </div>
+                  <button class="btn btn-sm" onclick="loadMarkets()">更新行情</button>
+                </div>
               </div>
-              <span id="donutPosBadge" class="badge badge-neutral mono">100% 現金</span>
-            </div>
-            <div class="donut-wrap" id="donutChartWrap">
-              <div class="skeleton-stack" style="width:100%;">
-                <div class="skeleton-line" style="width:72%;"></div>
-                <div class="skeleton-line" style="width:90%;"></div>
-                <div class="skeleton-line" style="width:60%;"></div>
+
+              <div class="table-wrap">
+                <table class="markets-table">
+                  <thead>
+                    <tr>
+                      <th>交易對</th>
+                      <th>現價 / 24H</th>
+                      <th>30期走勢</th>
+                      <th>主週期 / EMA200</th>
+                      <th>副週期共振</th>
+                      <th>主週期 RSI(14)</th>
+                      <th>90期回撤 / ATR</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="marketsBody">
+                    <tr>
+                      <td colspan="8">
+                        <div class="skeleton-stack">
+                          <div class="skeleton-line" style="width:94%;"></div>
+                          <div class="skeleton-line" style="width:86%;"></div>
+                          <div class="skeleton-line" style="width:91%;"></div>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
-            </div>
+              <div id="marketsCardGrid" class="markets-card-grid"></div>
+            </section>
+
+            <!-- CHAPTER II: Open Spot Positions & Active Guards -->
+            <section class="monograph-section">
+              <div class="chapter-header">
+                <div>
+                  <div class="chapter-title-wrap">
+                    <span class="chapter-numeral">II.</span>
+                    <span class="chapter-title">現貨持倉與即時守衛帳本</span>
+                    <span id="posCount" class="badge badge-neutral mono">0 檔</span>
+                  </div>
+                  <div class="chapter-sub">為持倉掛上結構止損、分批止盈或移動止盈守衛，嚴守波段紀律</div>
+                </div>
+                <div style="display: flex; gap: 7px;">
+                  <button class="btn btn-sm" onclick="evaluateGuardsNow(this)">立即掃描守衛</button>
+                  <button class="btn btn-sm btn-gold" onclick="switchTab('risk')">管理所有守衛</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>交易對</th>
+                      <th>持倉數量</th>
+                      <th>平均成本 / 現價</th>
+                      <th>市值 (USDT)</th>
+                      <th>未實現損益</th>
+                      <th>啟用中守衛 (SL/TP/Trail)</th>
+                      <th style="text-align: right;">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="positionsBody">
+                    <tr>
+                      <td colspan="7">
+                        <div class="empty-state">
+                          <svg width="42" height="42" viewBox="0 0 64 64" fill="none" opacity="0.55">
+                            <circle cx="32" cy="32" r="27" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
+                            <path d="M5 32H59" stroke="currentColor" stroke-width="2"/>
+                            <circle cx="32" cy="32" r="8" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+                          </svg>
+                          <div class="empty-title">目前全是 USDT 現金，尚無現貨持倉</div>
+                          <div class="empty-sub">點擊上方幣種進入 K 線圖鑑分析結構，或使用訓練場沙盒進行模擬建倉。</div>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
           </div>
         </div>
-
-        <!-- Live OKX Watchlist (Dual View: Table + Pokédex Cards) -->
-        <section id="marketsCardSection" class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">
-                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                OKX 中長線雙週期行情與結構指標
-                <span id="barBadge" class="badge terminal-tag mono">主: 1D</span>
-                <span id="swingBarBadge" class="badge terminal-tag mono">副: 4H</span>
-              </div>
-              <div class="card-sub">點擊任一幣種列／卡牌或「K 線」，即可展開高解析互動 K 線抽屜與止盈止損守衛</div>
-            </div>
-            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
-              <div class="segmented-switch" role="group" aria-label="行情視圖切換">
-                <button type="button" id="viewModeTableBtn" class="seg-btn active" onclick="setMarketViewMode('table')">
-                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-                  列表模式
-                </button>
-                <button type="button" id="viewModeCardsBtn" class="seg-btn" onclick="setMarketViewMode('cards')">
-                  <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                  圖鑑卡牌
-                </button>
-              </div>
-              <button class="btn btn-sm" onclick="loadMarkets()">更新行情</button>
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table class="markets-table">
-              <thead>
-                <tr>
-                  <th>交易對</th>
-                  <th>現價 / 24H</th>
-                  <th>30期走勢</th>
-                  <th>主週期 / EMA200</th>
-                  <th>副週期共振</th>
-                  <th>主週期 RSI(14)</th>
-                  <th>90期回撤 / ATR</th>
-                  <th>操作</th>
-                </tr>
-              </thead>
-              <tbody id="marketsBody">
-                <tr>
-                  <td colspan="8">
-                    <div class="skeleton-stack">
-                      <div class="skeleton-line" style="width:94%;"></div>
-                      <div class="skeleton-line" style="width:86%;"></div>
-                      <div class="skeleton-line" style="width:91%;"></div>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div id="marketsCardGrid" class="markets-card-grid"></div>
-        </section>
-
-        <!-- Open Spot Positions & Active TP/SL Guards -->
-        <section class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">
-                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-                目前現貨持倉與即時守衛狀態
-                <span id="posCount" class="badge badge-neutral">0 檔</span>
-              </div>
-              <div class="card-sub">為持倉掛上結構止損、分批止盈或移動止盈守衛，嚴守波段紀律</div>
-            </div>
-            <div style="display: flex; gap: 7px;">
-              <button class="btn btn-sm" onclick="evaluateGuardsNow(this)">立即掃描守衛</button>
-              <button class="btn btn-sm btn-gold" onclick="switchTab('risk')">管理所有守衛</button>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>交易對</th>
-                  <th>持倉數量</th>
-                  <th>平均成本 / 現價</th>
-                  <th>市值 (USDT)</th>
-                  <th>未實現損益</th>
-                  <th>啟用中守衛 (SL/TP/Trail)</th>
-                  <th style="text-align: right;">操作</th>
-                </tr>
-              </thead>
-              <tbody id="positionsBody">
-                <tr>
-                  <td colspan="7">
-                    <div class="empty-state">
-                      <svg width="46" height="46" viewBox="0 0 64 64" fill="none" opacity="0.65">
-                        <circle cx="32" cy="32" r="27" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4"/>
-                        <path d="M5 32H59" stroke="currentColor" stroke-width="2.5"/>
-                        <circle cx="32" cy="32" r="8" fill="var(--surface)" stroke="currentColor" stroke-width="2.5"/>
-                      </svg>
-                      <div class="empty-title">目前全是 USDT 現金，尚無現貨持倉</div>
-                      <div class="empty-sub">點擊上方幣種進入 K 線圖鑑分析結構，或使用訓練場沙盒進行模擬建倉。</div>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
       </section>
 
       <!-- ==================================================================
@@ -3436,7 +3201,7 @@
 
     let activeTab = "overview";
     let decisionFilter = "all";
-    let marketViewMode = localStorage.getItem("poketrade_market_view") || "table";
+    let marketViewMode = localStorage.getItem("poketrade_market_view") || "cards";
     let riskFormDirty = false;
     let settingsDirty = false;
     let draftWatchlist = ["BTC-USDT", "ETH-USDT", "SOL-USDT"];
@@ -3449,19 +3214,19 @@
     let drawerHoverIdx = -1;
     let chartOverlays = { ema20: true, ema50: true, ema200: true, bb: false };
 
-    /* ================= 5 Pokémon Themes ================= */
-    const VALID_THEMES = ["moonlight", "rotom-light", "pokeball", "masterball", "pikachu-gold"];
+    /* ================= 5 Matte Editorial Themes ================= */
+    const VALID_THEMES = ["rotom-light", "moonlight", "pokeball", "masterball", "pikachu-gold"];
 
     function initTheme() {
-      let saved = localStorage.getItem("poketrade_theme") || "moonlight";
+      let saved = localStorage.getItem("poketrade_theme") || "rotom-light";
       if (saved === "dark") saved = "moonlight";
       if (saved === "light") saved = "rotom-light";
-      if (!VALID_THEMES.includes(saved)) saved = "moonlight";
+      if (!VALID_THEMES.includes(saved)) saved = "rotom-light";
       applyTheme(saved);
     }
 
     function applyTheme(theme) {
-      if (!VALID_THEMES.includes(theme)) theme = "moonlight";
+      if (!VALID_THEMES.includes(theme)) theme = "rotom-light";
       document.documentElement.setAttribute("data-theme", theme);
       localStorage.setItem("poketrade_theme", theme);
       document.querySelectorAll("#sidebarThemePills .theme-pill").forEach(btn => {
@@ -3589,32 +3354,32 @@
       return { label: "紙上訓練場", badgeClass: "badge-paper" };
     }
 
-    /* Custom Inline Vector Coin Avatars */
+    /* Architectural Coin Monogram Seals */
     function renderCoinAvatar(symbol) {
       const base = String(symbol || "BTC").split("-")[0].toUpperCase();
       const styles = {
-        BTC: { bg: "linear-gradient(135deg,#f7931a,#fbbf24)", fg: "#fff", glyph: "₿" },
-        ETH: { bg: "linear-gradient(135deg,#6366f1,#38bdf8)", fg: "#fff", glyph: "Ξ" },
-        SOL: { bg: "linear-gradient(135deg,#9945ff,#14f195)", fg: "#090e1a", glyph: "◎" },
-        OKB: { bg: "linear-gradient(135deg,#1e293b,#475569)", fg: "#f8fafc", glyph: "❖" },
-        BNB: { bg: "linear-gradient(135deg,#f3ba2f,#eab308)", fg: "#1c1917", glyph: "◆" },
-        XRP: { bg: "linear-gradient(135deg,#0284c7,#38bdf8)", fg: "#fff", glyph: "✕" },
-        DOGE: { bg: "linear-gradient(135deg,#d97706,#fde047)", fg: "#1c1917", glyph: "Ð" },
+        BTC: { bg: "var(--poke-gold-bg)", fg: "var(--poke-gold)", glyph: "₿" },
+        ETH: { bg: "var(--poke-water-bg)", fg: "var(--poke-water)", glyph: "Ξ" },
+        SOL: { bg: "var(--poke-psychic-bg)", fg: "var(--poke-psychic)", glyph: "◎" },
+        OKB: { bg: "var(--surface-soft)", fg: "var(--text)", glyph: "❖" },
+        BNB: { bg: "var(--poke-gold-bg)", fg: "var(--poke-gold)", glyph: "◆" },
+        XRP: { bg: "var(--poke-water-bg)", fg: "var(--poke-water)", glyph: "✕" },
+        DOGE: { bg: "var(--poke-gold-bg)", fg: "var(--poke-gold)", glyph: "Ð" },
       };
       const st = styles[base] || {
-        bg: "linear-gradient(135deg,var(--poke-psychic),var(--poke-water))",
-        fg: "#fff",
+        bg: "var(--surface-soft)",
+        fg: "var(--text)",
         glyph: base.slice(0, 2),
       };
-      const fontSize = st.glyph.length > 1 ? "11px" : "15px";
-      return `<span class="coin-avatar mono" style="background:${st.bg};color:${st.fg};font-weight:900;font-size:${fontSize};box-shadow:0 4px 12px rgba(0,0,0,0.22);">${escapeHtml(st.glyph)}</span>`;
+      const fontSize = st.glyph.length > 1 ? "11px" : "14px";
+      return `<span class="coin-avatar mono" style="background:${st.bg};color:${st.fg};font-weight:800;font-size:${fontSize};">${escapeHtml(st.glyph)}</span>`;
     }
 
-    /* Smooth 30-Bar Sparkline SVG */
+    /* Clean Hairline 30-Bar Sparkline SVG */
     function renderSparklineSvg(points, isUp, width = 94, height = 30) {
       const pts = (points || []).map(Number).filter(Number.isFinite);
       if (pts.length < 2) {
-        return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><line x1="2" y1="${height / 2}" x2="${width - 2}" y2="${height / 2}" stroke="var(--border-strong)" stroke-dasharray="3 3" stroke-width="1.5"/></svg>`;
+        return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><line x1="2" y1="${height / 2}" x2="${width - 2}" y2="${height / 2}" stroke="var(--border-strong)" stroke-dasharray="3 3" stroke-width="1.2"/></svg>`;
       }
       const min = Math.min(...pts);
       const max = Math.max(...pts);
@@ -3635,19 +3400,19 @@
         <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="display:block;overflow:visible;" aria-hidden="true">
           <defs>
             <linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${stroke}" stop-opacity="0.34"/>
+              <stop offset="0%" stop-color="${stroke}" stop-opacity="0.18"/>
               <stop offset="100%" stop-color="${stroke}" stop-opacity="0.01"/>
             </linearGradient>
           </defs>
           <path d="${dArea}" fill="url(#${uid})"/>
-          <path d="${dLine}" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.6" fill="${stroke}"/>
+          <path d="${dLine}" fill="none" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.2" fill="${stroke}"/>
         </svg>
       `;
     }
 
     function setMarketViewMode(mode) {
-      marketViewMode = mode === "cards" ? "cards" : "table";
+      marketViewMode = mode === "table" ? "table" : "cards";
       localStorage.setItem("poketrade_market_view", marketViewMode);
       const sec = document.getElementById("marketsCardSection");
       if (sec) sec.classList.toggle("markets-view-cards", marketViewMode === "cards");
@@ -4076,7 +3841,7 @@
       const pnlEl = document.getElementById("kpiPnl");
       const sign = acc.daily_pnl_usdt >= 0 ? "+" : "";
       pnlEl.textContent = `${sign}${fmtNum(acc.daily_pnl_usdt, 2)}`;
-      pnlEl.className = "kpi-value " + (acc.daily_pnl_usdt >= 0 ? "up" : "down");
+      pnlEl.className = "ledger-val " + (acc.daily_pnl_usdt >= 0 ? "up" : "down");
       document.getElementById("kpiPnlSub").textContent =
         `${sign}${fmtNum(acc.daily_pnl_pct, 2)}% ・ 今日起始 ${fmtNum(acc.daily_start_equity_usdt, 2)}`;
 
@@ -4132,7 +3897,7 @@
       const badge = document.getElementById("donutPosBadge");
       const hint = document.getElementById("donutReserveHint");
       const minCashPct = Math.round(Number(riskCfg?.min_cash_reserve_pct || 0.25) * 100);
-      hint.textContent = `硬風控現金緩衝下限：${minCashPct}% · 單幣上限 ${Math.round(Number(riskCfg?.max_position_pct || 0.35) * 100)}%`;
+      hint.textContent = `現金緩衝下限：${minCashPct}% · 單幣上限 ${Math.round(Number(riskCfg?.max_position_pct || 0.35) * 100)}%`;
 
       const total = Math.max(Number(acc?.total_equity_usdt || 0), 0.0001);
       const cash = Math.max(Number(acc?.available_usdt || 0), 0);
@@ -4142,9 +3907,9 @@
       badge.textContent = `${fmtNum(cashPct, 0)}% CASH`;
       badge.className = cashPct >= minCashPct ? "badge badge-demo mono" : "badge badge-fire mono";
 
-      const palette = ["#facc15", "#a78bfa", "#34d399", "#fb7185", "#f97316"];
+      const palette = ["var(--poke-accent)", "var(--poke-gold)", "var(--poke-grass)", "var(--poke-psychic)", "var(--poke-red)"];
       const slices = [
-        { label: "USDT 現金", value: cash, pct: (cash / total) * 100, color: "#38bdf8" },
+        { label: "USDT 現金", value: cash, pct: (cash / total) * 100, color: "var(--poke-water)" },
         ...positions.map((p, idx) => ({
           label: p.base_ccy || p.symbol,
           value: Number(p.market_value_usdt),
@@ -4153,13 +3918,13 @@
         })),
       ];
 
-      const R = 60, C = 2 * Math.PI * R;
+      const R = 52, C = 2 * Math.PI * R;
       let offset = 0;
       const rings = slices.map(sl => {
         const dashRaw = (sl.pct / 100) * C;
-        const dash = slices.length > 1 ? Math.max(0, dashRaw - 2.5) : dashRaw;
+        const dash = slices.length > 1 ? Math.max(0, dashRaw - 2.2) : dashRaw;
         const gap = Math.max(0, C - dash);
-        const seg = `<circle cx="82" cy="82" r="${R}" fill="none" stroke="${sl.color}" stroke-width="15" stroke-linecap="butt" stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 82 82)" filter="url(#donutGlow)"><title>${escapeHtml(sl.label)}: ${fmtNum(sl.value, 2)} USDT (${fmtNum(sl.pct, 1)}%)</title></circle>`;
+        const seg = `<circle cx="72" cy="72" r="${R}" fill="none" stroke="${sl.color}" stroke-width="11" stroke-linecap="butt" stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 72 72)"><title>${escapeHtml(sl.label)}: ${fmtNum(sl.value, 2)} USDT (${fmtNum(sl.pct, 1)}%)</title></circle>`;
         offset += dashRaw;
         return seg;
       }).join("");
@@ -4168,7 +3933,7 @@
         <div class="donut-row">
           <div class="donut-row-top">
             <span class="donut-row-left">
-              <span class="donut-swatch" style="background:${sl.color};box-shadow:0 0 8px ${sl.color};"></span>
+              <span class="donut-swatch" style="background:${sl.color};"></span>
               ${escapeHtml(sl.label)}
             </span>
             <span class="mono" style="color: var(--text-secondary); font-weight:700;">${fmtNum(sl.value, 0)}U · ${fmtNum(sl.pct, 1)}%</span>
@@ -4180,18 +3945,13 @@
       `).join("");
 
       wrap.innerHTML = `
-        <svg width="164" height="164" viewBox="0 0 164 164" role="img" aria-label="資產配置圓環圖">
-          <defs>
-            <filter id="donutGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-opacity="0.32"/>
-            </filter>
-          </defs>
-          <circle cx="82" cy="82" r="${R}" fill="none" stroke="var(--border)" stroke-width="15" opacity="0.45"/>
-          <circle cx="82" cy="82" r="46" fill="none" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 4" opacity="0.55"/>
+        <svg width="144" height="144" viewBox="0 0 144 144" role="img" aria-label="資產配置圓環圖">
+          <circle cx="72" cy="72" r="${R}" fill="none" stroke="var(--border)" stroke-width="11" opacity="0.55"/>
+          <circle cx="72" cy="72" r="41" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 3"/>
           ${rings}
-          <text x="82" y="72" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="700">總淨值 USDT</text>
-          <text x="82" y="90" text-anchor="middle" fill="var(--text)" font-size="15" font-weight="800" font-family="var(--mono)">${fmtNum(acc?.total_equity_usdt || 0, 0)}</text>
-          <text x="82" y="106" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="var(--mono)">${positions.length} 檔持倉</text>
+          <text x="72" y="64" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="700" font-family="var(--mono)">TOTAL</text>
+          <text x="72" y="81" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="800" font-family="var(--mono)">${fmtNum(acc?.total_equity_usdt || 0, 0)}</text>
+          <text x="72" y="96" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">${positions.length} 持倉</text>
         </svg>
         <div class="donut-legend">${legendHtml}</div>
       `;
@@ -4219,16 +3979,15 @@
         const eq = pts.length === 1 ? Number(pts[0].total_equity_usdt) : Number(currentAccount?.total_equity_usdt || 0);
         container.innerHTML = `
           <div class="equity-capsule">
-            <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 240px;">
-              <svg width="26" height="16" viewBox="0 0 26 16" fill="none" aria-hidden="true">
-                <path d="M1 12L7 7L12 10L19 4L25 2" stroke="var(--poke-water)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="25" cy="2" r="2" fill="var(--poke-grass)"/>
+            <div style="display: flex; align-items: center; gap: 9px; flex: 1; min-width: 190px;">
+              <svg width="24" height="14" viewBox="0 0 24 14" fill="none" aria-hidden="true">
+                <path d="M1 11L7 6L12 9L18 3L23 2" stroke="var(--poke-water)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="23" cy="2" r="2" fill="var(--poke-grass)"/>
               </svg>
-              <div style="font-size: 12px; color: var(--muted);">
+              <div style="font-size: 11.5px; color: var(--muted);">
                 <strong style="color: var(--text);">淨值快照 <span class="mono">${pts.length}</span> 筆</strong>
-                <span class="mono" style="margin: 0 4px;">·</span>
-                基準 <strong class="mono" style="color: var(--poke-water);">${fmtNum(eq, 2)} USDT</strong>
-                <span style="margin-left: 6px;">— 下輪巡檢或成交後自動展開曲線</span>
+                <span class="mono"> · ${fmtNum(eq, 2)}U</span>
+                <span>（累計 ≥2 筆自動展開曲線）</span>
               </div>
             </div>
             <button type="button" class="btn btn-xs" onclick="refreshAll()">同步</button>
@@ -4243,7 +4002,7 @@
       const delta = eqVals[eqVals.length - 1] - eqVals[0];
       const deltaPct = eqVals[0] > 0 ? (delta / eqVals[0] * 100) : 0;
       const isUp = delta >= 0;
-      const gradColor = isUp ? "#34d399" : "#fb7185";
+      const gradColor = isUp ? "var(--poke-grass)" : "var(--poke-red)";
 
       const allVals = [...eqVals, ...cashVals];
       let yMin = Math.min(...allVals);
@@ -4287,36 +4046,36 @@
       `).join("");
 
       container.innerHTML = `
-        <section class="card" style="margin-bottom: 0;">
-          <div class="card-header" style="padding: 10px 15px;">
-            <div class="card-title" style="font-size: 13px;">
-              總淨值走勢曲線（Equity Curve）
-              <span class="badge ${isUp ? "badge-grass" : "badge-fire"} mono">${isUp ? "+" : ""}${fmtNum(delta, 2)} USDT (${isUp ? "+" : ""}${fmtNum(deltaPct, 2)}%)</span>
+        <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span class="kicker-label" style="margin-bottom: 0;">EQUITY CURVE · 淨值曲線</span>
+              <span class="badge ${isUp ? "badge-grass" : "badge-fire"} mono">${isUp ? "+" : ""}${fmtNum(delta, 2)}U (${isUp ? "+" : ""}${fmtNum(deltaPct, 2)}%)</span>
             </div>
             <div class="equity-legend">
               <span><span class="legend-dot" style="background:${gradColor};"></span>總淨值</span>
-              <span><span class="legend-dot" style="background:var(--poke-water);"></span>可用現金</span>
+              <span><span class="legend-dot" style="background:var(--poke-water);"></span>現金</span>
             </div>
           </div>
-          <div class="card-body equity-chart-box" style="padding: 10px 14px;" onmousemove="onEquityMouseMove(event, ${W}, ${padL}, ${padR})" onmouseleave="onEquityMouseLeave()">
+          <div class="equity-chart-box" onmousemove="onEquityMouseMove(event, ${W}, ${padL}, ${padR})" onmouseleave="onEquityMouseLeave()">
             <div id="equityTooltip" class="equity-tooltip"></div>
             <svg class="equity-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
               <defs>
                 <linearGradient id="eqAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="${gradColor}" stop-opacity="0.34"/>
-                  <stop offset="100%" stop-color="${gradColor}" stop-opacity="0.02"/>
+                  <stop offset="0%" stop-color="${gradColor}" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="${gradColor}" stop-opacity="0.01"/>
                 </linearGradient>
               </defs>
               ${gridLines}
               <path d="${eqArea}" fill="url(#eqAreaGrad)"/>
-              <path d="${cashLine}" fill="none" stroke="var(--poke-water)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.78"/>
-              <path d="${eqLine}" fill="none" stroke="${gradColor}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+              <path d="${cashLine}" fill="none" stroke="var(--poke-water)" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.75"/>
+              <path d="${eqLine}" fill="none" stroke="${gradColor}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
               <line id="eqHoverLine" x1="-10" y1="${padT}" x2="-10" y2="${padT + plotH}" stroke="var(--text)" stroke-dasharray="3 3" stroke-opacity="0.45" style="display:none;"/>
-              <circle cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="4" fill="${gradColor}" stroke="var(--surface)" stroke-width="1.5"/>
+              <circle cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="3.5" fill="${gradColor}" stroke="var(--bg)" stroke-width="1.5"/>
               ${xLabels}
             </svg>
           </div>
-        </section>
+        </div>
       `;
     }
 
@@ -4479,7 +4238,7 @@
         const ddCls = dd <= -25 ? "up" : (dd >= -5 ? "down" : "");
         const rsiColor = ind.rsi_14 >= 70 ? "var(--poke-red)" : (ind.rsi_14 <= 32 ? "var(--poke-grass)" : "var(--poke-water)");
         const swingHtml = sw
-          ? `<div>${renderTrendPill(sw.trend_label)}</div><div class="mono" style="font-size:11px;color:var(--muted);margin-top:3px;">${escapeHtml(sw.bar)} RSI ${fmtNum(sw.rsi_14, 0)}</div>`
+          ? `<div>${renderTrendPill(sw.trend_label)}</div><div class="mono" style="font-size:10.5px;color:var(--muted);margin-top:3px;">${escapeHtml(sw.bar)} RSI ${fmtNum(sw.rsi_14, 0)}</div>`
           : `<span style="color:var(--muted);">—</span>`;
 
         const hi = Number(t.high_24h || 0), lo = Number(t.low_24h || 0);
@@ -4500,27 +4259,27 @@
               </div>
             </td>
             <td class="mono">
-              <div style="font-weight: 800; font-size: 13.5px;">${fmtPrice(t.last)}</div>
-              <div class="${chgCls}" style="font-size: 11px; font-weight: 700;">${sign}${fmtNum(t.change_24h_pct, 2)}%</div>
+              <div style="font-weight: 800; font-size: 13px;">${fmtPrice(t.last)}</div>
+              <div class="${chgCls}" style="font-size: 10.5px; font-weight: 700;">${sign}${fmtNum(t.change_24h_pct, 2)}%</div>
               <div class="range-24h" title="24H 低 ${fmtPrice(lo)} — 高 ${fmtPrice(hi)}">
                 <div class="range-24h-track"><div class="range-24h-fill" style="width:${rangePos.toFixed(0)}%;"></div><div class="range-24h-dot" style="left:${rangePos.toFixed(0)}%;"></div></div>
               </div>
             </td>
-            <td>${renderSparklineSvg(m.sparkline, sparkUp, 92, 30)}</td>
+            <td>${renderSparklineSvg(m.sparkline, sparkUp, 62, 26)}</td>
             <td title="EMA200: ${fmtPrice(ind.ema_200)}">
               <div>${renderTrendPill(ind.trend_label)}</div>
-              <div class="mono ${distCls}" style="font-size: 11px; margin-top: 3px;">EMA200 ${distSign}${fmtNum(dist200, 1)}%</div>
+              <div class="mono ${distCls}" style="font-size: 10.5px; margin-top: 3px;">EMA200 ${distSign}${fmtNum(dist200, 1)}%</div>
             </td>
             <td>${swingHtml}</td>
             <td>
               <div class="rsi-cell">
-                <span class="mono" style="min-width: 32px; font-weight: 700;">${fmtNum(ind.rsi_14, 1)}</span>
+                <span class="mono" style="min-width: 30px; font-weight: 700;">${fmtNum(ind.rsi_14, 1)}</span>
                 <div class="rsi-track" title="30 / 70 強弱區間"><div class="rsi-fill" style="width:${Math.min(100, Math.max(0, ind.rsi_14))}%; background:${rsiColor};"></div></div>
               </div>
             </td>
             <td class="mono" title="90期高點 ${fmtPrice(ind.high_lookback)} / 低點 ${fmtPrice(ind.low_lookback)}">
               <div class="${ddCls}" style="font-weight: 700;">${fmtNum(dd, 1)}%</div>
-              <div style="font-size: 11px; color: var(--muted);">ATR ${fmtNum(ind.atr_pct, 2)}%</div>
+              <div style="font-size: 10.5px; color: var(--muted);">ATR ${fmtNum(ind.atr_pct, 2)}%</div>
             </td>
             <td onclick="event.stopPropagation()">
               <button class="btn btn-xs btn-gold" onclick="openChartDrawer('${escapeHtml(m.symbol)}')">K 線</button>
@@ -4531,7 +4290,7 @@
       }).join("");
 
       if (cardGrid) {
-        cardGrid.innerHTML = markets.map(m => {
+        cardGrid.innerHTML = markets.map((m, idx) => {
           const t = m.ticker;
           const ind = m.indicators;
           const sw = m.swing_indicators;
@@ -4539,49 +4298,52 @@
           const chgCls = t.change_24h_pct >= 0 ? "up" : "down";
           const sign = t.change_24h_pct >= 0 ? "+" : "";
           const dist200 = Number(ind.dist_ema200_pct || 0);
+          const distSign = dist200 >= 0 ? "+" : "";
           const dd = Number(ind.drawdown_from_high_pct || 0);
           const auraCls = ind.trend_label === "BULLISH" ? "aura-grass" : (ind.trend_label === "BEARISH" ? "aura-fire" : "aura-electric");
           const sparkUp = (m.sparkline?.length >= 2)
             ? (m.sparkline[m.sparkline.length - 1] >= m.sparkline[0])
             : (t.change_24h_pct >= 0);
+          const specimenNo = String(idx + 1).padStart(2, "0");
 
           return `
-            <div class="poke-market-card ${auraCls}" onclick="openChartDrawer('${escapeHtml(m.symbol)}')">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <article class="poke-market-card ${auraCls}" onclick="openChartDrawer('${escapeHtml(m.symbol)}')">
+              <div class="plate-identity">
+                <div class="plate-index">SPECIMEN NO. ${specimenNo}</div>
                 <div class="coin-cell">
                   ${renderCoinAvatar(m.symbol)}
                   <div>
-                    <div class="coin-base">${escapeHtml(baseCcy)}</div>
-                    <div class="coin-quote">/ ${escapeHtml(quoteCcy)}</div>
+                    <div class="coin-base" style="font-size: 15.5px;">${escapeHtml(baseCcy)} <span style="font-weight:500;color:var(--muted);font-size:12px;">/ ${escapeHtml(quoteCcy)}</span></div>
+                    <div style="margin-top: 4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                      ${renderTrendPill(ind.trend_label)}
+                      ${sw ? `<span class="mono" style="font-size:11px;color:var(--muted);">${escapeHtml(sw.bar)} ${sw.trend_label === "BULLISH" ? "多頭" : (sw.trend_label === "BEARISH" ? "空頭" : "盤整")} · RSI ${fmtNum(sw.rsi_14, 0)}</span>` : ""}
+                    </div>
                   </div>
                 </div>
-                <span class="badge ${t.change_24h_pct >= 0 ? "badge-grass" : "badge-fire"} mono">${sign}${fmtNum(t.change_24h_pct, 2)}%</span>
               </div>
 
-              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
-                <div class="mono" style="font-size:20px;font-weight:800;letter-spacing:-0.4px;">${fmtPrice(t.last)}</div>
-                <div class="mono" style="font-size:11px;color:var(--muted);">RSI ${fmtNum(ind.rsi_14, 1)}</div>
+              <div class="plate-spark-col">
+                ${renderSparklineSvg(m.sparkline, sparkUp, 196, 40)}
+                <div class="plate-metrics-line">
+                  <span class="${dist200 >= 0 ? "up" : "down"}">EMA200 ${distSign}${fmtNum(dist200, 1)}%</span>
+                  <span>·</span>
+                  <span>RSI ${fmtNum(ind.rsi_14, 1)}</span>
+                  <span>·</span>
+                  <span>90D ${fmtNum(dd, 1)}%</span>
+                </div>
               </div>
 
-              <div class="poke-card-spark">
-                ${renderSparklineSvg(m.sparkline, sparkUp, 240, 42)}
+              <div class="plate-price-col">
+                <div class="plate-price-row">
+                  <span class="plate-price">${fmtPrice(t.last)}</span>
+                  <span class="mono ${chgCls}" style="font-size:12px;font-weight:700;">${sign}${fmtNum(t.change_24h_pct, 2)}%</span>
+                </div>
+                <div class="plate-actions" onclick="event.stopPropagation()">
+                  <button type="button" class="btn btn-xs btn-gold" onclick="openChartDrawer('${escapeHtml(m.symbol)}')">展開 K 線</button>
+                  <button type="button" class="btn btn-xs" onclick="quickSandbox('${escapeHtml(m.symbol)}')">沙盒試單</button>
+                </div>
               </div>
-
-              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-                ${renderTrendPill(ind.trend_label)}
-                ${sw ? `<span class="badge badge-neutral mono">${escapeHtml(sw.bar)}: ${sw.trend_label}</span>` : ""}
-              </div>
-
-              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);" class="mono">
-                <span>EMA200 ${dist200 >= 0 ? "+" : ""}${fmtNum(dist200, 1)}%</span>
-                <span>90D回撤 ${fmtNum(dd, 1)}%</span>
-              </div>
-
-              <div style="display:flex;gap:7px;padding-top:6px;border-top:1px solid var(--border);" onclick="event.stopPropagation()">
-                <button type="button" class="btn btn-xs btn-gold" style="flex:1;" onclick="openChartDrawer('${escapeHtml(m.symbol)}')">K 線圖鑑</button>
-                <button type="button" class="btn btn-xs" style="flex:1;" onclick="quickSandbox('${escapeHtml(m.symbol)}')">沙盒試單</button>
-              </div>
-            </div>
+            </article>
           `;
         }).join("");
       }
@@ -4891,9 +4653,9 @@
         <span>H <strong class="${up ? 'up' : 'down'}">${fmtPrice(c.h)}</strong></span>
         <span>L <strong class="${up ? 'up' : 'down'}">${fmtPrice(c.l)}</strong></span>
         <span>C <strong class="${up ? 'up' : 'down'}">${fmtPrice(c.c)}</strong></span>
-        <span style="color:#f59e0b;">E20 ${fmtPrice(e20)}</span>
-        <span style="color:#38bdf8;">E50 ${fmtPrice(e50)}</span>
-        <span style="color:#a78bfa;">E200 ${fmtPrice(e200)}</span>
+        <span style="color:var(--poke-gold);">E20 ${fmtPrice(e20)}</span>
+        <span style="color:var(--poke-water);">E50 ${fmtPrice(e50)}</span>
+        <span style="color:var(--poke-psychic);">E200 ${fmtPrice(e200)}</span>
       `;
     }
 
@@ -4922,13 +4684,17 @@
       ctx.clearRect(0, 0, W, H);
 
       const cs = getComputedStyle(document.documentElement);
-      const colGrid = cs.getPropertyValue("--border").trim() || "#233252";
-      const colMuted = cs.getPropertyValue("--muted").trim() || "#8da0be";
-      const colText = cs.getPropertyValue("--text").trim() || "#f1f5f9";
-      const colSurface = cs.getPropertyValue("--surface").trim() || "#0f172a";
-      const colAccent = cs.getPropertyValue("--poke-accent").trim() || "#facc15";
-      const colUp = cs.getPropertyValue("--poke-grass").trim() || "#34d399";
-      const colDown = cs.getPropertyValue("--poke-red").trim() || "#fb7185";
+      const colGrid = cs.getPropertyValue("--border").trim() || "#DCD3C1";
+      const colMuted = cs.getPropertyValue("--muted").trim() || "#706D65";
+      const colText = cs.getPropertyValue("--text").trim() || "#16171A";
+      const colSurface = cs.getPropertyValue("--surface").trim() || "#FBF9F3";
+      const colAccent = cs.getPropertyValue("--poke-accent").trim() || "#C83A2B";
+      const colUp = cs.getPropertyValue("--poke-grass").trim() || "#15803D";
+      const colDown = cs.getPropertyValue("--poke-red").trim() || "#B91C1C";
+      const colWater = cs.getPropertyValue("--poke-water").trim() || "#1D4ED8";
+      const colGold = cs.getPropertyValue("--poke-gold").trim() || "#A96B14";
+      const colPsychic = cs.getPropertyValue("--poke-psychic").trim() || "#6D28D9";
+      const colBadgeInk = cs.getPropertyValue("--canvas-badge-ink").trim() || "#FFFDF8";
 
       const candles = drawerData.series.candles;
       const n = candles.length;
@@ -5078,9 +4844,9 @@
         });
         ctx.stroke();
       };
-      if (chartOverlays.ema20) drawLine(s.ema_20, "#f59e0b", 1.45);
-      if (chartOverlays.ema50) drawLine(s.ema_50, "#38bdf8", 1.65);
-      if (chartOverlays.ema200) drawLine(s.ema_200, "#a78bfa", 2.05);
+      if (chartOverlays.ema20) drawLine(s.ema_20, colGold, 1.45);
+      if (chartOverlays.ema50) drawLine(s.ema_50, colWater, 1.65);
+      if (chartOverlays.ema200) drawLine(s.ema_200, colPsychic, 2.05);
 
       // Live Price Line + Right-Axis Badge
       if (hasLivePx) {
@@ -5098,8 +4864,8 @@
         ctx.globalAlpha = 1.0;
 
         ctx.fillStyle = liveCol;
-        fillPillRect(ctx, W - padR + 3, ly - 9, padR - 6, 18, 3);
-        ctx.fillStyle = "#090e1a";
+        fillPillRect(ctx, W - padR + 3, ly - 9, padR - 6, 18, 2);
+        ctx.fillStyle = colBadgeInk;
         ctx.font = "bold 10px 'JetBrains Mono', monospace";
         ctx.fillText(fmtPrice(livePx), W - padR + 7, ly + 3.5);
       }
@@ -5119,17 +4885,17 @@
         ctx.font = "bold 10px 'JetBrains Mono', monospace";
         const tw = ctx.measureText(label).width;
         ctx.fillStyle = color;
-        fillPillRect(ctx, padL + 5, y - 16, tw + 12, 15, 3);
-        ctx.fillStyle = "#090e1a";
+        fillPillRect(ctx, padL + 5, y - 16, tw + 12, 15, 2);
+        ctx.fillStyle = colBadgeInk;
         ctx.fillText(label, padL + 11, y - 5);
       };
 
-      if (pos?.avg_entry_price) drawLevel(pos.avg_entry_price, `成本 ${fmtPrice(pos.avg_entry_price)}`, "#94a3b8");
-      if (g?.enabled && g?.stop_loss_price) drawLevel(g.stop_loss_price, `止損 SL ${fmtPrice(g.stop_loss_price)}`, "#fb7185");
-      if (g?.enabled && g?.take_profit_price) drawLevel(g.take_profit_price, `止盈 TP ${fmtPrice(g.take_profit_price)}`, "#34d399");
+      if (pos?.avg_entry_price) drawLevel(pos.avg_entry_price, `成本 ${fmtPrice(pos.avg_entry_price)}`, colMuted);
+      if (g?.enabled && g?.stop_loss_price) drawLevel(g.stop_loss_price, `止損 SL ${fmtPrice(g.stop_loss_price)}`, colDown);
+      if (g?.enabled && g?.take_profit_price) drawLevel(g.take_profit_price, `止盈 TP ${fmtPrice(g.take_profit_price)}`, colUp);
       if (g?.enabled && g?.trailing_stop_pct && g?.peak_price > 0) {
         const trPx = g.peak_price * (1 - g.trailing_stop_pct);
-        drawLevel(trPx, `移動止盈 ${fmtPrice(trPx)}`, "#facc15");
+        drawLevel(trPx, `移動止盈 ${fmtPrice(trPx)}`, colGold);
       }
 
       // Order Markers (B / S)
@@ -5149,7 +4915,7 @@
           ctx.beginPath();
           ctx.arc(mx, my, 7.5, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = "#090e1a";
+          ctx.fillStyle = colBadgeInk;
           ctx.font = "bold 9.5px 'JetBrains Mono', monospace";
           ctx.textAlign = "center";
           ctx.fillText(isBuy ? "B" : "S", mx, my + 3.5);
@@ -5187,8 +4953,8 @@
 
         // Right-axis price callout
         ctx.fillStyle = colAccent;
-        fillPillRect(ctx, W - padR + 3, hy - 9, padR - 6, 18, 3);
-        ctx.fillStyle = "#090e1a";
+        fillPillRect(ctx, W - padR + 3, hy - 9, padR - 6, 18, 2);
+        ctx.fillStyle = colBadgeInk;
         ctx.font = "bold 10px 'JetBrains Mono', monospace";
         ctx.fillText(fmtPrice(hc.c), W - padR + 7, hy + 3.5);
 
