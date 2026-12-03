@@ -1,32 +1,56 @@
-"""SQLite persistence for audit logs, orders, paper balances, equity history, and risk state."""
+"""Lightweight SQLite dual-person spot ledger with first-run seed data."""
 
 from __future__ import annotations
 
-import json
 import sqlite3
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from okx_agent.models import (
-    ApprovalStatus,
-    OrderRecord,
-    RiskEvaluation,
-    TradeAction,
-    TradeDecision,
+    LimitOrderRecord,
+    PortfolioSummary,
+    StakingTrackerRecord,
     utc_now_iso,
 )
 
-_UNSET = object()
+_SEED_PORTFOLIOS = (
+    ("mine", "我的帳戶", 0.00196203, 4.06),
+    ("gf", "阿朵帳戶", 0.00114056, 2.28),
+)
+
+_SEED_ORDERS = (
+    # mine (5 BTC sell orders)
+    ("mine", "BTC-USDT", "SELL", 73500.0, 0.00006786, 4.50, "66,250 買單"),
+    ("mine", "BTC-USDT", "SELL", 77800.0, 0.00013698, 10.00, "73,000 買單"),
+    ("mine", "BTC-USDT", "SELL", 81800.0, 0.00015686, 12.00, "76,500 買單"),
+    ("mine", "BTC-USDT", "SELL", 87000.0, 0.00048016, 39.56, ""),
+    ("mine", "BTC-USDT", "SELL", 92000.0, 0.00033612, 27.69, ""),
+    # gf (5 BTC sell orders)
+    ("gf", "BTC-USDT", "SELL", 72800.0, 0.00006790, 4.50, "66,200 買單"),
+    ("gf", "BTC-USDT", "SELL", 75800.0, 0.00006720, 4.50, "66,820 買單"),
+    ("gf", "BTC-USDT", "SELL", 81800.0, 0.00033053, 25.29, "76,500 買單"),
+    ("gf", "BTC-USDT", "SELL", 84500.0, 0.00031400, 25.06, "79,800 買單"),
+    ("gf", "BTC-USDT", "SELL", 87000.0, 0.00018000, 14.50, ""),
+)
+
+_SEED_STAKING = (
+    "MERL-USDT",
+    26000.0,
+    0.0228,
+    "2027-01-19",
+    2000.0,
+    "首筆 2,000 顆解鎖",
+)
 
 
 class Database:
-    """Lightweight WAL-mode SQLite ledger shared by CLI, MCP, scheduler, and Web dashboard."""
+    """WAL-mode SQLite ledger for dual-person portfolios, limit orders, and MERL staking."""
 
     def __init__(self, db_path: str | Path) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_schema()
+        self._seed_defaults_if_empty()
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path, timeout=10.0)
@@ -39,693 +63,460 @@ class Database:
         with self._connect() as conn:
             conn.executescript(
                 """
-                CREATE TABLE IF NOT EXISTS runtime_state (
-                    key TEXT PRIMARY KEY,
-                    value TEXT NOT NULL,
+                CREATE TABLE IF NOT EXISTS portfolios (
+                    account_id TEXT PRIMARY KEY,
+                    display_name TEXT NOT NULL,
+                    total_btc REAL NOT NULL,
+                    cash_usdt REAL NOT NULL,
                     updated_at TEXT NOT NULL
                 );
 
-                CREATE TABLE IF NOT EXISTS paper_balances (
-                    ccy TEXT PRIMARY KEY,
-                    quantity REAL NOT NULL,
-                    avg_entry_price REAL NOT NULL DEFAULT 0.0,
-                    updated_at TEXT NOT NULL
-                );
-
-                CREATE TABLE IF NOT EXISTS decisions (
+                CREATE TABLE IF NOT EXISTS limit_orders (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    symbol TEXT NOT NULL,
-                    market_price REAL NOT NULL,
-                    action TEXT NOT NULL,
-                    usdt_amount REAL NOT NULL,
-                    confidence REAL NOT NULL,
-                    reasoning TEXT NOT NULL,
-                    stop_loss_price REAL,
-                    take_profit_price REAL,
-                    source TEXT NOT NULL,
-                    model_name TEXT NOT NULL,
-                    risk_approved INTEGER NOT NULL,
-                    effective_action TEXT NOT NULL,
-                    adjusted_usdt_amount REAL NOT NULL,
-                    risk_reasons_json TEXT NOT NULL,
-                    risk_checks_json TEXT NOT NULL,
-                    order_id TEXT,
-                    order_status TEXT,
-                    trading_mode TEXT NOT NULL,
-                    created_at TEXT NOT NULL
-                );
-
-                CREATE TABLE IF NOT EXISTS orders (
-                    order_id TEXT PRIMARY KEY,
-                    decision_id INTEGER,
-                    symbol TEXT NOT NULL,
-                    side TEXT NOT NULL,
-                    status TEXT NOT NULL,
-                    requested_usdt REAL NOT NULL,
-                    filled_qty REAL NOT NULL,
-                    filled_price REAL NOT NULL,
-                    fee_usdt REAL NOT NULL,
-                    trading_mode TEXT NOT NULL,
-                    external_order_id TEXT NOT NULL DEFAULT '',
-                    error_message TEXT NOT NULL DEFAULT '',
-                    created_at TEXT NOT NULL,
-                    FOREIGN KEY (decision_id) REFERENCES decisions(id)
-                );
-
-                CREATE TABLE IF NOT EXISTS equity_snapshots (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    trading_mode TEXT NOT NULL,
-                    total_equity_usdt REAL NOT NULL,
-                    available_usdt REAL NOT NULL,
-                    created_at TEXT NOT NULL
-                );
-
-                CREATE TABLE IF NOT EXISTS pending_approvals (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    decision_id INTEGER NOT NULL,
-                    symbol TEXT NOT NULL,
-                    action TEXT NOT NULL,
-                    usdt_amount REAL NOT NULL,
-                    sell_all INTEGER NOT NULL DEFAULT 0,
-                    confidence REAL NOT NULL,
-                    strategy_tag TEXT NOT NULL DEFAULT '',
-                    holding_horizon TEXT NOT NULL DEFAULT '',
-                    reasoning TEXT NOT NULL DEFAULT '',
-                    stop_loss_price REAL,
-                    take_profit_price REAL,
-                    market_price REAL NOT NULL,
-                    source TEXT NOT NULL,
-                    trading_mode TEXT NOT NULL,
-                    status TEXT NOT NULL DEFAULT 'PENDING',
-                    order_id TEXT,
-                    resolution_note TEXT NOT NULL DEFAULT '',
-                    created_at TEXT NOT NULL,
-                    resolved_at TEXT,
-                    FOREIGN KEY (decision_id) REFERENCES decisions(id)
-                );
-
-                CREATE TABLE IF NOT EXISTS position_guards (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    symbol TEXT NOT NULL,
-                    trading_mode TEXT NOT NULL,
-                    enabled INTEGER NOT NULL DEFAULT 1,
-                    stop_loss_price REAL,
-                    take_profit_price REAL,
-                    take_profit_sell_pct REAL NOT NULL DEFAULT 0.5,
-                    trailing_stop_pct REAL,
-                    peak_price REAL NOT NULL DEFAULT 0.0,
-                    last_triggered_at TEXT,
+                    account_id TEXT NOT NULL,
+                    symbol TEXT NOT NULL DEFAULT 'BTC-USDT',
+                    side TEXT NOT NULL CHECK(side IN ('BUY', 'SELL')),
+                    order_price REAL NOT NULL,
+                    current_qty REAL NOT NULL,
+                    cost_usdt REAL NOT NULL,
                     note TEXT NOT NULL DEFAULT '',
+                    is_active INTEGER NOT NULL DEFAULT 1,
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL,
-                    UNIQUE(symbol, trading_mode)
+                    FOREIGN KEY(account_id) REFERENCES portfolios(account_id)
                 );
 
-                CREATE INDEX IF NOT EXISTS idx_decisions_created ON decisions(created_at DESC);
-                CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at DESC);
-                CREATE INDEX IF NOT EXISTS idx_orders_symbol_mode ON orders(symbol, trading_mode, created_at DESC);
-                CREATE INDEX IF NOT EXISTS idx_equity_mode_created ON equity_snapshots(trading_mode, created_at DESC);
-                CREATE INDEX IF NOT EXISTS idx_pending_approvals_status_created ON pending_approvals(status, created_at DESC);
-                CREATE INDEX IF NOT EXISTS idx_position_guards_mode ON position_guards(trading_mode, symbol);
+                CREATE TABLE IF NOT EXISTS staking_tracker (
+                    symbol TEXT PRIMARY KEY,
+                    total_qty REAL NOT NULL,
+                    avg_cost REAL NOT NULL,
+                    first_unlock_date TEXT NOT NULL,
+                    first_unlock_qty REAL NOT NULL,
+                    note TEXT NOT NULL DEFAULT '',
+                    updated_at TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_limit_orders_account_active
+                    ON limit_orders(account_id, is_active, order_price);
                 """
             )
 
-    # --- Runtime key-value state ---
-
-    def get_state(self, key: str, default: str | None = None) -> str | None:
-        with self._connect() as conn:
-            row = conn.execute(
-                "SELECT value FROM runtime_state WHERE key = ?", (key,)
-            ).fetchone()
-            return str(row["value"]) if row is not None else default
-
-    def set_state(self, key: str, value: str) -> None:
+    def _seed_defaults_if_empty(self) -> None:
         now = utc_now_iso()
         with self._connect() as conn:
-            conn.execute(
-                """
-                INSERT INTO runtime_state (key, value, updated_at)
-                VALUES (?, ?, ?)
-                ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
-                """,
-                (key, value, now),
-            )
+            p_count = conn.execute("SELECT COUNT(*) AS c FROM portfolios").fetchone()["c"]
+            if p_count == 0:
+                for account_id, display_name, total_btc, cash_usdt in _SEED_PORTFOLIOS:
+                    conn.execute(
+                        """
+                        INSERT INTO portfolios (account_id, display_name, total_btc, cash_usdt, updated_at)
+                        VALUES (?, ?, ?, ?, ?)
+                        """,
+                        (account_id, display_name, total_btc, cash_usdt, now),
+                    )
+                for account_id, symbol, side, price, qty, cost, note in _SEED_ORDERS:
+                    conn.execute(
+                        """
+                        INSERT INTO limit_orders (
+                            account_id, symbol, side, order_price, current_qty,
+                            cost_usdt, note, is_active, created_at, updated_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+                        """,
+                        (account_id, symbol, side, price, qty, cost, note, now, now),
+                    )
 
-    # --- Kill switch ---
-
-    def get_kill_switch(self) -> tuple[bool, str]:
-        active = (self.get_state("kill_switch", "false") or "false").lower() == "true"
-        reason = self.get_state("kill_switch_reason", "") or ""
-        return active, reason
-
-    def set_kill_switch(self, active: bool, reason: str = "") -> None:
-        self.set_state("kill_switch", "true" if active else "false")
-        self.set_state("kill_switch_reason", reason if active else "")
-
-    # --- Live risk config overrides ---
-
-    def get_risk_overrides(self) -> dict[str, Any]:
-        raw = self.get_state("risk_overrides")
-        if not raw:
-            return {}
-        try:
-            data = json.loads(raw)
-            return data if isinstance(data, dict) else {}
-        except json.JSONDecodeError:
-            return {}
-
-    def update_risk_overrides(self, updates: dict[str, Any]) -> dict[str, Any]:
-        current = self.get_risk_overrides()
-        for k, v in updates.items():
-            if v is not None:
-                current[k] = v
-        self.set_state("risk_overrides", json.dumps(current))
-        return current
-
-    # --- Paper balances ---
-
-    def init_paper_account_if_empty(self, initial_usdt: float) -> None:
-        with self._connect() as conn:
-            count = conn.execute("SELECT COUNT(*) AS c FROM paper_balances").fetchone()["c"]
-            if count == 0:
-                now = utc_now_iso()
-                conn.execute(
-                    "INSERT INTO paper_balances (ccy, quantity, avg_entry_price, updated_at) VALUES (?, ?, ?, ?)",
-                    ("USDT", float(initial_usdt), 1.0, now),
-                )
-
-    def reset_paper_account(self, initial_usdt: float) -> None:
-        now = utc_now_iso()
-        with self._connect() as conn:
-            conn.execute("DELETE FROM paper_balances")
-            conn.execute(
-                "INSERT INTO paper_balances (ccy, quantity, avg_entry_price, updated_at) VALUES (?, ?, ?, ?)",
-                ("USDT", float(initial_usdt), 1.0, now),
-            )
-
-    def get_paper_balances(self) -> dict[str, dict[str, float]]:
-        with self._connect() as conn:
-            rows = conn.execute(
-                "SELECT ccy, quantity, avg_entry_price FROM paper_balances"
-            ).fetchall()
-            return {
-                row["ccy"]: {
-                    "quantity": float(row["quantity"]),
-                    "avg_entry_price": float(row["avg_entry_price"]),
-                }
-                for row in rows
-            }
-
-    def upsert_paper_balance(self, ccy: str, quantity: float, avg_entry_price: float) -> None:
-        now = utc_now_iso()
-        with self._connect() as conn:
-            if quantity <= 1e-12 and ccy != "USDT":
-                conn.execute("DELETE FROM paper_balances WHERE ccy = ?", (ccy,))
-            else:
+            s_count = conn.execute("SELECT COUNT(*) AS c FROM staking_tracker").fetchone()["c"]
+            if s_count == 0:
+                sym, total_qty, avg_cost, unlock_date, unlock_qty, note = _SEED_STAKING
                 conn.execute(
                     """
-                    INSERT INTO paper_balances (ccy, quantity, avg_entry_price, updated_at)
-                    VALUES (?, ?, ?, ?)
-                    ON CONFLICT(ccy) DO UPDATE SET
-                        quantity = excluded.quantity,
-                        avg_entry_price = excluded.avg_entry_price,
-                        updated_at = excluded.updated_at
+                    INSERT INTO staking_tracker (
+                        symbol, total_qty, avg_cost, first_unlock_date,
+                        first_unlock_qty, note, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?)
                     """,
-                    (ccy, max(0.0, float(quantity)), float(avg_entry_price), now),
+                    (sym, total_qty, avg_cost, unlock_date, unlock_qty, note, now),
                 )
-
-    # --- Decisions & Orders ---
-
-    def record_decision(
-        self,
-        *,
-        symbol: str,
-        market_price: float,
-        decision: TradeDecision,
-        risk: RiskEvaluation,
-        trading_mode: str,
-        order: OrderRecord | None = None,
-    ) -> int:
-        now = utc_now_iso()
-        with self._connect() as conn:
-            cur = conn.execute(
-                """
-                INSERT INTO decisions (
-                    symbol, market_price, action, usdt_amount, confidence, reasoning,
-                    stop_loss_price, take_profit_price, source, model_name,
-                    risk_approved, effective_action, adjusted_usdt_amount,
-                    risk_reasons_json, risk_checks_json, order_id, order_status,
-                    trading_mode, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    symbol,
-                    float(market_price),
-                    decision.action.value,
-                    float(decision.usdt_amount),
-                    float(decision.confidence),
-                    decision.reasoning,
-                    decision.stop_loss_price,
-                    decision.take_profit_price,
-                    decision.source,
-                    decision.model_name,
-                    1 if risk.approved else 0,
-                    risk.effective_action.value,
-                    float(risk.adjusted_usdt_amount),
-                    json.dumps(risk.reasons, ensure_ascii=False),
-                    json.dumps([c.model_dump() for c in risk.checks], ensure_ascii=False),
-                    order.order_id if order else None,
-                    order.status.value if order else None,
-                    trading_mode,
-                    now,
-                ),
-            )
-            decision_id = int(cur.lastrowid)
-            if order is not None:
-                conn.execute(
-                    """
-                    INSERT INTO orders (
-                        order_id, decision_id, symbol, side, status, requested_usdt,
-                        filled_qty, filled_price, fee_usdt, trading_mode,
-                        external_order_id, error_message, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        order.order_id,
-                        decision_id,
-                        order.symbol,
-                        order.side.value,
-                        order.status.value,
-                        float(order.requested_usdt),
-                        float(order.filled_qty),
-                        float(order.filled_price),
-                        float(order.fee_usdt),
-                        order.trading_mode,
-                        order.external_order_id,
-                        order.error_message,
-                        order.created_at,
-                    ),
-                )
-            return decision_id
-
-    def list_decisions(self, limit: int = 50) -> list[dict[str, Any]]:
-        with self._connect() as conn:
-            rows = conn.execute(
-                "SELECT * FROM decisions ORDER BY id DESC LIMIT ?", (limit,)
-            ).fetchall()
-            results: list[dict[str, Any]] = []
-            for row in rows:
-                item = dict(row)
-                item["risk_approved"] = bool(item["risk_approved"])
-                item["risk_reasons"] = json.loads(item.pop("risk_reasons_json"))
-                item["risk_checks"] = json.loads(item.pop("risk_checks_json"))
-                results.append(item)
-            return results
-
-    def list_orders(self, limit: int = 50) -> list[dict[str, Any]]:
-        with self._connect() as conn:
-            rows = conn.execute(
-                "SELECT * FROM orders ORDER BY created_at DESC LIMIT ?", (limit,)
-            ).fetchall()
-            return [dict(row) for row in rows]
-
-    def record_standalone_order(
-        self, order: OrderRecord, decision_id: int | None = None
-    ) -> None:
-        """Persist an order executed asynchronously (e.g. after manual approval) and link to its decision."""
-        with self._connect() as conn:
-            conn.execute(
-                """
-                INSERT INTO orders (
-                    order_id, decision_id, symbol, side, status, requested_usdt,
-                    filled_qty, filled_price, fee_usdt, trading_mode,
-                    external_order_id, error_message, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    order.order_id,
-                    decision_id,
-                    order.symbol,
-                    order.side.value,
-                    order.status.value,
-                    float(order.requested_usdt),
-                    float(order.filled_qty),
-                    float(order.filled_price),
-                    float(order.fee_usdt),
-                    order.trading_mode,
-                    order.external_order_id,
-                    order.error_message,
-                    order.created_at,
-                ),
-            )
-            if decision_id is not None:
-                conn.execute(
-                    """
-                    UPDATE decisions
-                    SET order_id = ?, order_status = ?
-                    WHERE id = ?
-                    """,
-                    (order.order_id, order.status.value, int(decision_id)),
-                )
-
-    # --- Pending approvals ---
 
     @staticmethod
-    def _row_to_approval(row: sqlite3.Row) -> dict[str, Any]:
-        item = dict(row)
-        item["sell_all"] = bool(item["sell_all"])
-        return item
-
-    def create_pending_approval(
-        self,
-        *,
-        decision_id: int,
-        symbol: str,
-        action: str | TradeAction,
-        usdt_amount: float,
-        sell_all: bool = False,
-        confidence: float,
-        strategy_tag: str = "",
-        holding_horizon: str = "",
-        reasoning: str = "",
-        stop_loss_price: float | None = None,
-        take_profit_price: float | None = None,
-        market_price: float,
-        source: str,
-        trading_mode: str,
-    ) -> dict[str, Any]:
-        now = utc_now_iso()
-        action_val = action.value if isinstance(action, TradeAction) else str(action)
-        with self._connect() as conn:
-            cur = conn.execute(
-                """
-                INSERT INTO pending_approvals (
-                    decision_id, symbol, action, usdt_amount, sell_all, confidence,
-                    strategy_tag, holding_horizon, reasoning, stop_loss_price,
-                    take_profit_price, market_price, source, trading_mode,
-                    status, order_id, resolution_note, created_at, resolved_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    int(decision_id),
-                    symbol.upper(),
-                    action_val,
-                    float(usdt_amount),
-                    1 if sell_all else 0,
-                    float(confidence),
-                    strategy_tag,
-                    holding_horizon,
-                    reasoning,
-                    stop_loss_price,
-                    take_profit_price,
-                    float(market_price),
-                    source,
-                    trading_mode,
-                    ApprovalStatus.PENDING.value,
-                    None,
-                    "",
-                    now,
-                    None,
-                ),
-            )
-            approval_id = int(cur.lastrowid)
-            row = conn.execute(
-                "SELECT * FROM pending_approvals WHERE id = ?", (approval_id,)
-            ).fetchone()
-            assert row is not None
-            return self._row_to_approval(row)
-
-    def list_pending_approvals(
-        self, status: str | ApprovalStatus | None = None, limit: int = 50
-    ) -> list[dict[str, Any]]:
-        with self._connect() as conn:
-            if status is not None:
-                status_val = status.value if isinstance(status, ApprovalStatus) else str(status)
-                rows = conn.execute(
-                    "SELECT * FROM pending_approvals WHERE status = ? ORDER BY id DESC LIMIT ?",
-                    (status_val, limit),
-                ).fetchall()
-            else:
-                rows = conn.execute(
-                    "SELECT * FROM pending_approvals ORDER BY id DESC LIMIT ?",
-                    (limit,),
-                ).fetchall()
-            return [self._row_to_approval(row) for row in rows]
-
-    def get_pending_approval(self, approval_id: int) -> dict[str, Any] | None:
-        with self._connect() as conn:
-            row = conn.execute(
-                "SELECT * FROM pending_approvals WHERE id = ?", (int(approval_id),)
-            ).fetchone()
-            return self._row_to_approval(row) if row is not None else None
-
-    def resolve_pending_approval(
-        self,
-        approval_id: int,
-        status: str | ApprovalStatus,
-        *,
-        order_id: str | None = None,
-        note: str = "",
-    ) -> dict[str, Any] | None:
-        now = utc_now_iso()
-        status_val = status.value if isinstance(status, ApprovalStatus) else str(status)
-        with self._connect() as conn:
-            conn.execute(
-                """
-                UPDATE pending_approvals
-                SET status = ?,
-                    order_id = COALESCE(?, order_id),
-                    resolution_note = ?,
-                    resolved_at = ?
-                WHERE id = ?
-                """,
-                (status_val, order_id, note, now, int(approval_id)),
-            )
-            row = conn.execute(
-                "SELECT * FROM pending_approvals WHERE id = ?", (int(approval_id),)
-            ).fetchone()
-            return self._row_to_approval(row) if row is not None else None
-
-    def count_executed_orders_today(self, trading_mode: str) -> int:
-        today_prefix = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        with self._connect() as conn:
-            row = conn.execute(
-                """
-                SELECT COUNT(*) AS c FROM orders
-                WHERE trading_mode = ?
-                  AND status IN ('FILLED', 'SUBMITTED')
-                  AND created_at LIKE ?
-                """,
-                (trading_mode, f"{today_prefix}%"),
-            ).fetchone()
-            return int(row["c"]) if row else 0
-
-    def last_executed_order_time(self, symbol: str, trading_mode: str) -> datetime | None:
-        with self._connect() as conn:
-            row = conn.execute(
-                """
-                SELECT created_at FROM orders
-                WHERE symbol = ?
-                  AND trading_mode = ?
-                  AND status IN ('FILLED', 'SUBMITTED')
-                ORDER BY created_at DESC LIMIT 1
-                """,
-                (symbol, trading_mode),
-            ).fetchone()
-            if not row:
-                return None
-            return datetime.fromisoformat(str(row["created_at"]))
-
-    # --- Equity snapshots & daily PnL baseline ---
-
-    def get_or_init_daily_baseline(self, trading_mode: str, current_equity_usdt: float) -> float:
-        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        key = f"daily_baseline:{trading_mode}:{today}"
-        existing = self.get_state(key)
-        if existing is not None:
-            return float(existing)
-        self.set_state(key, f"{current_equity_usdt:.6f}")
-        return float(current_equity_usdt)
-
-    def record_equity_snapshot(
-        self, trading_mode: str, total_equity_usdt: float, available_usdt: float
-    ) -> None:
-        now = utc_now_iso()
-        with self._connect() as conn:
-            conn.execute(
-                """
-                INSERT INTO equity_snapshots (trading_mode, total_equity_usdt, available_usdt, created_at)
-                VALUES (?, ?, ?, ?)
-                """,
-                (trading_mode, float(total_equity_usdt), float(available_usdt), now),
-            )
-
-    def list_equity_snapshots(self, trading_mode: str, limit: int = 100) -> list[dict[str, Any]]:
-        with self._connect() as conn:
-            rows = conn.execute(
-                """
-                SELECT total_equity_usdt, available_usdt, created_at
-                FROM equity_snapshots
-                WHERE trading_mode = ?
-                ORDER BY id DESC LIMIT ?
-                """,
-                (trading_mode, limit),
-            ).fetchall()
-            return list(reversed([dict(row) for row in rows]))
-
-    # --- Symbol orders lookup ---
-
-    def list_orders_for_symbol(
-        self, symbol: str, trading_mode: str, limit: int = 50
-    ) -> list[dict[str, Any]]:
-        with self._connect() as conn:
-            rows = conn.execute(
-                """
-                SELECT * FROM orders
-                WHERE symbol = ? AND trading_mode = ?
-                ORDER BY created_at DESC LIMIT ?
-                """,
-                (symbol.upper(), trading_mode, limit),
-            ).fetchall()
-            return [dict(row) for row in rows]
-
-    # --- Position TP/SL & Trailing Stop Guards ---
+    def _row_to_order(row: sqlite3.Row) -> LimitOrderRecord:
+        return LimitOrderRecord(
+            id=int(row["id"]),
+            account_id=str(row["account_id"]),
+            symbol=str(row["symbol"]),
+            side=str(row["side"]).upper(),  # type: ignore[arg-type]
+            order_price=float(row["order_price"]),
+            current_qty=float(row["current_qty"]),
+            cost_usdt=float(row["cost_usdt"]),
+            note=str(row["note"]),
+            is_active=bool(row["is_active"]),
+            created_at=str(row["created_at"]),
+            updated_at=str(row["updated_at"]),
+        )
 
     @staticmethod
-    def _row_to_guard(row: sqlite3.Row) -> dict[str, Any]:
-        item = dict(row)
-        item["enabled"] = bool(item["enabled"])
-        return item
+    def _build_portfolio_summary(conn: sqlite3.Connection, row: sqlite3.Row) -> PortfolioSummary:
+        account_id = str(row["account_id"])
+        frozen_row = conn.execute(
+            """
+            SELECT COALESCE(SUM(current_qty), 0.0) AS frozen
+            FROM limit_orders
+            WHERE account_id = ? AND is_active = 1 AND side = 'SELL'
+            """,
+            (account_id,),
+        ).fetchone()
+        total_btc = round(float(row["total_btc"]), 8)
+        frozen_btc = round(float(frozen_row["frozen"]) if frozen_row else 0.0, 8)
+        permanent_btc = round(total_btc - frozen_btc, 8)
+        return PortfolioSummary(
+            account_id=account_id,
+            display_name=str(row["display_name"]),
+            total_btc=total_btc,
+            cash_usdt=round(float(row["cash_usdt"]), 2),
+            frozen_btc=frozen_btc,
+            permanent_btc=permanent_btc,
+            updated_at=str(row["updated_at"]),
+        )
 
-    def upsert_position_guard(
+    # --- Portfolios ---
+
+    def list_portfolios(self) -> list[PortfolioSummary]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM portfolios
+                ORDER BY CASE account_id WHEN 'mine' THEN 0 WHEN 'gf' THEN 1 ELSE 2 END, account_id
+                """
+            ).fetchall()
+            return [self._build_portfolio_summary(conn, r) for r in rows]
+
+    def get_portfolio(self, account_id: str) -> PortfolioSummary | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM portfolios WHERE account_id = ?", (account_id,)
+            ).fetchone()
+            return self._build_portfolio_summary(conn, row) if row is not None else None
+
+    def update_portfolio(
         self,
+        account_id: str,
         *,
-        symbol: str,
-        trading_mode: str,
-        enabled: bool = True,
-        stop_loss_price: float | None = None,
-        take_profit_price: float | None = None,
-        take_profit_sell_pct: float = 0.5,
-        trailing_stop_pct: float | None = None,
-        peak_price: float = 0.0,
-        note: str = "",
-    ) -> dict[str, Any]:
-        sym = symbol.upper()
-        now = utc_now_iso()
+        total_btc: float | None = None,
+        cash_usdt: float | None = None,
+        display_name: str | None = None,
+    ) -> PortfolioSummary:
         with self._connect() as conn:
             existing = conn.execute(
-                "SELECT peak_price FROM position_guards WHERE symbol = ? AND trading_mode = ?",
-                (sym, trading_mode),
+                "SELECT * FROM portfolios WHERE account_id = ?", (account_id,)
             ).fetchone()
-            effective_peak = max(
-                float(peak_price or 0.0),
-                float(existing["peak_price"] or 0.0) if existing is not None else 0.0,
+            if existing is None:
+                raise ValueError(f"找不到帳戶：{account_id}")
+
+            new_btc = float(existing["total_btc"]) if total_btc is None else max(0.0, float(total_btc))
+            new_cash = float(existing["cash_usdt"]) if cash_usdt is None else max(0.0, float(cash_usdt))
+            new_name = (
+                str(existing["display_name"])
+                if display_name is None or not display_name.strip()
+                else display_name.strip()
             )
+            now = utc_now_iso()
             conn.execute(
                 """
-                INSERT INTO position_guards (
-                    symbol, trading_mode, enabled, stop_loss_price, take_profit_price,
-                    take_profit_sell_pct, trailing_stop_pct, peak_price,
-                    last_triggered_at, note, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)
-                ON CONFLICT(symbol, trading_mode) DO UPDATE SET
-                    enabled = excluded.enabled,
-                    stop_loss_price = excluded.stop_loss_price,
-                    take_profit_price = excluded.take_profit_price,
-                    take_profit_sell_pct = excluded.take_profit_sell_pct,
-                    trailing_stop_pct = excluded.trailing_stop_pct,
-                    peak_price = excluded.peak_price,
-                    note = excluded.note,
-                    updated_at = excluded.updated_at
+                UPDATE portfolios
+                SET display_name = ?, total_btc = ?, cash_usdt = ?, updated_at = ?
+                WHERE account_id = ?
+                """,
+                (new_name, round(new_btc, 8), round(new_cash, 2), now, account_id),
+            )
+            row = conn.execute(
+                "SELECT * FROM portfolios WHERE account_id = ?", (account_id,)
+            ).fetchone()
+            assert row is not None
+            return self._build_portfolio_summary(conn, row)
+
+    # --- Limit Orders ---
+
+    def list_limit_orders(
+        self,
+        account_id: str | None = None,
+        *,
+        active_only: bool = False,
+        symbol: str | None = None,
+    ) -> list[LimitOrderRecord]:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if account_id is not None:
+            clauses.append("account_id = ?")
+            params.append(account_id)
+        if active_only:
+            clauses.append("is_active = 1")
+        if symbol is not None:
+            clauses.append("symbol = ?")
+            params.append(symbol.upper())
+
+        where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        with self._connect() as conn:
+            rows = conn.execute(
+                f"""
+                SELECT * FROM limit_orders
+                {where_sql}
+                ORDER BY is_active DESC, order_price ASC, id ASC
+                """,
+                tuple(params),
+            ).fetchall()
+            return [self._row_to_order(r) for r in rows]
+
+    def get_limit_order(self, order_id: int) -> LimitOrderRecord | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM limit_orders WHERE id = ?", (int(order_id),)
+            ).fetchone()
+            return self._row_to_order(row) if row is not None else None
+
+    def create_limit_order(
+        self,
+        *,
+        account_id: str,
+        side: str,
+        order_price: float,
+        current_qty: float,
+        cost_usdt: float,
+        note: str = "",
+        symbol: str = "BTC-USDT",
+    ) -> LimitOrderRecord:
+        norm_side = side.strip().upper()
+        if norm_side not in ("BUY", "SELL"):
+            raise ValueError("掛單方向 side 僅支援 BUY 或 SELL。")
+        if order_price <= 0 or current_qty <= 0 or cost_usdt < 0:
+            raise ValueError("掛單價格與顆數必須大於 0，投入本金不可為負數。")
+
+        now = utc_now_iso()
+        with self._connect() as conn:
+            p = conn.execute(
+                "SELECT account_id FROM portfolios WHERE account_id = ?", (account_id,)
+            ).fetchone()
+            if p is None:
+                raise ValueError(f"找不到帳戶：{account_id}")
+            cur = conn.execute(
+                """
+                INSERT INTO limit_orders (
+                    account_id, symbol, side, order_price, current_qty,
+                    cost_usdt, note, is_active, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
                 """,
                 (
-                    sym,
-                    trading_mode,
-                    1 if enabled else 0,
-                    stop_loss_price,
-                    take_profit_price,
-                    float(take_profit_sell_pct),
-                    trailing_stop_pct,
-                    effective_peak,
-                    note,
+                    account_id,
+                    symbol.strip().upper() or "BTC-USDT",
+                    norm_side,
+                    float(order_price),
+                    round(float(current_qty), 8),
+                    round(float(cost_usdt), 4),
+                    note.strip(),
                     now,
                     now,
                 ),
             )
             row = conn.execute(
-                "SELECT * FROM position_guards WHERE symbol = ? AND trading_mode = ?",
-                (sym, trading_mode),
+                "SELECT * FROM limit_orders WHERE id = ?", (int(cur.lastrowid),)
             ).fetchone()
             assert row is not None
-            return self._row_to_guard(row)
+            return self._row_to_order(row)
 
-    def list_position_guards(self, trading_mode: str) -> list[dict[str, Any]]:
+    def update_limit_order(
+        self,
+        order_id: int,
+        *,
+        side: str | None = None,
+        order_price: float | None = None,
+        current_qty: float | None = None,
+        cost_usdt: float | None = None,
+        note: str | None = None,
+        is_active: bool | None = None,
+    ) -> LimitOrderRecord:
         with self._connect() as conn:
-            rows = conn.execute(
-                """
-                SELECT * FROM position_guards
-                WHERE trading_mode = ?
-                ORDER BY enabled DESC, symbol ASC
-                """,
-                (trading_mode,),
-            ).fetchall()
-            return [self._row_to_guard(row) for row in rows]
-
-    def get_position_guard(self, symbol: str, trading_mode: str) -> dict[str, Any] | None:
-        with self._connect() as conn:
-            row = conn.execute(
-                "SELECT * FROM position_guards WHERE symbol = ? AND trading_mode = ?",
-                (symbol.upper(), trading_mode),
+            existing = conn.execute(
+                "SELECT * FROM limit_orders WHERE id = ?", (int(order_id),)
             ).fetchone()
-            return self._row_to_guard(row) if row is not None else None
+            if existing is None:
+                raise ValueError(f"找不到掛單 #{order_id}")
 
-    def delete_position_guard(self, symbol: str, trading_mode: str) -> bool:
-        with self._connect() as conn:
-            cur = conn.execute(
-                "DELETE FROM position_guards WHERE symbol = ? AND trading_mode = ?",
-                (symbol.upper(), trading_mode),
+            new_side = str(existing["side"]) if side is None else side.strip().upper()
+            if new_side not in ("BUY", "SELL"):
+                raise ValueError("掛單方向 side 僅支援 BUY 或 SELL。")
+            new_price = float(existing["order_price"]) if order_price is None else float(order_price)
+            new_qty = float(existing["current_qty"]) if current_qty is None else float(current_qty)
+            new_cost = float(existing["cost_usdt"]) if cost_usdt is None else float(cost_usdt)
+            new_note = str(existing["note"]) if note is None else note.strip()
+            new_active = int(existing["is_active"]) if is_active is None else (1 if is_active else 0)
+
+            if new_price <= 0 or new_qty <= 0 or new_cost < 0:
+                raise ValueError("掛單價格與顆數必須大於 0，投入本金不可為負數。")
+
+            now = utc_now_iso()
+            conn.execute(
+                """
+                UPDATE limit_orders
+                SET side = ?, order_price = ?, current_qty = ?, cost_usdt = ?,
+                    note = ?, is_active = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (
+                    new_side,
+                    new_price,
+                    round(new_qty, 8),
+                    round(new_cost, 4),
+                    new_note,
+                    new_active,
+                    now,
+                    int(order_id),
+                ),
             )
+            row = conn.execute(
+                "SELECT * FROM limit_orders WHERE id = ?", (int(order_id),)
+            ).fetchone()
+            assert row is not None
+            return self._row_to_order(row)
+
+    def settle_limit_order(
+        self,
+        order_id: int,
+        *,
+        apply_to_balance: bool = True,
+        executed_qty: float | None = None,
+        fee_rate: float = 0.001,
+    ) -> tuple[LimitOrderRecord, PortfolioSummary]:
+        """Mark an active order settled and optionally sync portfolio BTC/USDT balances."""
+        with self._connect() as conn:
+            existing = conn.execute(
+                "SELECT * FROM limit_orders WHERE id = ?", (int(order_id),)
+            ).fetchone()
+            if existing is None:
+                raise ValueError(f"找不到掛單 #{order_id}")
+
+            was_active = bool(existing["is_active"])
+            account_id = str(existing["account_id"])
+            side = str(existing["side"]).upper()
+            order_price = float(existing["order_price"])
+            qty = float(existing["current_qty"]) if executed_qty is None else max(0.0, float(executed_qty))
+            now = utc_now_iso()
+
+            conn.execute(
+                "UPDATE limit_orders SET is_active = 0, updated_at = ? WHERE id = ?",
+                (now, int(order_id)),
+            )
+
+            p_row = conn.execute(
+                "SELECT * FROM portfolios WHERE account_id = ?", (account_id,)
+            ).fetchone()
+            assert p_row is not None
+
+            if was_active and apply_to_balance and qty > 0:
+                total_btc = float(p_row["total_btc"])
+                cash_usdt = float(p_row["cash_usdt"])
+                if side == "SELL":
+                    new_btc = max(0.0, total_btc - qty)
+                    proceeds = qty * order_price * (1.0 - fee_rate)
+                    new_cash = cash_usdt + proceeds
+                else:
+                    new_btc = total_btc + qty
+                    spent = qty * order_price
+                    new_cash = max(0.0, cash_usdt - spent)
+
+                conn.execute(
+                    """
+                    UPDATE portfolios
+                    SET total_btc = ?, cash_usdt = ?, updated_at = ?
+                    WHERE account_id = ?
+                    """,
+                    (round(new_btc, 8), round(new_cash, 2), now, account_id),
+                )
+                p_row = conn.execute(
+                    "SELECT * FROM portfolios WHERE account_id = ?", (account_id,)
+                ).fetchone()
+                assert p_row is not None
+
+            o_row = conn.execute(
+                "SELECT * FROM limit_orders WHERE id = ?", (int(order_id),)
+            ).fetchone()
+            assert o_row is not None
+            return self._row_to_order(o_row), self._build_portfolio_summary(conn, p_row)
+
+    def delete_limit_order(self, order_id: int) -> bool:
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM limit_orders WHERE id = ?", (int(order_id),))
             return cur.rowcount > 0
 
-    def update_position_guard_runtime(
-        self,
-        symbol: str,
-        trading_mode: str,
-        *,
-        peak_price: Any = _UNSET,
-        enabled: Any = _UNSET,
-        take_profit_price: Any = _UNSET,
-        last_triggered_at: Any = _UNSET,
-    ) -> dict[str, Any] | None:
-        fields: list[str] = []
-        params: list[Any] = []
-        if peak_price is not _UNSET:
-            fields.append("peak_price = ?")
-            params.append(float(peak_price))
-        if enabled is not _UNSET:
-            fields.append("enabled = ?")
-            params.append(1 if enabled else 0)
-        if take_profit_price is not _UNSET:
-            fields.append("take_profit_price = ?")
-            params.append(take_profit_price)
-        if last_triggered_at is not _UNSET:
-            fields.append("last_triggered_at = ?")
-            params.append(last_triggered_at)
+    # --- MERL Staking Tracker ---
 
-        if not fields:
-            return self.get_position_guard(symbol, trading_mode)
-
-        fields.append("updated_at = ?")
-        params.append(utc_now_iso())
-        params.extend([symbol.upper(), trading_mode])
-
+    def get_staking(self, symbol: str = "MERL-USDT") -> StakingTrackerRecord:
+        sym = symbol.upper()
         with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM staking_tracker WHERE symbol = ?", (sym,)
+            ).fetchone()
+            if row is None:
+                raise ValueError(f"找不到質押追蹤項目：{sym}")
+            return StakingTrackerRecord(
+                symbol=str(row["symbol"]),
+                total_qty=float(row["total_qty"]),
+                avg_cost=float(row["avg_cost"]),
+                first_unlock_date=str(row["first_unlock_date"]),
+                first_unlock_qty=float(row["first_unlock_qty"]),
+                note=str(row["note"]),
+                updated_at=str(row["updated_at"]),
+            )
+
+    def update_staking(
+        self,
+        symbol: str = "MERL-USDT",
+        *,
+        total_qty: float | None = None,
+        avg_cost: float | None = None,
+        first_unlock_date: str | None = None,
+        first_unlock_qty: float | None = None,
+        note: str | None = None,
+    ) -> StakingTrackerRecord:
+        sym = symbol.upper()
+        with self._connect() as conn:
+            existing = conn.execute(
+                "SELECT * FROM staking_tracker WHERE symbol = ?", (sym,)
+            ).fetchone()
+            if existing is None:
+                raise ValueError(f"找不到質押追蹤項目：{sym}")
+
+            new_total = float(existing["total_qty"]) if total_qty is None else max(0.0, float(total_qty))
+            new_cost = float(existing["avg_cost"]) if avg_cost is None else max(0.0, float(avg_cost))
+            new_date = (
+                str(existing["first_unlock_date"])
+                if first_unlock_date is None or not first_unlock_date.strip()
+                else first_unlock_date.strip()
+            )
+            new_unlock_qty = (
+                float(existing["first_unlock_qty"])
+                if first_unlock_qty is None
+                else max(0.0, float(first_unlock_qty))
+            )
+            new_note = str(existing["note"]) if note is None else note.strip()
+            now = utc_now_iso()
             conn.execute(
-                f"UPDATE position_guards SET {', '.join(fields)} WHERE symbol = ? AND trading_mode = ?",
-                tuple(params),
+                """
+                UPDATE staking_tracker
+                SET total_qty = ?, avg_cost = ?, first_unlock_date = ?,
+                    first_unlock_qty = ?, note = ?, updated_at = ?
+                WHERE symbol = ?
+                """,
+                (new_total, new_cost, new_date, new_unlock_qty, new_note, now, sym),
             )
             row = conn.execute(
-                "SELECT * FROM position_guards WHERE symbol = ? AND trading_mode = ?",
-                (symbol.upper(), trading_mode),
+                "SELECT * FROM staking_tracker WHERE symbol = ?", (sym,)
             ).fetchone()
-            return self._row_to_guard(row) if row is not None else None
+            assert row is not None
+            return StakingTrackerRecord(
+                symbol=str(row["symbol"]),
+                total_qty=float(row["total_qty"]),
+                avg_cost=float(row["avg_cost"]),
+                first_unlock_date=str(row["first_unlock_date"]),
+                first_unlock_qty=float(row["first_unlock_qty"]),
+                note=str(row["note"]),
+                updated_at=str(row["updated_at"]),
+            )

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "okx-ai-trader"
-version = "0.1.0"
-description = "Dual-engine AI trading agent for OKX (Antigravity-first + Cloud API fallback) with deterministic risk guardrails and local Web dashboard."
+version = "0.2.0"
+description = "Zero-Key PokéTrade OKX dual-person spot ledger, bull/bear trend radar, and principal-recovery calculator."
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0",
@@ -14,11 +14,6 @@ dependencies = [
     "pydantic>=2.9.0",
     "pydantic-settings>=2.6.0",
     "python-dotenv>=1.0.1",
-    "google-genai>=3.5.0",
-    "openai>=1.55.0",
-    "mcp>=1.2.0",
-    "keyring>=25.0.0",
-    "cryptography>=41.0.0",
     "truststore>=0.9.0",
 ]
 
@@ -31,7 +26,6 @@ dev = [
 [project.scripts]
 okx-agent = "okx_agent.cli:main"
 okx-agent-web = "okx_agent.web.app:run"
-okx-agent-mcp = "okx_agent.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

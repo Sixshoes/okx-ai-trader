@@ -1,4 +1,4 @@
-"""Command-line interface used by humans and Antigravity's okx-trader Workspace Skill."""
+"""Lean Zero-Key CLI for PokéTrade OKX (status, calc, web)."""
 
 from __future__ import annotations
 
@@ -8,212 +8,174 @@ import json
 import sys
 from typing import Any
 
-from okx_agent.models import TradeAction, TradeDecision
+from okx_agent.calculator import calculate_principal_recovery
 from okx_agent.runtime import create_runtime
+
+
+def _configure_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
 
 
 def _print_json(data: Any) -> None:
     print(json.dumps(data, ensure_ascii=False, indent=2))
 
 
-async def _cmd_status(_args: argparse.Namespace) -> int:
-    rt = create_runtime()
-    try:
-        account = await rt.orchestrator.fetch_account(record_snapshot=False)
-        kill_switch, kill_reason = rt.db.get_kill_switch()
-        pm = getattr(rt, "profile_manager", None)
-        active_profile = pm.get_active_profile().model_dump() if pm is not None else None
-        payload = {
-            "trading_mode": rt.settings.trading_mode,
-            "is_simulated": rt.settings.is_simulated,
-            "instrument_type": rt.settings.instrument_type,
-            "active_profile": active_profile,
-            "kill_switch": kill_switch,
-            "kill_switch_reason": kill_reason,
-            "configured_cloud_llm_providers": rt.llm_router.configured_providers(),
-            "account": account.model_dump(),
-            "risk": rt.risk_engine.get_config().model_dump(),
-            "pending_approvals": rt.db.list_pending_approvals(status="PENDING", limit=20),
-            "recent_decisions": rt.db.list_decisions(limit=5),
-        }
-        _print_json(payload)
-        return 0
-    finally:
-        await rt.close()
+def format_status_report(snapshot: dict[str, Any]) -> str:
+    """Format the 3-section Traditional Chinese weekly ledger & market report."""
+    btc = snapshot["btc"]
+    ticker = btc["ticker"]
+    ind1d = btc["indicators_1d"]
+    regime = btc["regime"]
+    radar = btc["radar"]
+    merl = snapshot["merl"]
+    staking = merl["staking"]
 
+    lines: list[str] = []
+    lines.append("=================================================================")
+    lines.append("【一、牛熊趨勢 ＆ 暴跌暴漲雷達】")
+    lines.append("=================================================================")
+    lines.append(
+        f"BTC-USDT 現價: ${ticker['last']:,.2f} (24h: {ticker['change_24h_pct']:+.2f}%) | "
+        f"近 7 日區間: ${btc['low_7d']:,.2f} ~ ${btc['high_7d']:,.2f}"
+    )
+    lines.append(
+        f"1D EMA 200: ${ind1d['ema_200']:,.2f} (乖離 {regime['dist_ema200_pct']:+.2f}%) | "
+        f"90 日高點回撤: {ind1d['drawdown_from_high_pct']:+.2f}% | 4H RSI(14): {btc['indicators_4h']['rsi_14']:.1f}"
+    )
+    lines.append(f"趨勢定調: {regime['label']}")
+    radar_prefix = "[警示]" if radar["alert"] else "[平穩]"
+    radar_reason_txt = f" ({'；'.join(radar['reasons'])})" if radar["reasons"] else ""
+    lines.append(f"波動雷達: {radar_prefix} {radar['label']}{radar_reason_txt}")
+    lines.append("")
 
-async def _cmd_profiles(_args: argparse.Namespace) -> int:
-    rt = create_runtime()
-    try:
-        pm = getattr(rt, "profile_manager", None)
-        if pm is None:
-            _print_json({"active_profile_id": None, "profiles": []})
-            return 0
-        active = pm.get_active_profile()
-        profiles = [p.model_dump() for p in pm.list_profiles()]
-        _print_json({"active_profile_id": active.id, "profiles": profiles})
-        return 0
-    finally:
-        await rt.close()
-
-
-async def _cmd_approvals(args: argparse.Namespace) -> int:
-    rt = create_runtime()
-    try:
-        status_filter = None if args.all else "PENDING"
-        approvals = rt.db.list_pending_approvals(status=status_filter, limit=50)
-        _print_json({"approvals": approvals, "count": len(approvals)})
-        return 0
-    finally:
-        await rt.close()
-
-
-async def _cmd_approve(args: argparse.Namespace) -> int:
-    rt = create_runtime()
-    try:
-        result = await rt.orchestrator.approve_pending(int(args.id))
-        _print_json(result)
-        return 0
-    finally:
-        await rt.close()
-
-
-async def _cmd_reject(args: argparse.Namespace) -> int:
-    rt = create_runtime()
-    try:
-        updated = await rt.orchestrator.reject_pending(int(args.id), reason=args.reason)
-        _print_json({"approval": updated})
-        return 0
-    finally:
-        await rt.close()
-
-
-async def _cmd_market(args: argparse.Namespace) -> int:
-    rt = create_runtime()
-    try:
-        symbols = [s.upper() for s in args.symbols] if args.symbols else None
-        markets = await rt.orchestrator.fetch_all_markets(symbols)
-        _print_json({"markets": [m.model_dump() for m in markets]})
-        return 0
-    finally:
-        await rt.close()
-
-
-async def _cmd_decide(args: argparse.Namespace) -> int:
-    rt = create_runtime()
-    try:
-        decision = TradeDecision(
-            symbol=args.symbol.upper(),
-            action=TradeAction(args.action.upper()),
-            usdt_amount=float(args.usdt),
-            sell_all=bool(args.sell_all),
-            confidence=float(args.confidence),
-            reasoning=args.reasoning,
-            stop_loss_price=args.stop_loss,
-            take_profit_price=args.take_profit,
-            source=args.source,
-            model_name=args.model_name or args.source,
+    lines.append("=================================================================")
+    lines.append("【二、雙人倉位與掛單算單表】")
+    lines.append("=================================================================")
+    for acc in snapshot["accounts"]:
+        lines.append(
+            f"\n[{acc['display_name']} ({acc['account_id']})] "
+            f"總持倉: {acc['total_btc']:.8f} BTC | 掛單凍結: {acc['frozen_btc']:.8f} BTC | "
+            f"永久底倉: {acc['permanent_btc']:.8f} BTC | 現金尾倉: ${acc['cash_usdt']:.2f} USDT"
         )
-        result = await rt.orchestrator.submit_decision(decision)
+        active_orders = [o for o in acc["orders"] if o["is_active"]]
+        if not active_orders:
+            lines.append("  (目前無啟用中掛單)")
+            continue
+        for idx, o in enumerate(active_orders, start=1):
+            note_txt = f" ({o['note']})" if o["note"] else ""
+            dist_txt = f"{o['distance_pct']:+.2f}%"
+            rec = o.get("recovery")
+            if rec and rec["valid"]:
+                rec_txt = (
+                    f"建議改填賣 {rec['suggested_sell_qty']:.8f} BTC "
+                    f"-> 多留免費 +{rec['free_btc']:.8f} BTC ({rec['keep_pct']:.1f}%)"
+                )
+            elif rec:
+                rec_txt = f"[警告] {rec['warning']}"
+            else:
+                rec_txt = "BUY 低吸單"
+            touch_txt = f"  {o['touch']['message']}" if o["touch"]["touched"] else ""
+            lines.append(
+                f"  {idx}. [{o['side']}] ${o['order_price']:,.2f} ({dist_txt}) | "
+                f"現掛 {o['current_qty']:.8f} BTC (本金 ${o['cost_usdt']:.2f}){note_txt} | "
+                f"{rec_txt}{touch_txt}"
+            )
+
+    lines.append("")
+    lines.append("=================================================================")
+    lines.append("【三、MERL 質押一行巡檢】")
+    lines.append("=================================================================")
+    days_txt = (
+        f"倒數 {staking['days_until_unlock']} 天"
+        if staking["days_until_unlock"] >= 0
+        else f"已到期 {abs(staking['days_until_unlock'])} 天"
+    )
+    lines.append(
+        f"MERL-USDT 現價: ${staking['current_price']:.6f} (24h: {merl['ticker']['change_24h_pct']:+.2f}%) | "
+        f"質押: {staking['total_qty']:,.0f} 顆 (均價 ${staking['avg_cost']:.4f}) | "
+        f"總現值: ${staking['total_value_usd']:,.2f} USD ({staking['unrealized_pnl_pct']:+.2f}%) | "
+        f"首筆解鎖 {staking['first_unlock_date']} ({staking['first_unlock_qty']:,.0f} 顆 / {days_txt})"
+    )
+    return "\n".join(lines)
+
+
+async def _cmd_status(args: argparse.Namespace) -> int:
+    rt = create_runtime()
+    try:
+        snapshot = await rt.build_dashboard_snapshot()
+        if args.json:
+            _print_json(snapshot)
+        else:
+            print(format_status_report(snapshot))
+        return 0
+    finally:
+        await rt.close()
+
+
+def _cmd_calc(args: argparse.Namespace) -> int:
+    result = calculate_principal_recovery(
+        cost_usdt=float(args.cost),
+        original_qty=float(args.qty),
+        target_price=float(args.target),
+        fee_rate=float(args.fee),
+        entry_price=args.entry,
+    )
+    if args.json:
         _print_json(result.model_dump())
-        return 0
-    finally:
-        await rt.close()
+        return 0 if result.valid else 1
 
-
-async def _cmd_run_cloud(args: argparse.Namespace) -> int:
-    rt = create_runtime()
-    try:
-        symbols = (
-            [s.strip().upper() for s in args.symbols.split(",") if s.strip()]
-            if args.symbols
-            else None
+    if not result.valid:
+        print(f"[違反不賣虧或無法回本] {result.warning}")
+        print(
+            f"隱含買入價: ${result.implied_entry_price:,.2f} | "
+            f"含費保本價: ${result.breakeven_price:,.2f} | "
+            f"目標止盈價: ${result.target_price:,.2f}"
         )
-        results = await rt.orchestrator.run_cloud_llm_cycle(symbols=symbols)
-        _print_json({"results": [r.model_dump() for r in results]})
-        return 0
-    finally:
-        await rt.close()
+        return 1
 
-
-async def _cmd_kill_switch(args: argparse.Namespace) -> int:
-    rt = create_runtime()
-    try:
-        active = args.state.lower() == "on"
-        reason = args.reason or ("CLI 手動觸發緊急停機" if active else "")
-        rt.db.set_kill_switch(active, reason)
-        _print_json({"kill_switch": active, "reason": reason if active else ""})
-        return 0
-    finally:
-        await rt.close()
-
-
-async def _cmd_reset_paper(_args: argparse.Namespace) -> int:
-    rt = create_runtime()
-    try:
-        if rt.settings.trading_mode != "paper":
-            print("Error: reset-paper is only allowed in TRADING_MODE=paper.", file=sys.stderr)
-            return 1
-        rt.db.reset_paper_account(rt.settings.paper_initial_usdt)
-        account = await rt.orchestrator.fetch_account(record_snapshot=True)
-        _print_json({"status": "reset", "account": account.model_dump()})
-        return 0
-    finally:
-        await rt.close()
+    print("=== 回本留幣鉛筆試算結果 ===")
+    print(f"投入本金       : {result.cost_usdt:,.2f} USDT")
+    print(f"原買入顆數     : {result.original_qty:.8f} BTC")
+    print(f"目標止盈價     : {result.target_price:,.2f} USDT (手續費率 {result.fee_rate * 100:.2f}%)")
+    print(f"隱含買入 / 保本: ${result.implied_entry_price:,.2f} / ${result.breakeven_price:,.2f}")
+    print(f"建議改單賣出   : {result.suggested_sell_qty:.8f} BTC")
+    print(f"免費留存底倉   : {result.free_btc:.8f} BTC (留存比例 {result.keep_pct:.2f}%)")
+    print(f"扣費實拿回本   : {result.net_usdt_recovered:,.4f} USDT")
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="okx-agent",
-        description="OKX Dual-Engine AI Trading Agent CLI",
+        description="PokéTrade OKX 零金鑰雙人現貨屯幣看板與算單助手",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("status", help="Show account balances, positions, risk limits, active profile, and pending approvals")
-    sub.add_parser("profiles", help="List configured OKX key profiles (masked only, zero secrets)")
+    p_status = sub.add_parser("status", help="抓取 OKX 公開行情與本機雙人帳本，輸出三段式巡檢週報")
+    p_status.add_argument("--json", action="store_true", help="以 JSON 格式輸出完整報表")
 
-    p_app = sub.add_parser("approvals", help="List human-in-the-loop pending trade proposals")
-    p_app.add_argument("--all", action="store_true", help="Include already approved/rejected/failed proposals")
+    p_calc = sub.add_parser("calc", help="回本留幣鉛筆試算（含 0.1%% 手續費無條件進位至小數第 8 位）")
+    p_calc.add_argument("--cost", type=float, required=True, help="投入本金 USDT")
+    p_calc.add_argument("--qty", type=float, required=True, help="原買入顆數 BTC")
+    p_calc.add_argument("--target", type=float, required=True, help="目標止盈賣出價 USDT")
+    p_calc.add_argument("--fee", type=float, default=0.001, help="手續費率（預設 0.001）")
+    p_calc.add_argument("--entry", type=float, default=None, help="選填買入單價供不賣虧檢查")
+    p_calc.add_argument("--json", action="store_true", help="以 JSON 格式輸出試算結果")
 
-    p_approve = sub.add_parser("approve", help="Manually approve and execute a pending trade proposal")
-    p_approve.add_argument("id", type=int, help="Pending approval ID")
-
-    p_reject = sub.add_parser("reject", help="Reject a pending trade proposal")
-    p_reject.add_argument("id", type=int, help="Pending approval ID")
-    p_reject.add_argument("--reason", default="", help="Optional rejection note")
-
-    p_mkt = sub.add_parser("market", help="Fetch live OKX ticker and technical indicators")
-    p_mkt.add_argument("symbols", nargs="*", help="Symbols such as BTC-USDT ETH-USDT (defaults to watchlist)")
-
-    p_dec = sub.add_parser("decide", help="Submit a structured trade decision through RiskEngine")
-    p_dec.add_argument("--symbol", required=True, help="Symbol e.g. BTC-USDT")
-    p_dec.add_argument("--action", required=True, choices=["BUY", "SELL", "HOLD", "buy", "sell", "hold"])
-    p_dec.add_argument("--usdt", type=float, default=0.0, help="Order size in USDT")
-    p_dec.add_argument("--sell-all", action="store_true", help="Sell entire spot position of symbol")
-    p_dec.add_argument("--confidence", type=float, required=True, help="Confidence score 0.0 - 1.0")
-    p_dec.add_argument("--reasoning", required=True, help="Analysis rationale")
-    p_dec.add_argument("--stop-loss", type=float, default=None, help="Optional stop loss price")
-    p_dec.add_argument("--take-profit", type=float, default=None, help="Optional take profit price")
-    p_dec.add_argument("--source", default="antigravity", help="Decision source label")
-    p_dec.add_argument("--model-name", default="", help="Optional model name")
-
-    p_cloud = sub.add_parser("run-cloud", help="Run one analysis cycle using configured cloud LLM APIs")
-    p_cloud.add_argument("--symbols", default=None, help="Comma-separated symbols override")
-
-    p_ks = sub.add_parser("kill-switch", help="Turn global emergency Kill Switch on or off")
-    p_ks.add_argument("state", choices=["on", "off"])
-    p_ks.add_argument("--reason", default="", help="Reason for activating kill switch")
-
-    sub.add_parser("reset-paper", help="Reset paper trading balances to initial USDT")
-
-    p_web = sub.add_parser("web", help="Launch local Web Dashboard server")
-    p_web.add_argument("--host", default=None)
-    p_web.add_argument("--port", type=int, default=None)
+    p_web = sub.add_parser("web", help="啟動本地 PokéTrade 雙人現貨看板")
+    p_web.add_argument("--host", default=None, help="監聽位址（預設 127.0.0.1）")
+    p_web.add_argument("--port", type=int, default=None, help="監聽埠號（預設 8000）")
 
     return parser
 
 
 def main(argv: list[str] | None = None) -> None:
+    _configure_utf8_stdio()
     parser = build_parser()
     args = parser.parse_args(argv)
 
@@ -223,20 +185,16 @@ def main(argv: list[str] | None = None) -> None:
         run(host=args.host, port=args.port)
         return
 
-    handlers = {
-        "status": _cmd_status,
-        "profiles": _cmd_profiles,
-        "approvals": _cmd_approvals,
-        "approve": _cmd_approve,
-        "reject": _cmd_reject,
-        "market": _cmd_market,
-        "decide": _cmd_decide,
-        "run-cloud": _cmd_run_cloud,
-        "kill-switch": _cmd_kill_switch,
-        "reset-paper": _cmd_reset_paper,
-    }
+    if args.command == "calc":
+        try:
+            code = _cmd_calc(args)
+        except Exception as exc:
+            print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+            sys.exit(1)
+        sys.exit(code)
+
     try:
-        code = asyncio.run(handlers[args.command](args))
+        code = asyncio.run(_cmd_status(args))
     except Exception as exc:
         print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)
         sys.exit(1)

@@ -1,186 +1,145 @@
-"""Shared runtime wiring and live hot-reload support for Web, CLI, MCP Server, and tests."""
+"""Lean zero-key runtime wiring public OKX market telemetry with the local SQLite ledger."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from pathlib import Path
+import asyncio
+from dataclasses import dataclass
+from datetime import date
+from typing import Any
 
-from okx_agent.agent.orchestrator import TradingOrchestrator
-from okx_agent.agent.position_guard import PositionGuardEngine
-from okx_agent.agent.scheduler import TradingScheduler
-from okx_agent.config import LIVE_TRADING_CONFIRM_PHRASE, Settings, load_settings
+from okx_agent.calculator import (
+    calculate_principal_recovery,
+    classify_btc_regime,
+    compute_7d_high_low,
+    detect_order_touch,
+    evaluate_staking,
+    evaluate_volatility_radar,
+)
+from okx_agent.config import Settings, load_settings
 from okx_agent.db import Database
-from okx_agent.exchange import build_exchange
-from okx_agent.exchange.base import ExchangeAdapter
-from okx_agent.llm.router import LLMRouter
-from okx_agent.risk.engine import RiskEngine
-from okx_agent.security.keychain import SecretStore, SecretStoreError, get_default_secret_store
-from okx_agent.security.profiles import OKXProfileManager, ProfilePermissionTier
-from okx_agent.security.web_auth import LocalAuthManager
-
-
-def _resolve_effective_settings(
-    base_cfg: Settings,
-    profile_manager: OKXProfileManager,
-) -> tuple[Settings, bool]:
-    """Merge non-secret settings with active OKX profile and Keychain-stored secrets."""
-    profile_manager.ensure_default_paper_profile()
-    active = profile_manager.get_active_profile()
-    read_only_mode = active.permission_tier == ProfilePermissionTier.READ_ONLY
-
-    merged = base_cfg.model_dump()
-    merged["trading_mode"] = active.trading_mode
-    merged["okx_base_url"] = active.base_url or base_cfg.okx_base_url
-
-    if active.trading_mode == "paper":
-        merged["okx_api_key"] = ""
-        merged["okx_api_secret"] = ""
-        merged["okx_passphrase"] = ""
-    else:
-        api_key, api_secret, passphrase = profile_manager.get_credentials(active.id)
-        merged["okx_api_key"] = api_key or base_cfg.okx_api_key
-        merged["okx_api_secret"] = api_secret or base_cfg.okx_api_secret
-        merged["okx_passphrase"] = passphrase or base_cfg.okx_passphrase
-        if active.trading_mode == "okx_live":
-            # Read-Only live profiles view balances while RiskEngine strictly blocks all orders;
-            # live_trade profiles already passed LIVE_TRADING_CONFIRM_PHRASE on activation.
-            if active.permission_tier in (
-                ProfilePermissionTier.READ_ONLY,
-                ProfilePermissionTier.LIVE_TRADE,
-            ):
-                merged["allow_live_trading"] = LIVE_TRADING_CONFIRM_PHRASE
-
-    try:
-        kc_gemini = profile_manager.get_llm_secret("gemini_api_key")
-    except SecretStoreError:
-        kc_gemini = ""
-    try:
-        kc_openai = profile_manager.get_llm_secret("openai_compat_api_key")
-    except SecretStoreError:
-        kc_openai = ""
-    merged["gemini_api_key"] = kc_gemini or base_cfg.gemini_api_key
-    merged["openai_compat_api_key"] = kc_openai or base_cfg.openai_compat_api_key
-
-    effective_cfg = Settings(_env_file=None, **merged)
-    return effective_cfg, read_only_mode
+from okx_agent.exchange import PublicExchangeAdapter, build_public_client
+from okx_agent.market.indicators import compute_indicators
+from okx_agent.models import utc_now_iso
 
 
 @dataclass
-class AgentRuntime:
+class AppRuntime:
     settings: Settings
     db: Database
-    exchange: ExchangeAdapter
-    risk_engine: RiskEngine
-    llm_router: LLMRouter
-    orchestrator: TradingOrchestrator
-    scheduler: TradingScheduler
-    position_guard: PositionGuardEngine = field(default=None)  # type: ignore[assignment]
-    secret_store: SecretStore = field(default=None)  # type: ignore[assignment]
-    profile_manager: OKXProfileManager = field(default=None)  # type: ignore[assignment]
-    auth_manager: LocalAuthManager = field(default=None)  # type: ignore[assignment]
-    env_path: Path = Path(".env")
+    client: PublicExchangeAdapter
 
-    def __post_init__(self) -> None:
-        if self.position_guard is None:
-            self.position_guard = PositionGuardEngine(self.orchestrator)
-        if self.scheduler.position_guard is None:
-            self.scheduler.position_guard = self.position_guard
-        if self.secret_store is None:
-            self.secret_store = get_default_secret_store(vault_dir=self.db.db_path.parent)
-        if self.profile_manager is None:
-            self.profile_manager = OKXProfileManager(self.db, self.secret_store)
-        self.profile_manager.ensure_default_paper_profile()
-        if self.auth_manager is None:
-            self.auth_manager = LocalAuthManager(self.db)
+    async def build_dashboard_snapshot(self, *, today: date | None = None) -> dict[str, Any]:
+        """Fetch live BTC/MERL public telemetry and merge with local SQLite ledger & calculators."""
+        btc_ticker, btc_1d, btc_4h, merl_ticker = await asyncio.gather(
+            self.client.get_ticker("BTC-USDT"),
+            self.client.get_candles("BTC-USDT", bar="1D", limit=240),
+            self.client.get_candles("BTC-USDT", bar="4H", limit=180),
+            self.client.get_ticker("MERL-USDT"),
+        )
 
-    async def reload(self, new_settings: Settings | None = None) -> None:
-        """Hot-reload exchange, risk engine, LLM router, and scheduler without restarting server."""
-        was_running = self.scheduler.is_running
-        await self.scheduler.stop()
-        await self.exchange.close()
+        indicators_1d = compute_indicators(btc_1d, bar="1D")
+        indicators_4h = compute_indicators(btc_4h, bar="4H")
+        high_7d, low_7d = compute_7d_high_low(btc_1d, btc_ticker)
 
-        base_cfg = new_settings or self.settings
-        if Path(base_cfg.resolved_db_path) != self.db.db_path:
-            self.db = Database(base_cfg.resolved_db_path)
-            self.profile_manager = OKXProfileManager(self.db, self.secret_store)
-            self.auth_manager = LocalAuthManager(self.db)
+        regime = classify_btc_regime(
+            current_price=btc_ticker.last,
+            ema_200_1d=indicators_1d.ema_200,
+            drawdown_90d_pct=indicators_1d.drawdown_from_high_pct,
+            rsi_4h=indicators_4h.rsi_14,
+        )
+        radar = evaluate_volatility_radar(
+            change_24h_pct=btc_ticker.change_24h_pct,
+            rsi_4h=indicators_4h.rsi_14,
+            high_7d=high_7d,
+            low_7d=low_7d,
+        )
 
-        effective_cfg, read_only_mode = _resolve_effective_settings(
-            base_cfg,
-            self.profile_manager,
-        )
-        self.settings = effective_cfg
-        self.exchange = build_exchange(effective_cfg, self.db)
-        self.risk_engine = RiskEngine(
-            effective_cfg,
-            self.db,
-            read_only_mode=read_only_mode,
-        )
-        self.llm_router = LLMRouter.from_settings(effective_cfg)
-        self.orchestrator = TradingOrchestrator(
-            settings=effective_cfg,
-            db=self.db,
-            exchange=self.exchange,
-            risk_engine=self.risk_engine,
-            llm_router=self.llm_router,
-        )
-        self.position_guard = PositionGuardEngine(self.orchestrator)
-        self.scheduler = TradingScheduler(
-            orchestrator=self.orchestrator,
-            interval_seconds=effective_cfg.scheduler_interval_seconds,
-            position_guard=self.position_guard,
-        )
-        kill_active, _ = self.db.get_kill_switch()
-        if was_running and not kill_active:
-            self.scheduler.start()
+        portfolios = self.db.list_portfolios()
+        all_orders = self.db.list_limit_orders()
+        orders_by_account: dict[str, list[dict[str, Any]]] = {p.account_id: [] for p in portfolios}
+
+        for order in all_orders:
+            dist_pct = (
+                round(((order.order_price - btc_ticker.last) / btc_ticker.last) * 100.0, 2)
+                if btc_ticker.last > 0
+                else 0.0
+            )
+            touch = detect_order_touch(
+                side=order.side,
+                order_price=order.order_price,
+                high_7d=high_7d,
+                low_7d=low_7d,
+                is_active=order.is_active,
+            )
+            recovery = None
+            if order.side == "SELL" and order.cost_usdt > 0 and order.current_qty > 0:
+                recovery = calculate_principal_recovery(
+                    cost_usdt=order.cost_usdt,
+                    original_qty=order.current_qty,
+                    target_price=order.order_price,
+                    fee_rate=self.settings.fee_rate,
+                ).model_dump()
+
+            orders_by_account.setdefault(order.account_id, []).append(
+                {
+                    **order.model_dump(),
+                    "distance_pct": dist_pct,
+                    "touch": touch.model_dump(),
+                    "recovery": recovery,
+                }
+            )
+
+        accounts_payload: list[dict[str, Any]] = []
+        for p in portfolios:
+            acct_orders = orders_by_account.get(p.account_id, [])
+            active_orders = [o for o in acct_orders if o["is_active"]]
+            touched_count = sum(1 for o in active_orders if o["touch"]["touched"])
+            total_value_usdt = round(p.total_btc * btc_ticker.last + p.cash_usdt, 2)
+            accounts_payload.append(
+                {
+                    **p.model_dump(),
+                    "btc_value_usdt": round(p.total_btc * btc_ticker.last, 2),
+                    "total_value_usdt": total_value_usdt,
+                    "active_order_count": len(active_orders),
+                    "touched_order_count": touched_count,
+                    "orders": acct_orders,
+                }
+            )
+
+        staking_rec = self.db.get_staking("MERL-USDT")
+        staking_val = evaluate_staking(staking_rec, merl_ticker.last, today=today)
+
+        return {
+            "mode": "zero-key-public",
+            "fee_rate": self.settings.fee_rate,
+            "fetched_at": utc_now_iso(),
+            "btc": {
+                "ticker": btc_ticker.model_dump(),
+                "indicators_1d": indicators_1d.model_dump(),
+                "indicators_4h": indicators_4h.model_dump(),
+                "high_7d": high_7d,
+                "low_7d": low_7d,
+                "regime": regime.model_dump(),
+                "radar": radar.model_dump(),
+            },
+            "accounts": accounts_payload,
+            "merl": {
+                "ticker": merl_ticker.model_dump(),
+                "staking": staking_val.model_dump(),
+            },
+        }
 
     async def close(self) -> None:
-        await self.scheduler.stop()
-        await self.exchange.close()
+        await self.client.close()
 
 
 def create_runtime(
     settings: Settings | None = None,
     *,
-    env_path: str | Path = ".env",
-    secret_store: SecretStore | None = None,
-) -> AgentRuntime:
-    """Instantiate a fully wired AgentRuntime from .env / provided Settings + Keychain."""
-    base_cfg = settings or load_settings()
-    db = Database(base_cfg.resolved_db_path)
-    store = secret_store or get_default_secret_store(vault_dir=db.db_path.parent)
-    profile_manager = OKXProfileManager(db, store)
-    profile_manager.ensure_default_paper_profile()
-    auth_manager = LocalAuthManager(db)
-
-    effective_cfg, read_only_mode = _resolve_effective_settings(base_cfg, profile_manager)
-    exchange = build_exchange(effective_cfg, db)
-    risk_engine = RiskEngine(effective_cfg, db, read_only_mode=read_only_mode)
-    llm_router = LLMRouter.from_settings(effective_cfg)
-    orchestrator = TradingOrchestrator(
-        settings=effective_cfg,
-        db=db,
-        exchange=exchange,
-        risk_engine=risk_engine,
-        llm_router=llm_router,
-    )
-    position_guard = PositionGuardEngine(orchestrator)
-    scheduler = TradingScheduler(
-        orchestrator=orchestrator,
-        interval_seconds=effective_cfg.scheduler_interval_seconds,
-        position_guard=position_guard,
-    )
-    return AgentRuntime(
-        settings=effective_cfg,
-        db=db,
-        exchange=exchange,
-        risk_engine=risk_engine,
-        llm_router=llm_router,
-        orchestrator=orchestrator,
-        scheduler=scheduler,
-        position_guard=position_guard,
-        secret_store=store,
-        profile_manager=profile_manager,
-        auth_manager=auth_manager,
-        env_path=Path(env_path),
-    )
+    client: PublicExchangeAdapter | None = None,
+) -> AppRuntime:
+    """Create a zero-key runtime backed by SQLite and OKX public endpoints."""
+    cfg = settings or load_settings()
+    db = Database(cfg.resolved_db_path)
+    market_client = client or build_public_client(cfg)
+    return AppRuntime(settings=cfg, db=db, client=market_client)
